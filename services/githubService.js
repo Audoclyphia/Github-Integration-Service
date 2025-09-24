@@ -99,21 +99,14 @@ class GitHubService {
     
     for (const commit of payload.commits) {
       try {
-        const { data: commitDetail } = await octokit.rest.repos.getCommit({
-          owner,
-          repo,
-          ref: commit.id
-        });
-        
         commits.push({
-          sha: commit.id,
+          id: commit.id,
           message: commit.message,
           author: commit.author,
           timestamp: commit.timestamp,
           added: commit.added,
           modified: commit.modified,
-          removed: commit.removed,
-          stats: commitDetail.stats
+          removed: commit.removed
         });
         
         [...commit.added, ...commit.modified].forEach(file => changedFiles.add(file));
@@ -147,6 +140,7 @@ class GitHubService {
       fileContents
     };
   }
+
 
   async commitDocumentationFiles(octokit, repo, files, commitMessage) {
     const owner = repo.owner.login;
@@ -212,6 +206,49 @@ class GitHubService {
       throw error;
     }
   }
+
+  async getCurrentReadmeFiles(octokit, repository) {
+    const owner = repository.owner.login;
+    const repo = repository.name;
+    const readmeFiles = {};
+    
+    const readmePatterns = [
+      /^README\.(md|txt|rst)$/i,
+      /^docs\/README\.(md|txt|rst)$/i,
+      /^.*\/README\.(md|txt|rst)$/i
+    ];
+    
+    try {
+      const { data: tree } = await octokit.rest.git.getTree({
+        owner,
+        repo,
+        tree_sha: repository.default_branch,
+        recursive: true
+      });
+      
+      for (const item of tree.tree) {
+        if (item.type === 'blob' && readmePatterns.some(pattern => pattern.test(item.path))) {
+          try {
+            const { data: fileData } = await octokit.rest.repos.getContent({
+              owner,
+              repo,
+              path: item.path
+            });
+            
+            readmeFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
+          } catch (error) {
+            Logger.warning(`Could not read README file ${item.path}`);
+          }
+        }
+      }
+      
+      return readmeFiles;
+    } catch (error) {
+      Logger.error('Error getting current README files:', error);
+      return {};
+    }
+  }
+
 }
 
 export default new GitHubService();

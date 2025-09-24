@@ -15,7 +15,8 @@ class AIService {
     }
     
     try {
-      const response = await fetch(`${this.apiUrl}${endpoint}`, {
+      console.log("SENDING TO OUR AI API")
+      const response = await fetch(`${this.apiUrl}/api${endpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

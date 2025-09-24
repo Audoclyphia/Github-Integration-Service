@@ -54,6 +54,7 @@ class DocumentationService {
     
     try {
       const commitData = await githubService.getCommitDetails(octokit, payload);
+      const currentReadmeFiles = await githubService.getCurrentReadmeFiles(octokit, payload.repository);
       
       const updatePayload = {
         event_type: 'push',
@@ -67,6 +68,7 @@ class DocumentationService {
         commits: commitData.commits,
         changed_files: commitData.changedFiles,
         file_contents: commitData.fileContents,
+        current_readme_files: currentReadmeFiles,
         installation_id: payload.installation.id
       };
       
@@ -90,6 +92,7 @@ class DocumentationService {
       return false;
     }
   }
+
 }
 
 export default new DocumentationService();
