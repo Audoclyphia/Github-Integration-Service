@@ -18,7 +18,13 @@ class GitHubService {
       type: 'installation',
       installationId: installationId,
     });
-    return new Octokit({ auth: token });
+    return new Octokit({ 
+      auth: token,
+      request: {
+        timeout: 30000, // Increase timeout to 30 seconds
+        retries: 3      // Add retry attempts
+      }
+    });
   }
 
   async getRepositoryData(octokit, repo) {
@@ -39,26 +45,32 @@ class GitHubService {
         size: item.size
       }));
       
-      const keyFilePatterns = [
-        /^README\.(md|txt)$/i,
-        /^package\.json$/,
+      // Code file patterns instead of just key files
+      const codeFilePatterns = [
+        /\.(js|jsx|ts|tsx)$/i,     // JavaScript/TypeScript
+        /\.(py|pyw)$/i,            // Python
+        /\.(java|kt|scala)$/i,     // JVM languages
+        /\.(c|cpp|cc|cxx|h|hpp)$/i, // C/C++
+        /\.(cs|vb)$/i,             // .NET
+        /\.(php|rb|go|rs|swift)$/i, // Other languages
+        /\.(html|css|scss|sass|less)$/i, // Web
+        /\.(sql|sh|bat|ps1)$/i,    // Scripts/SQL
+        /^README\.(md|txt)$/i,     // Documentation
+        /^package\.json$/,         // Config files
         /^requirements\.txt$/,
         /^Cargo\.toml$/,
         /^pom\.xml$/,
-        /^build\.gradle$/,
-        /^composer\.json$/,
-        /^Gemfile$/,
-        /^setup\.py$/,
         /^\.gitignore$/,
-        /^LICENSE/i,
-        /^CHANGELOG/i
+        /^LICENSE/i
       ];
       
       const keyFiles = {};
       const packageInfo = {};
       
       for (const item of tree.tree) {
-        if (item.type === 'blob' && keyFilePatterns.some(pattern => pattern.test(item.path))) {
+        if (item.type === 'blob' && 
+            codeFilePatterns.some(pattern => pattern.test(item.path)) &&
+            item.size < 100000) { // Limit to 100KB files
           try {
             const { data: fileData } = await octokit.rest.repos.getContent({
               owner,
@@ -69,6 +81,7 @@ class GitHubService {
             const content = Buffer.from(fileData.content, 'base64').toString('utf8');
             keyFiles[item.path] = content;
             
+            // Extract package info
             if (item.path === 'package.json') {
               packageInfo.npm = JSON.parse(content);
             } else if (item.path === 'requirements.txt') {
