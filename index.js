@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import middlewares from './middleware.js';
+import middlewares from './middlewares/middleware.js';
 import { handleInstallationEvent, handlePushEvent } from './handlers/webhookHandlers.js';
 import Logger from './utils/logger.js';
 import { config, validateConfig } from './utils/config.js';

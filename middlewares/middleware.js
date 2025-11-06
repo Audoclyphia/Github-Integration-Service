@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import Logger from './utils/logger.js';
-import { config } from './utils/config.js';
+import Logger from '../utils/logger.js';
+import { config } from '../utils/config.js';
 
 function isAppGeneratedEvent(payload) {
   if (payload.sender && payload.sender.type === 'Bot') {
