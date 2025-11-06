@@ -9,7 +9,7 @@ export const config = {
 };
 
 export const validateConfig = () => {
-  const required = ['githubAppId', 'githubPrivateKeyPath', 'githubWebhookSecret'];
+  const required = ['githubAppId', 'githubPrivateKey', 'githubWebhookSecret'];
   const missing = required.filter(key => !config[key]);
   
   if (missing.length > 0) {
