@@ -32,6 +32,12 @@ class GitHubService {
     const repoName = repo.name;
     
     try {
+      // Check if repository is empty
+      if (!repo.default_branch) {
+        Logger.warning(`Repository ${repo.full_name} has no default branch (empty repository)`);
+        return { structure: [], keyFiles: {}, packageInfo: {} };
+      }
+
       const { data: tree } = await octokit.rest.git.getTree({
         owner,
         repo: repoName,
@@ -97,6 +103,9 @@ class GitHubService {
       
       return { structure, keyFiles, packageInfo };
     } catch (error) {
+      if (error.status === 404) {
+        Logger.warning(`Repository ${repo.full_name} tree not found - may be empty or have no commits`);
+      }
       Logger.error('Error getting repository data:', error);
       return { structure: [], keyFiles: {}, packageInfo: {} };
     }
@@ -121,11 +130,21 @@ class GitHubService {
           modified: commit.modified,
           removed: commit.removed
         });
+
+        // Log commit details for debugging
+        Logger.info(`Processing commit ${commit.id.substring(0, 7)}: ${commit.message}`);
+        Logger.info(`  Author: ${commit.author.name} <${commit.author.email}>`);
+        Logger.info(`  Timestamp: ${commit.timestamp}`);
+        Logger.info(`  Added: ${commit.added.length} files - ${JSON.stringify(commit.added)}`);
+        Logger.info(`  Modified: ${commit.modified.length} files - ${JSON.stringify(commit.modified)}`);
+        Logger.info(`  Removed: ${commit.removed.length} files - ${JSON.stringify(commit.removed)}`);
+        Logger.info(`  URL: ${commit.url || 'N/A'}`);
         
         [...commit.added, ...commit.modified].forEach(file => changedFiles.add(file));
         
+        // Getting the content of all the files in the commit
         for (const filePath of [...commit.added, ...commit.modified]) {
-          if (filePath.length > 100 || changedFiles.size > 20) continue;
+          // if (filePath.length > 100 || changedFiles.size > 20) continue;
           
           try {
             const { data: fileData } = await octokit.rest.repos.getContent({
@@ -135,6 +154,8 @@ class GitHubService {
               ref: commit.id
             });
             
+            Logger.info(` File: ${filePath} diff: additions: ${fileData.additions} ---- deletions: ${fileData.deletions}`);
+
             if (fileData.size < 50000) {
               fileContents[filePath] = Buffer.from(fileData.content, 'base64').toString('utf8');
             }

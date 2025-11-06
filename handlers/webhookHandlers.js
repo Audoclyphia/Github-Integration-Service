@@ -43,9 +43,15 @@ export async function handlePushEvent(payload) {
 async function initializeRepository(octokit, repoInfo, installationId) {
   try {
     const { data: repo } = await octokit.rest.repos.get({
-      owner: repoInfo.owner.login,
+      owner: repoInfo.full_name.split('/')[0],
       repo: repoInfo.name,
     });
+
+    // Skip empty repositories
+    if (repo.size === 0 || !repo.default_branch) {
+      Logger.warning(`Skipping empty repository ${repo.full_name}`);
+      return;
+    }
     
     await documentationService.initializeProject(octokit, repo, installationId);
   } catch (error) {

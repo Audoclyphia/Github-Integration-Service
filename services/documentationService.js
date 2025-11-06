@@ -9,6 +9,12 @@ class DocumentationService {
     try {
       const repoData = await githubService.getRepositoryData(octokit, repo);
       
+      // Check if repository has any data
+      if (!repoData.structure || repoData.structure.length === 0) {
+        Logger.warning(`Repository ${repo.full_name} is empty or has no analyzable content`);
+        return false;
+      }
+
       const payload = {
         event_type: 'initialization',
         repository: {

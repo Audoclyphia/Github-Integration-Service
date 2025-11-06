@@ -72,6 +72,18 @@ class AIService {
     
     return { success: false, error: 'Unknown endpoint' };
   }
+
+  async healthCheck() {
+    try {
+      const response = await fetch(`${config.aiApiUrl}/health`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.ok;
+    } catch (error) {
+      return false;
+    }
+  }
 }
 
 export default new AIService();
