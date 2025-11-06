@@ -1,7 +1,7 @@
 export const config = {
   port: process.env.PORT || 3000,
   githubAppId: process.env.GITHUB_APP_ID,
-  githubPrivateKeyPath: process.env.GITHUB_PRIVATE_KEY_PATH,
+  githubPrivateKey: process.env.GITHUB_PRIVATE_KEY,
   githubWebhookSecret: process.env.GITHUB_WEBHOOK_SECRET,
   aiApiUrl: process.env.AI_API_URL || 'http://localhost:8000',
   aiApiKey: process.env.AI_API_KEY,

@@ -6,7 +6,7 @@ import Logger from '../utils/logger.js';
 
 class GitHubService {
   constructor() {
-    const privateKey = fs.readFileSync(config.githubPrivateKeyPath, 'utf8');
+    const privateKey = config.githubPrivateKey;
     this.auth = createAppAuth({
       appId: config.githubAppId,
       privateKey: privateKey,
