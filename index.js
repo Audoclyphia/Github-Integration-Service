@@ -11,7 +11,7 @@ try {
   Logger.success(`GitHub App initialized with ID: ${config.githubAppId}`);
 } catch (error) {
   Logger.error('Configuration validation failed:', error.message);
-  process.exit(1);
+  // process.exit(1);
 }
 
 const app = express();
@@ -60,10 +60,15 @@ app.use((error, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong!' });
 });
 
-// Start the server
-app.listen(config.port, () => {
-  Logger.success(`AutoDoc GitHub App server running on port ${config.port}`);
-  Logger.info(`Webhook URL: http://localhost:${config.port}/webhook`);
-  Logger.info(`AI API URL: ${config.aiApiUrl}`);
-  Logger.success('Ready to receive GitHub webhooks!');
-});
+
+if(config.nodeEnv === 'development') {
+  // Start the server
+  app.listen(config.port, () => {
+    Logger.success(`AutoDoc GitHub App server running on port ${config.port}`);
+    Logger.info(`Webhook URL: http://localhost:${config.port}/webhook`);
+    Logger.info(`AI API URL: ${config.aiApiUrl}`);
+    Logger.success('Ready to receive GitHub webhooks!');
+  });
+}
+
+export default app;
