@@ -1,71 +1,70 @@
+// services/documentationService.js
 import githubService from './githubService.js';
-import aiService from './aiService.js';
+import mqService from './mqService.js'; // Replaces aiService
 import Logger from '../utils/logger.js';
 
 class DocumentationService {
+  
+  // ----------------------------------------------------------------
+  // PRODUCER ACTIONS (Fetch Data -> Send to Queue)
+  // ----------------------------------------------------------------
+
   async initializeProject(octokit, repo, installationId) {
-    Logger.processing(`Initializing documentation for ${repo.full_name}`);
+    Logger.processing(`Preparing initialization data for ${repo.full_name}`);
     
     try {
+      // 1. Fetch Data (Keep existing logic)
       const repoData = await githubService.getRepositoryData(octokit, repo);
       
-      // Check if repository has any data
       if (!repoData.structure || repoData.structure.length === 0) {
         Logger.warning(`Repository ${repo.full_name} is empty or has no analyzable content`);
         return false;
       }
 
+      // 2. Prepare Payload
       const payload = {
-        event_type: 'initialization',
+        task_type: 'INITIALIZE', // Tag the task type for the worker
+        installation_id: installationId,
         repository: {
           name: repo.name,
+          owner: repo.owner.login,
           full_name: repo.full_name,
           description: repo.description,
           language: repo.language,
           topics: repo.topics,
           default_branch: repo.default_branch,
-          size: repo.size,
-          created_at: repo.created_at,
-          updated_at: repo.updated_at
         },
         structure: repoData.structure,
         key_files: repoData.keyFiles,
-        package_info: repoData.packageInfo,
-        installation_id: installationId
+        package_info: repoData.packageInfo
       };
       
-      const aiResponse = await aiService.sendToAI('/initialize', payload);
+      // 3. Publish to RabbitMQ (Replaces aiService call)
+      await mqService.publishTask(payload);
       
-      if (aiResponse.success && aiResponse.files?.length > 0) {
-        await githubService.commitDocumentationFiles(
-          octokit, 
-          repo, 
-          aiResponse.files, 
-          'Initialize project documentation'
-        );
-        Logger.success(`Documentation initialized for ${repo.full_name}`);
-        return true;
-      }
-      
-      Logger.warning(`No documentation files generated for ${repo.full_name}`);
-      return false;
+      Logger.success(`Initialization task queued for ${repo.full_name}`);
+      return true;
     } catch (error) {
-      Logger.error(`Failed to initialize documentation for ${repo.full_name}:`, error);
+      Logger.error(`Failed to queue initialization for ${repo.full_name}:`, error);
       return false;
     }
   }
 
   async updateDocumentation(octokit, payload) {
-    Logger.processing(`Updating documentation for ${payload.repository.full_name}`);
+    Logger.processing(`Preparing update data for ${payload.repository.full_name}`);
     
     try {
+      // 1. Fetch Commit Details (Keep existing logic)
       const commitData = await githubService.getCommitDetails(octokit, payload);
       const currentReadmeFiles = await githubService.getCurrentReadmeFiles(octokit, payload.repository);
       
+      // 2. Prepare Payload
       const updatePayload = {
-        event_type: 'push',
+        task_type: 'UPDATE', // Tag the task type
+        installation_id: payload.installation.id,
         repository: {
           name: payload.repository.name,
+          owner: payload.repository.owner.login,
           full_name: payload.repository.full_name,
           description: payload.repository.description,
           language: payload.repository.language,
@@ -74,31 +73,54 @@ class DocumentationService {
         commits: commitData.commits,
         changed_files: commitData.changedFiles,
         file_contents: commitData.fileContents,
-        current_readme_files: currentReadmeFiles,
-        installation_id: payload.installation.id
+        current_readme_files: currentReadmeFiles
       };
       
-      const aiResponse = await aiService.sendToAI('/update', updatePayload);
+      // 3. Publish to RabbitMQ
+      await mqService.publishTask(updatePayload);
       
-      if (aiResponse.success && aiResponse.files?.length > 0) {
-        await githubService.commitDocumentationFiles(
-          octokit,
-          payload.repository,
-          aiResponse.files,
-          '📝 Update documentation based on recent changes'
-        );
-        Logger.success(`Documentation updated for ${payload.repository.full_name}`);
-        return true;
-      }
-      
-      Logger.warning(`No documentation updates generated for ${payload.repository.full_name}`);
-      return false;
+      Logger.success(`Update task queued for ${payload.repository.full_name}`);
+      return true;
     } catch (error) {
-      Logger.error(`Failed to update documentation for ${payload.repository.full_name}:`, error);
+      Logger.error(`Failed to queue update for ${payload.repository.full_name}:`, error);
       return false;
     }
   }
 
+  // ----------------------------------------------------------------
+  // CONSUMER ACTIONS (Receive from Queue -> Commit to GitHub)
+  // ----------------------------------------------------------------
+
+  /**
+   * Called when the AI worker finishes and sends data back
+   * @param {Object} resultPayload - Contains generated files and repo info
+   */
+  async finalizeDocumentation(resultPayload) {
+    const { repository, installation_id, files, commit_message } = resultPayload;
+
+    Logger.processing(`Finalizing documentation for ${repository.full_name}`);
+
+    try {
+      // 1. Get authenticated Octokit instance
+      const octokit = await githubService.getOctokit(installation_id);
+
+      // 2. Commit the files generated by AI
+      if (files && files.length > 0) {
+        await githubService.commitDocumentationFiles(
+          octokit,
+          repository, // Ensure this object has .owner.login and .name
+          files,
+          commit_message || '🤖 Audoclyphia: Generated Documentation'
+        );
+        Logger.success(`Successfully committed documentation for ${repository.full_name}`);
+      } else {
+        Logger.warning(`Received empty file list for ${repository.full_name}`);
+      }
+    } catch (error) {
+      Logger.error(`Failed to finalize documentation for ${repository.full_name}:`, error);
+      throw error; // Throw so MQ knows to nack/ack
+    }
+  }
 }
 
 export default new DocumentationService();
