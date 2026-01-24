@@ -1,5 +1,5 @@
 import githubService from '../services/githubService.js';
-import documentationService from '../services/documentationService.js';
+import { documentationService } from '../services/documentationServices/index.js';
 import Logger from '../utils/logger.js';
 
 export async function handleInstallationEvent(payload) {

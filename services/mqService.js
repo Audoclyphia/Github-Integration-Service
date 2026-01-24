@@ -49,8 +49,8 @@ class RabbitMQService {
 
     Logger.info(`[MQ Consumer] Waiting for messages in ${config.queues.results}...`);
 
-    // Prefetch 1 ensures we handle one commit/update at a time per instance
-    this.channel.prefetch(1);
+    // Prefetch 5 ensures we handle 5 commit/update
+    this.channel.prefetch(5);
 
     this.channel.consume(config.queues.results, async (msg) => {
       if (msg !== null) {

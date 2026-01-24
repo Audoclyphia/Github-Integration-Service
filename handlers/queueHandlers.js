@@ -1,13 +1,16 @@
 // handlers/queueHandlers.js
-import documentationService from '../services/documentationService.js';
+import { documentationService } from '../services/documentationServices/index.js';
 import Logger from '../utils/logger.js';
 
 /**
- * The callback function triggered when RabbitMQ receives a message
+ * The callback function triggered when RabbitMQ receives a message (protobuf)
  */
-export async function handleCompletedJob(data) {
-  // data contains the JSON sent by the AI worker
-  Logger.info(`Received completed job for: ${data.repository.full_name}`);
-  
-  await documentationService.finalizeDocumentation(data);
+export async function handleCompletedJob(serializedResult) {
+  // serializedResult is a protobuf binary from the AI worker
+  try {
+    await documentationService.handleTaskResult(serializedResult);
+  } catch (error) {
+    Logger.error('Failed to handle completed job:', error);
+    throw error; // Re-throw to let MQ service handle (nack/requeue)
+  }
 }
