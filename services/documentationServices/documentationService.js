@@ -34,6 +34,7 @@ class DocumentationService {
     // Initialize sub-services with their dependencies
     this.taskPublisher.setMqService(this.mqService);
     this.resultHandler.setGithubService(this.githubService);
+    this.resultHandler.setMqService(this.mqService);
   }
 
   // ----------------------------------------------------------
@@ -148,10 +149,11 @@ class DocumentationService {
   /**
    * Handles a task result from the AI worker
    * @param {Uint8Array} serializedResult - Serialized protobuf result
+   * @param {number} retryCount - current retry count
    * @returns {Promise<boolean>}
    */
-  async handleTaskResult(serializedResult) {
-    return this.resultHandler.handleTaskResult(serializedResult);
+  async handleTaskResult(serializedResult, retryCount=0) {
+    return this.resultHandler.handleTaskResult(serializedResult, retryCount);
   }
 }
 

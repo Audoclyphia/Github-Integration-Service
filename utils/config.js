@@ -10,8 +10,15 @@ export const config = {
   
   rabbitMQUrl: process.env.CLOUDAMQP_URL || 'amqp://localhost',
   queues: {
-    tasks: 'audoc_tasks',    // Producer writes here (AI Job Request)
-    results: 'audoc_results',// Consumer listens here (AI Job Finished)
+    // Outbound queues (this service publishes)
+    indexing: 'audoc_indexing',      // -> Indexing Pipeline (Python)
+    generation: 'audoc_generation',   // -> Multi-Agent System (Python AI)
+    
+    // Inbound queues (this service consumes)
+    results: 'audoc_results',         // <- AI results come back here
+    
+    // Dead letter queue for permanent failures
+    deadLetter: 'audoc_dead_letter'
   }
 };
 

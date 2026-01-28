@@ -2,6 +2,8 @@
  * TaskMapperService - Handles all Protobuf message creation and mapping
  * 
  * Single Responsibility: Convert JavaScript objects to Protobuf messages
+ * 
+ * NOTE: Uses protobufjs style (property assignment) not google-protobuf style (setters)
  */
 
 import { createRequire } from 'module';
@@ -10,10 +12,9 @@ import crypto from 'crypto';
 // Use createRequire for CommonJS modules
 const require = createRequire(import.meta.url);
 const protobuf = require('../../generated/documentation_service_pb.cjs');
-const { Timestamp } = require('google-protobuf/google/protobuf/timestamp_pb.js');
 
 // Extract classes from the protobuf namespace
-const { documentation } = protobuf;
+const { documentation, google } = protobuf;
 const {
   InitializeTask,
   UpdateTask,
@@ -32,6 +33,23 @@ const {
   DocumentationType,
   TaskType
 } = documentation;
+
+// ============================================================
+// Helper: Create Timestamp (protobufjs style)
+// ============================================================
+
+/**
+ * Creates a protobuf Timestamp from a Date object
+ * @param {Date} date 
+ * @returns {Object} Timestamp-compatible object
+ */
+function createTimestamp(date) {
+  const ms = date.getTime();
+  return {
+    seconds: Math.floor(ms / 1000),
+    nanos: (ms % 1000) * 1000000
+  };
+}
 
 // ============================================================
 // Default Configuration Values
@@ -99,16 +117,18 @@ class TaskMapperService {
    * @returns {{ metadata: TaskMetadata, taskId: string, correlationId: string }}
    */
   createTaskMetadata(taskType, repoId, priority = 5) {
-    const metadata = new TaskMetadata();
-    const taskId = `${taskType}_${Date.now()}_${repoId}`;
+    // Use proper UUIDs - Python UUID parser requires standard format
+    const taskId = crypto.randomUUID();
     const correlationId = crypto.randomUUID();
 
-    metadata.setTaskId(taskId);
-    metadata.setCorrelationId(correlationId);
-    metadata.setTaskType(taskType === 'init' ? TaskType.INITIALIZE : TaskType.UPDATE);
-    metadata.setSourceService('documentation-service');
-    metadata.setCreatedAt(Timestamp.fromDate(new Date()));
-    metadata.setPriority(priority);
+    const metadata = TaskMetadata.create({
+      taskId,
+      correlationId,
+      taskType: taskType === 'init' ? TaskType.INITIALIZE : TaskType.UPDATE,
+      sourceService: 'documentation-service',
+      createdAt: createTimestamp(new Date()),
+      priority
+    });
 
     return { metadata, taskId, correlationId };
   }
@@ -123,27 +143,23 @@ class TaskMapperService {
    * @returns {Repository}
    */
   createRepository(repoData) {
-    const repo = new Repository();
-
-    repo.setName(repoData.name);
-    repo.setOwner(repoData.owner?.login || repoData.owner);
-    repo.setFullName(repoData.full_name);
-    repo.setDefaultBranch(repoData.default_branch);
-    repo.setCloneUrl(repoData.clone_url);
-    repo.setHtmlUrl(repoData.html_url);
-    repo.setIsPrivate(repoData.private || false);
-    repo.setSize(repoData.size || 0);
-    repo.setForksCount(repoData.forks_count || 0);
-    repo.setStargazersCount(repoData.stargazers_count || 0);
-    repo.setWatchersCount(repoData.watchers_count || 0);
-    repo.setOpenIssuesCount(repoData.open_issues_count || 0);
-
-    // Optional fields
-    if (repoData.description) repo.setDescription(repoData.description);
-    if (repoData.language) repo.setLanguage(repoData.language);
-    repo.setTopicsList(repoData.topics || []);
-
-    return repo;
+    return Repository.create({
+      name: repoData.name,
+      owner: repoData.owner?.login || repoData.owner,
+      fullName: repoData.full_name,
+      description: repoData.description || undefined,
+      language: repoData.language || undefined,
+      topics: repoData.topics || [],
+      defaultBranch: repoData.default_branch,
+      cloneUrl: repoData.clone_url,
+      htmlUrl: repoData.html_url,
+      isPrivate: repoData.private || false,
+      size: repoData.size || 0,
+      forksCount: repoData.forks_count || 0,
+      stargazersCount: repoData.stargazers_count || 0,
+      watchersCount: repoData.watchers_count || 0,
+      openIssuesCount: repoData.open_issues_count || 0
+    });
   }
 
   /**
@@ -152,9 +168,9 @@ class TaskMapperService {
    * @returns {Installation}
    */
   createInstallation(installationId) {
-    const installation = new Installation();
-    installation.setId(String(installationId));
-    return installation;
+    return Installation.create({
+      id: String(installationId)
+    });
   }
 
   // ----------------------------------------------------------
@@ -167,20 +183,15 @@ class TaskMapperService {
    * @returns {FileStructure}
    */
   createFileStructure(file) {
-    const struct = new FileStructure();
-
-    struct.setPath(file.path);
-    struct.setType(
-      file.type === 'dir' 
+    return FileStructure.create({
+      path: file.path,
+      type: file.type === 'dir' 
         ? FileStructure.FileType.DIRECTORY 
-        : FileStructure.FileType.FILE
-    );
-
-    if (file.sha) struct.setSha(file.sha);
-    if (file.size) struct.setSize(file.size);
-    if (file.language) struct.setLanguage(file.language);
-
-    return struct;
+        : FileStructure.FileType.FILE,
+      sha: file.sha || undefined,
+      size: file.size || undefined,
+      language: file.language || undefined
+    });
   }
 
   /**
@@ -189,16 +200,17 @@ class TaskMapperService {
    * @returns {FileContent}
    */
   createFileContent(file) {
-    const fileContent = new FileContent();
-
-    fileContent.setPath(file.path);
-    fileContent.setContent(file.content || '');
-    fileContent.setEncoding(file.encoding || 'utf-8');
+    // Extract filename from path (e.g., "src/utils/helper.js" -> "helper.js")
+    const filename = file.path ? file.path.split('/').pop() : '';
     
-    if (file.size) fileContent.setSize(file.size);
-    if (file.sha) fileContent.setSha(file.sha);
-
-    return fileContent;
+    return FileContent.create({
+      path: file.path,
+      name: filename,
+      content: file.content || '',
+      encoding: file.encoding || 'utf-8',
+      size: file.size || undefined,
+      sha: file.sha || undefined
+    });
   }
 
   /**
@@ -207,14 +219,12 @@ class TaskMapperService {
    * @returns {ReadmeFile}
    */
   createReadmeFile(file) {
-    const readmeFile = new ReadmeFile();
-
-    readmeFile.setPath(file.path);
-    readmeFile.setContent(file.content || '');
-    readmeFile.setLanguage(file.language || 'markdown');
-    readmeFile.setAutoGenerated(file.autoGenerated || false);
-
-    return readmeFile;
+    return ReadmeFile.create({
+      path: file.path,
+      content: file.content || '',
+      language: file.language || 'markdown',
+      autoGenerated: file.autoGenerated || false
+    });
   }
 
   /**
@@ -223,17 +233,14 @@ class TaskMapperService {
    * @returns {FileChange}
    */
   createFileChange(file) {
-    const fileChange = new FileChange();
-
-    fileChange.setFilename(file.filename);
-    fileChange.setStatus(this.mapChangeStatus(file.status));
-    fileChange.setAdditions(file.additions || 0);
-    fileChange.setDeletions(file.deletions || 0);
-
-    if (file.patch) fileChange.setPatch(file.patch);
-    if (file.previous_filename) fileChange.setPreviousFilename(file.previous_filename);
-
-    return fileChange;
+    return FileChange.create({
+      filename: file.filename,
+      status: this.mapChangeStatus(file.status),
+      additions: file.additions || 0,
+      deletions: file.deletions || 0,
+      patch: file.patch || undefined,
+      previousFilename: file.previous_filename || undefined
+    });
   }
 
   /**
@@ -255,19 +262,13 @@ class TaskMapperService {
    * @returns {Commit}
    */
   createCommit(commitData) {
-    const commit = new Commit();
-
-    commit.setSha(commitData.sha);
-    commit.setMessage(commitData.commit?.message || commitData.message || '');
-    commit.setUrl(commitData.url || commitData.html_url || '');
-
-    if (commitData.parents) {
-      commit.setParentsList(commitData.parents.map(p => p.sha || p));
-    }
-
-    // TODO: Add author and committer User objects if needed
-
-    return commit;
+    return Commit.create({
+      sha: commitData.sha,
+      message: commitData.commit?.message || commitData.message || '',
+      url: commitData.url || commitData.html_url || '',
+      parents: commitData.parents ? commitData.parents.map(p => p.sha || p) : []
+      // TODO: Add author and committer User objects if needed
+    });
   }
 
   // ----------------------------------------------------------
@@ -282,39 +283,17 @@ class TaskMapperService {
   createPackageInfo(packageData) {
     if (!packageData) return null;
 
-    const packageInfo = new PackageInfo();
-
-    // String fields
-    if (packageData.name) packageInfo.setName(packageData.name);
-    if (packageData.version) packageInfo.setVersion(packageData.version);
-    if (packageData.description) packageInfo.setDescription(packageData.description);
-    if (packageData.main) packageInfo.setMain(packageData.main);
-    if (packageData.license) packageInfo.setLicense(packageData.license);
-
-    // Array fields
-    if (Array.isArray(packageData.keywords)) {
-      packageInfo.setKeywordsList(packageData.keywords);
-    }
-
-    // Scripts (convert object keys to array)
-    if (packageData.scripts && typeof packageData.scripts === 'object') {
-      packageInfo.setScriptsList(Object.keys(packageData.scripts));
-    }
-
-    // Map fields (dependencies)
-    if (packageData.dependencies && typeof packageData.dependencies === 'object') {
-      const depsMap = packageInfo.getDependenciesMap();
-      for (const [name, version] of Object.entries(packageData.dependencies)) {
-        depsMap.set(name, version);
-      }
-    }
-
-    if (packageData.devDependencies && typeof packageData.devDependencies === 'object') {
-      const devDepsMap = packageInfo.getDevDependenciesMap();
-      for (const [name, version] of Object.entries(packageData.devDependencies)) {
-        devDepsMap.set(name, version);
-      }
-    }
+    const packageInfo = PackageInfo.create({
+      name: packageData.name || undefined,
+      version: packageData.version || undefined,
+      description: packageData.description || undefined,
+      main: packageData.main || undefined,
+      license: packageData.license || undefined,
+      keywords: Array.isArray(packageData.keywords) ? packageData.keywords : [],
+      scripts: packageData.scripts ? Object.keys(packageData.scripts) : [],
+      dependencies: packageData.dependencies || {},
+      devDependencies: packageData.devDependencies || {}
+    });
 
     return packageInfo;
   }
@@ -329,38 +308,37 @@ class TaskMapperService {
    * @returns {DocumentationConfig}
    */
   createDefaultConfig(overrides = {}) {
-    const config = new DocumentationConfig();
     const cfg = { ...DEFAULT_CONFIG, ...overrides };
 
-    // Output formats
-    config.setOutputFormatsList(cfg.outputFormats);
-    config.setDocTypesList(cfg.docTypes);
+    return DocumentationConfig.create({
+      // Output formats
+      outputFormats: cfg.outputFormats,
+      docTypes: cfg.docTypes,
 
-    // Content preferences
-    config.setIncludeExamples(cfg.content.includeExamples);
-    config.setIncludeDiagrams(cfg.content.includeDiagrams);
-    config.setGenerateApiDocs(cfg.content.generateApiDocs);
-    config.setGenerateReadme(cfg.content.generateReadme);
-    config.setGenerateContributing(cfg.content.generateContributing);
-    config.setGenerateChangelog(cfg.content.generateChangelog);
-    config.setIncludeTodos(cfg.content.includeTodos);
+      // Content preferences
+      includeExamples: cfg.content.includeExamples,
+      includeDiagrams: cfg.content.includeDiagrams,
+      generateApiDocs: cfg.content.generateApiDocs,
+      generateReadme: cfg.content.generateReadme,
+      generateContributing: cfg.content.generateContributing,
+      generateChangelog: cfg.content.generateChangelog,
+      includeTodos: cfg.content.includeTodos,
 
-    // Style
-    config.setTone(cfg.style.tone);
-    config.setLanguage(cfg.style.language);
+      // Style
+      tone: cfg.style.tone,
+      language: cfg.style.language,
 
-    // AI settings
-    config.setTemperature(cfg.ai.temperature);
-    config.setUseCache(cfg.ai.useCache);
+      // AI settings
+      temperature: cfg.ai.temperature,
+      useCache: cfg.ai.useCache,
 
-    // Branching strategy
-    config.setTargetBranch(cfg.branching.targetBranch);
-    config.setCommitPrefix(cfg.branching.commitPrefix);
-    config.setCreatePullRequest(cfg.branching.createPullRequest);
-    config.setPullRequestTitle(cfg.branching.pullRequestTitle);
-    config.setPullRequestBody(cfg.branching.pullRequestBody);
-
-    return config;
+      // Branching strategy
+      targetBranch: cfg.branching.targetBranch,
+      commitPrefix: cfg.branching.commitPrefix,
+      createPullRequest: cfg.branching.createPullRequest,
+      pullRequestTitle: cfg.branching.pullRequestTitle,
+      pullRequestBody: cfg.branching.pullRequestBody
+    });
   }
 
   // ----------------------------------------------------------
@@ -377,42 +355,39 @@ class TaskMapperService {
    * @returns {{ task: InitializeTask, taskId: string, correlationId: string }}
    */
   buildInitializeTask({ repo, repoData, installationId, configOverrides = {} }) {
-    const task = new InitializeTask();
-
     // Metadata
     const { metadata, taskId, correlationId } = this.createTaskMetadata('init', repo.id);
-    task.setMetadata(metadata);
 
-    // Repository & Installation
-    task.setRepository(this.createRepository(repo));
-    task.setInstallation(this.createInstallation(installationId));
+    // Build task data object
+    const taskData = {
+      metadata,
+      repository: this.createRepository(repo),
+      installation: this.createInstallation(installationId),
+      config: this.createDefaultConfig(configOverrides)
+    };
 
     // File Structure
     if (repoData.structure) {
-      const structureList = repoData.structure.map(file => this.createFileStructure(file));
-      task.setStructureList(structureList);
+      taskData.structure = repoData.structure.map(file => this.createFileStructure(file));
     }
 
     // Key Files
     if (repoData.keyFiles) {
-      const keyFilesList = repoData.keyFiles.map(file => this.createFileContent(file));
-      task.setKeyFilesList(keyFilesList);
+      taskData.keyFiles = repoData.keyFiles.map(file => this.createFileContent(file));
     }
 
     // Sample Files
     if (repoData.sampleFiles) {
-      const sampleFilesList = repoData.sampleFiles.map(file => this.createFileContent(file));
-      task.setSampleFilesList(sampleFilesList);
+      taskData.sampleFiles = repoData.sampleFiles.map(file => this.createFileContent(file));
     }
 
     // Package Info
     const packageInfo = this.createPackageInfo(repoData.packageInfo);
     if (packageInfo) {
-      task.setPackageInfo(packageInfo);
+      taskData.packageInfo = packageInfo;
     }
 
-    // Configuration
-    task.setConfig(this.createDefaultConfig(configOverrides));
+    const task = InitializeTask.create(taskData);
 
     return { task, taskId, correlationId };
   }
@@ -427,49 +402,47 @@ class TaskMapperService {
    * @returns {{ task: UpdateTask, taskId: string, correlationId: string }}
    */
   buildUpdateTask({ payload, commitData, currentReadmeFiles, configOverrides = {} }) {
-    const task = new UpdateTask();
-
     // Metadata (higher priority for updates)
     const { metadata, taskId, correlationId } = this.createTaskMetadata(
       'update', 
       payload.repository.id, 
       7
     );
-    task.setMetadata(metadata);
 
-    // Repository & Installation
-    task.setRepository(this.createRepository(payload.repository));
-    task.setInstallation(this.createInstallation(payload.installation.id));
+    // Build task data object
+    const taskData = {
+      metadata,
+      repository: this.createRepository(payload.repository),
+      installation: this.createInstallation(payload.installation.id),
+      config: this.createDefaultConfig(configOverrides)
+    };
 
     // Commits
     if (commitData.commits) {
-      const commitsList = commitData.commits.map(commit => this.createCommit(commit));
-      task.setCommitsList(commitsList);
+      taskData.commits = commitData.commits.map(commit => this.createCommit(commit));
     }
 
     // Changed Files
     if (commitData.changedFiles) {
-      const changedFilesList = commitData.changedFiles.map(file => this.createFileChange(file));
-      task.setChangedFilesList(changedFilesList);
+      taskData.changedFiles = commitData.changedFiles.map(file => this.createFileChange(file));
     }
 
     // File Contents Map
     if (commitData.fileContents) {
-      const fileContentsMap = task.getFileContentsMap();
+      taskData.fileContents = {};
       for (const [path, content] of Object.entries(commitData.fileContents)) {
-        const fc = this.createFileContent({ path, content });
-        fileContentsMap.set(path, fc);
+        taskData.fileContents[path] = this.createFileContent({ path, content });
       }
     }
 
-    // Current README files
-    if (currentReadmeFiles) {
-      const readmeFilesList = currentReadmeFiles.map(file => this.createReadmeFile(file));
-      task.setCurrentReadmeFilesList(readmeFilesList);
+    // Current README files (currentReadmeFiles is an object { path: content })
+    if (currentReadmeFiles && Object.keys(currentReadmeFiles).length > 0) {
+      taskData.currentReadmeFiles = Object.entries(currentReadmeFiles).map(
+        ([path, content]) => this.createReadmeFile({ path, content })
+      );
     }
 
-    // Configuration
-    task.setConfig(this.createDefaultConfig(configOverrides));
+    const task = UpdateTask.create(taskData);
 
     return { task, taskId, correlationId };
   }
@@ -485,18 +458,18 @@ class TaskMapperService {
    * @returns {TaskWrapper}
    */
   wrapTask(task, taskType) {
-    const wrapper = new TaskWrapper();
+    const wrapperData = {
+      retryCount: 0,
+      firstAttemptAt: createTimestamp(new Date())
+    };
 
     if (taskType === 'initialize') {
-      wrapper.setInitializeTask(task);
+      wrapperData.initializeTask = task;
     } else {
-      wrapper.setUpdateTask(task);
+      wrapperData.updateTask = task;
     }
 
-    wrapper.setRetryCount(0);
-    wrapper.setFirstAttemptAt(Timestamp.fromDate(new Date()));
-
-    return wrapper;
+    return TaskWrapper.create(wrapperData);
   }
 }
 

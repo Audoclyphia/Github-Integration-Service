@@ -1,11 +1,17 @@
 import 'dotenv/config';
 import express from 'express';
-import middlewares from './middlewares/middleware.js';
-import { handleInstallationEvent, handlePushEvent } from './handlers/webhookHandlers.js';
-import { handleCompletedJob } from './handlers/queueHandlers.js'; // Import queue handler
-import mqService from './services/mqService.js'; // Import mqService
-import Logger from './utils/logger.js';
 import { config, validateConfig } from './utils/config.js';
+import Logger from './utils/logger.js';
+import mqService from './services/mqService.js';
+import { initializeConsumers } from './handlers/queueHandlers.js';
+import { 
+  handlePushEvent, 
+  handleInstallationEvent,
+  handlePullRequestEvent,
+  handlePullRequestReviewEvent,
+  handleIssueCommentEvent
+} from './handlers/webhookHandlers.js';
+import middlewares from './middlewares/middleware.js';
 
 // Validate configuration
 try {
@@ -22,7 +28,7 @@ const app = express();
 app.use(express.json());
 
 // Health check endpoint
-app.get('/', (req, res) => {
+app.get('/health', (req, res) => {
   res.json({ 
     message: 'AutoDoc GitHub App is running!', 
     timestamp: new Date().toISOString(),
@@ -45,6 +51,15 @@ app.post('/webhook', middlewares, async (req, res) => {
       case 'installation':
         await handleInstallationEvent(req.body);
         break;
+      case 'pull_request':
+        await handlePullRequestEvent(req.body);
+        break;
+      case 'pull_request_review':
+        await handlePullRequestReviewEvent(req.body);
+        break;
+      case 'issue_comment':
+        await handleIssueCommentEvent(req.body);
+        break;
       default:
         Logger.info(`Unhandled event type: ${eventType}`);
     }
@@ -56,27 +71,29 @@ app.post('/webhook', middlewares, async (req, res) => {
   }
 });
 
-// Error handling middleware
-app.use((error, req, res, next) => {
-  Logger.error('Unhandled error:', error);
-  res.status(500).json({ error: 'Something went wrong!' });
-});
+// Graceful shutdown
+const shutdown = async () => {
+  Logger.info('Shutting down gracefully...');
+  await mqService.close();
+  process.exit(0);
+};
 
+process.on('SIGTERM', shutdown);
+process.on('SIGINT', shutdown);
 
+// Start server
 const startServer = async () => {
-  // 1. Connect to RabbitMQ
-  await mqService.connect();
-
-  // 2. Start Consumer (Listen for finished AI jobs)
-  mqService.consumeResults(handleCompletedJob);
-
-  // 3. Start Express Server
-  if(config.nodeEnv === 'development' || config.nodeEnv === 'production') {
+  try {
+    // Connect to RabbitMQ and start consumers
+    await mqService.connect();
+    await initializeConsumers(mqService);
+    
     app.listen(config.port, () => {
-      Logger.success(`AutoDoc GitHub App server running on port ${config.port}`);
-      Logger.info(`Webhook URL: http://localhost:${config.port}/webhook`);
-      Logger.success('🚀 Queue System: Active');
+      Logger.success(`🚀 Server running on port ${config.port}`);
     });
+  } catch (error) {
+    Logger.error('Failed to start server:', error);
+    process.exit(1);
   }
 };
 

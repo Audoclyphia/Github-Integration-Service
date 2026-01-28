@@ -2,9 +2,19 @@
  * TaskPublisherService - Handles publishing tasks to RabbitMQ
  * 
  * Single Responsibility: Serialize and publish tasks to message queue
+ * 
+ * NOTE: Uses protobufjs style (encode().finish()) not google-protobuf style (serializeBinary())
  */
 
+import { createRequire } from 'module';
 import Logger from '../../utils/logger.js';
+
+// Use createRequire for CommonJS modules
+const require = createRequire(import.meta.url);
+const protobuf = require('../../generated/documentation_service_pb.cjs');
+
+// Extract TaskWrapper class for serialization
+const { TaskWrapper } = protobuf.documentation;
 
 // ============================================================
 // Constants
@@ -99,20 +109,22 @@ class TaskPublisherService {
       throw new Error('MQ service not initialized');
     }
 
-    const serialized = wrapper.serializeBinary();
+    // protobufjs style: use encode().finish() instead of serializeBinary()
+    const serialized = TaskWrapper.encode(wrapper).finish();
 
     const headers = {
       'proto-schema': PROTO_SCHEMA,
       'task-type': headerData.taskType,
       'repository': headerData.repository,
-      'correlation-id': headerData.correlationId
+      'correlation-id': headerData.correlationId,
+      'x-retry-count': 0 // Initial publish has 0 retries
     };
 
     if (headerData.commitSha) {
       headers['commit-sha'] = headerData.commitSha;
     }
 
-    await this.mqService.publishTask(serialized, {
+    await this.mqService.publishToIndexing(serialized, {
       contentType: CONTENT_TYPE,
       headers
     });

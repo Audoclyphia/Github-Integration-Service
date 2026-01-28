@@ -2048,6 +2048,7 @@ $root.documentation = (function() {
          * @memberof documentation
          * @interface IFileContent
          * @property {string|null} [path] FileContent path
+         * @property {string|null} [name] FileContent name
          * @property {string|null} [content] FileContent content
          * @property {string|null} [encoding] FileContent encoding
          * @property {number|Long|null} [size] FileContent size
@@ -2076,6 +2077,14 @@ $root.documentation = (function() {
          * @instance
          */
         FileContent.prototype.path = "";
+
+        /**
+         * FileContent name.
+         * @member {string} name
+         * @memberof documentation.FileContent
+         * @instance
+         */
+        FileContent.prototype.name = "";
 
         /**
          * FileContent content.
@@ -2135,14 +2144,16 @@ $root.documentation = (function() {
                 writer = $Writer.create();
             if (message.path != null && Object.hasOwnProperty.call(message, "path"))
                 writer.uint32(/* id 1, wireType 2 =*/10).string(message.path);
+            if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.name);
             if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.content);
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.content);
             if (message.encoding != null && Object.hasOwnProperty.call(message, "encoding"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.encoding);
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.encoding);
             if (message.size != null && Object.hasOwnProperty.call(message, "size"))
-                writer.uint32(/* id 4, wireType 0 =*/32).int64(message.size);
+                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.size);
             if (message.sha != null && Object.hasOwnProperty.call(message, "sha"))
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.sha);
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.sha);
             return writer;
         };
 
@@ -2184,18 +2195,22 @@ $root.documentation = (function() {
                         break;
                     }
                 case 2: {
-                        message.content = reader.string();
+                        message.name = reader.string();
                         break;
                     }
                 case 3: {
-                        message.encoding = reader.string();
+                        message.content = reader.string();
                         break;
                     }
                 case 4: {
-                        message.size = reader.int64();
+                        message.encoding = reader.string();
                         break;
                     }
                 case 5: {
+                        message.size = reader.int64();
+                        break;
+                    }
+                case 6: {
                         message.sha = reader.string();
                         break;
                     }
@@ -2237,6 +2252,9 @@ $root.documentation = (function() {
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
                     return "path: string expected";
+            if (message.name != null && message.hasOwnProperty("name"))
+                if (!$util.isString(message.name))
+                    return "name: string expected";
             if (message.content != null && message.hasOwnProperty("content"))
                 if (!$util.isString(message.content))
                     return "content: string expected";
@@ -2266,6 +2284,8 @@ $root.documentation = (function() {
             var message = new $root.documentation.FileContent();
             if (object.path != null)
                 message.path = String(object.path);
+            if (object.name != null)
+                message.name = String(object.name);
             if (object.content != null)
                 message.content = String(object.content);
             if (object.encoding != null)
@@ -2299,6 +2319,7 @@ $root.documentation = (function() {
             var object = {};
             if (options.defaults) {
                 object.path = "";
+                object.name = "";
                 object.content = "";
                 object.encoding = "";
                 if ($util.Long) {
@@ -2310,6 +2331,8 @@ $root.documentation = (function() {
             }
             if (message.path != null && message.hasOwnProperty("path"))
                 object.path = message.path;
+            if (message.name != null && message.hasOwnProperty("name"))
+                object.name = message.name;
             if (message.content != null && message.hasOwnProperty("content"))
                 object.content = message.content;
             if (message.encoding != null && message.hasOwnProperty("encoding"))
@@ -7391,6 +7414,7 @@ $root.documentation = (function() {
          * @property {google.protobuf.ITimestamp|null} [completedAt] TaskResult completedAt
          * @property {documentation.IRepository|null} [repository] TaskResult repository
          * @property {string|null} [installationId] TaskResult installationId
+         * @property {documentation.ITaskWrapper|null} [originalTask] TaskResult originalTask
          */
 
         /**
@@ -7524,6 +7548,23 @@ $root.documentation = (function() {
         TaskResult.prototype.installationId = "";
 
         /**
+         * TaskResult originalTask.
+         * @member {documentation.ITaskWrapper|null|undefined} originalTask
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.originalTask = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(TaskResult.prototype, "_originalTask", {
+            get: $util.oneOfGetter($oneOfFields = ["originalTask"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
          * Creates a new TaskResult instance using the specified properties.
          * @function create
          * @memberof documentation.TaskResult
@@ -7578,6 +7619,8 @@ $root.documentation = (function() {
                 $root.documentation.Repository.encode(message.repository, writer.uint32(/* id 13, wireType 2 =*/106).fork()).ldelim();
             if (message.installationId != null && Object.hasOwnProperty.call(message, "installationId"))
                 writer.uint32(/* id 14, wireType 2 =*/114).string(message.installationId);
+            if (message.originalTask != null && Object.hasOwnProperty.call(message, "originalTask"))
+                $root.documentation.TaskWrapper.encode(message.originalTask, writer.uint32(/* id 15, wireType 2 =*/122).fork()).ldelim();
             return writer;
         };
 
@@ -7676,6 +7719,10 @@ $root.documentation = (function() {
                         message.installationId = reader.string();
                         break;
                     }
+                case 15: {
+                        message.originalTask = $root.documentation.TaskWrapper.decode(reader, reader.uint32());
+                        break;
+                    }
                 default:
                     reader.skipType(tag & 7);
                     break;
@@ -7711,6 +7758,7 @@ $root.documentation = (function() {
         TaskResult.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            var properties = {};
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -7785,6 +7833,14 @@ $root.documentation = (function() {
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
                     return "installationId: string expected";
+            if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
+                properties._originalTask = 1;
+                {
+                    var error = $root.documentation.TaskWrapper.verify(message.originalTask);
+                    if (error)
+                        return "originalTask." + error;
+                }
+            }
             return null;
         };
 
@@ -7887,6 +7943,11 @@ $root.documentation = (function() {
             }
             if (object.installationId != null)
                 message.installationId = String(object.installationId);
+            if (object.originalTask != null) {
+                if (typeof object.originalTask !== "object")
+                    throw TypeError(".documentation.TaskResult.originalTask: object expected");
+                message.originalTask = $root.documentation.TaskWrapper.fromObject(object.originalTask);
+            }
             return message;
         };
 
@@ -7958,6 +8019,11 @@ $root.documentation = (function() {
                 object.repository = $root.documentation.Repository.toObject(message.repository, options);
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 object.installationId = message.installationId;
+            if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
+                object.originalTask = $root.documentation.TaskWrapper.toObject(message.originalTask, options);
+                if (options.oneofs)
+                    object._originalTask = "originalTask";
+            }
             return object;
         };
 
