@@ -1,0 +1,573 @@
+/**
+ * ResultHandlerService - Handles task results from AI Worker
+ * 
+ * Single Responsibility: Process and finalize task results
+ * 
+ * NOTE: Uses protobufjs style (property access) not google-protobuf style (getters)
+ */
+
+import { createRequire } from 'module';
+import Logger from '../../utils/logger.js';
+
+// Use createRequire for CommonJS modules
+const require = createRequire(import.meta.url);
+const protobuf = require('../../generated/documentation_service_pb.cjs');
+
+// Extract classes from the protobuf namespace
+const { TaskResult } = protobuf.documentation;
+
+// ============================================================
+// Constants
+// ============================================================
+
+const DEFAULT_COMMIT_MESSAGE = '🤖 Audoclyphia: Generated Documentation';
+const MAX_RETRIES = 3;
+const RETRY_DELAYS = [1000, 5000, 15000]; // Exponential backoff: 1s, 5s, 15s
+
+// ============================================================
+// ResultHandlerService Class
+// ============================================================
+
+class ResultHandlerService {
+
+  /**
+   * @param {Object} dependencies
+   * @param {Object} dependencies.githubService - GitHub service for API calls
+   * @param {Object} dependencies.mqService - Message queue service for retries
+   */
+  constructor(dependencies = {}) {
+    this.githubService = dependencies.githubService || null;
+    this.mqService = dependencies.mqService || null;
+  }
+
+  /**
+   * Set the GitHub service (for lazy initialization)
+   * @param {Object} githubService 
+   */
+  setGithubService(githubService) {
+    this.githubService = githubService;
+  }
+
+  /**
+   * Set the MQ Service for retries
+   * @param {Object} mqService
+   */
+  setMqService(mqService) {
+    this.mqService = mqService;
+  }
+
+  // ----------------------------------------------------------
+  // Main Result Handler
+  // ----------------------------------------------------------
+
+  /**
+   * Handles a serialized task result from the AI worker
+   * @param {Uint8Array} serializedResult - Serialized protobuf result
+   * @param {number} retryCount - current retry count from message headers
+   * @returns {Promise<boolean>} - True if handled successfully
+   */
+  async handleTaskResult(serializedResult, retryCount = 0) {
+    try {
+      // protobufjs uses decode() not deserializeBinary()
+      const result = TaskResult.decode(serializedResult);
+      const taskId = result.taskId;
+      const status = result.status;
+
+      Logger.processing(`Processing result for task ${taskId}`);
+
+      switch (status) {
+        case TaskResult.TaskStatus.SUCCESS:
+          await this.handleSuccess(result);
+          break;
+
+        case TaskResult.TaskStatus.PARTIAL_SUCCESS:
+          await this.handlePartialSuccess(result);
+          break;
+
+        case TaskResult.TaskStatus.FAILED:
+          await this.handleFailure(result, retryCount);
+          break;
+
+        case TaskResult.TaskStatus.TIMEOUT:
+          await this.handleTimeout(result, retryCount);
+          break;
+
+        case TaskResult.TaskStatus.CANCELLED:
+          this.handleCancelled(result);
+          break;
+
+        default:
+          Logger.warning(`Unknown task status: ${status} for task ${taskId}`);
+      }
+
+      return true;
+
+    } catch (error) {
+      Logger.error('Failed to process task result:', error);
+      throw error;
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Status-Specific Handlers
+  // ----------------------------------------------------------
+
+  /**
+   * Handles successful task completion
+   * @param {TaskResult} taskResult 
+   */
+  async handleSuccess(taskResult) {
+    await this.finalizeDocumentation(taskResult);
+    this.logStats(taskResult);
+  }
+
+  /**
+   * Handles partial success (some files generated, some failed)
+   * @param {TaskResult} taskResult 
+   */
+  async handlePartialSuccess(taskResult) {
+    const warnings = taskResult.warnings || [];
+    const repo = taskResult.repository;
+
+    Logger.warning(`Task ${taskResult.taskId} partially succeeded for ${repo.fullName}`);
+    
+    if (warnings.length > 0) {
+      Logger.warning(`Warnings: ${warnings.join(', ')}`);
+    }
+
+    // Still commit what we have
+    await this.finalizeDocumentation(taskResult);
+    this.logStats(taskResult);
+  }
+
+  /**
+   * Handles task failure
+   * @param {TaskResult} taskResult 
+   * @param {number} currentRetryCount
+   */
+  async handleFailure(taskResult, currentRetryCount = 0) {
+    const errors = taskResult.errors || [];
+    const repo = taskResult.repository;
+    const taskId = taskResult.taskId;
+
+    Logger.error(`Task ${taskId} failed for ${repo.fullName}:`);
+
+    errors.forEach((error, index) => {
+      const code = error.code;
+      const message = error.message;
+      const context = error.context;
+
+      Logger.error(`  Error ${index + 1}: [${code}] ${message}`);
+      
+      // Log additional context if available
+      if (context && Object.keys(context).length > 0) {
+        Object.entries(context).forEach(([key, value]) => {
+          Logger.error(`    ${key}: ${value}`);
+        });
+      }
+    });
+
+    // Check if we should retry
+    if (this.shouldRetry(taskResult, currentRetryCount)) {
+      await this.scheduleRetry(taskResult, currentRetryCount);
+    } else {
+      await this.handlePermanentFailure(taskResult, currentRetryCount);
+    }
+  }
+
+  /**
+   * Determine if a task should be retried
+   * @param {TaskResult} taskResult
+   * @param {number} currentRetryCount
+   * @returns {boolean}
+   */
+  shouldRetry(taskResult, currentRetryCount) {
+    if (currentRetryCount >= MAX_RETRIES) {
+      return false;
+    }
+    
+    // Check for non-retryable errors
+    const errors = taskResult.errors || [];
+    const nonRetryableErrors = [
+      'INVALID_REPOSITORY',
+      'PERMISSION_DENIED',
+      'REPOSITORY_NOT_FOUND',
+      'INVALID_CONFIGURATION',
+      'UNSUPPORTED_LANGUAGE'
+    ];
+
+    for (const error of errors) {
+      if (nonRetryableErrors.includes(error.code)) {
+        Logger.warning(`Non-retryable error detected: ${error.code}`);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  /**
+   * Schedules a retry for the failed task
+   * @param {TaskResult} taskResult 
+   * @param {number} currentRetryCount 
+   */
+  async scheduleRetry(taskResult, currentRetryCount) {
+    const nextRetryCount = currentRetryCount + 1;
+    const delay = RETRY_DELAYS[currentRetryCount] || RETRY_DELAYS[RETRY_DELAYS.length - 1];
+    const taskId = taskResult.taskId;
+    const repo = taskResult.repository;
+
+    Logger.info(`Scheduling retry ${nextRetryCount}/${MAX_RETRIES} for task ${taskId} in ${delay / 1000}s`);
+
+    if (!this.mqService) {
+      Logger.error('MQ service not available for retry scheduling');
+      await this.handlePermanentFailure(taskResult, currentRetryCount);
+      return;
+    }
+
+    try {
+      // Build retry payload from available task result data
+      // The AI worker will need to handle this retry request format
+      const retryPayload = {
+        taskId: taskId,
+        correlationId: taskResult.correlationId,
+        installationId: taskResult.installationId,
+        repository: {
+          owner: repo.owner,
+          name: repo.name,
+          fullName: repo.fullName,
+          defaultBranch: repo.defaultBranch
+        },
+        isRetry: true,
+        retryCount: nextRetryCount,
+        previousErrors: (taskResult.errors || []).map(e => ({
+          code: e.code,
+          message: e.message
+        }))
+      };
+
+      await this.mqService.publishToIndexing(JSON.stringify(retryPayload), {
+        delay,
+        headers: {
+          'x-retry-count': nextRetryCount,
+          'x-original-task-id': taskId,
+          'x-max-retries': MAX_RETRIES,
+          'x-is-retry': 'true'
+        }
+      });
+
+      Logger.success(`Retry scheduled for ${repo.fullName} [attempt ${nextRetryCount}/${MAX_RETRIES}]`);
+
+    } catch (error) {
+      Logger.error(`Failed to schedule retry for task ${taskId}:`, error);
+      await this.handlePermanentFailure(taskResult, currentRetryCount);
+    }
+  }
+
+  /**
+   * Handles permanent failure after all retries exhausted
+   * @param {TaskResult} taskResult 
+   * @param {number} totalAttempts 
+   */
+  async handlePermanentFailure(taskResult, totalAttempts) {
+    const taskId = taskResult.taskId;
+    const repo = taskResult.repository;
+    const repoFullName = repo.fullName;
+
+    Logger.error(`Task ${taskId} permanently failed after ${totalAttempts + 1} attempts`);
+
+    // Store failure record for analysis
+    const failureRecord = {
+      taskId,
+      correlationId: taskResult.correlationId,
+      repository: repoFullName,
+      installationId: taskResult.installationId,
+      totalAttempts: totalAttempts + 1,
+      errors: (taskResult.errors || []).map(e => ({
+        code: e.code,
+        message: e.message
+      })),
+      failedAt: new Date().toISOString()
+    };
+
+    Logger.error('Permanent failure record:', JSON.stringify(failureRecord, null, 2));
+
+    // Send to dead letter queue for later analysis/manual intervention
+    if (this.mqService) {
+      try {
+        await this.mqService.publishToDeadLetter(failureRecord, {
+          headers: {
+            'x-failure-reason': 'max-retries-exceeded',
+            'x-task-id': taskId,
+            'x-repository': repoFullName
+          }
+        });
+        Logger.info(`Task ${taskId} sent to dead letter queue`);
+      } catch (dlqError) {
+        Logger.error('Failed to send to dead letter queue:', dlqError);
+      }
+    }
+
+    // TODO: Implement additional notification/observability mechanisms
+    // await this.notifyOwner(taskResult, failureRecord);
+    // await this.createGitHubIssue(taskResult, failureRecord);
+  }
+
+  /**
+   * Handles task timeout with retry logic
+   * @param {TaskResult} taskResult 
+   * @param {number} currentRetryCount 
+   */
+  async handleTimeout(taskResult, currentRetryCount = 0) {
+    const repo = taskResult.repository;
+    const taskId = taskResult.taskId;
+
+    Logger.warning(`Task ${taskId} timed out for ${repo.fullName} (attempt ${currentRetryCount + 1})`);
+
+    // Timeouts are generally retryable
+    if (currentRetryCount < MAX_RETRIES) {
+      await this.scheduleRetry(taskResult, currentRetryCount);
+    } else {
+      Logger.error(`Task ${taskId} exceeded max retries after timeout`);
+      await this.handlePermanentFailure(taskResult, currentRetryCount);
+    }
+  }
+
+  /**
+   * Handles cancelled tasks
+   * @param {TaskResult} taskResult 
+   */
+  handleCancelled(taskResult) {
+    const taskId = taskResult.taskId;
+    Logger.info(`Task ${taskId} was cancelled`);
+  }
+
+  // ----------------------------------------------------------
+  // Documentation Finalization
+  // ----------------------------------------------------------
+
+  /**
+   * Finalizes documentation by committing to GitHub
+   * @param {TaskResult} taskResult 
+   */
+  async finalizeDocumentation(taskResult) {
+    if (!this.githubService) {
+      throw new Error('GitHub service not initialized');
+    }
+
+    const repository = taskResult.repository;
+    const installationId = taskResult.installationId;
+    const files = taskResult.generatedFiles || [];
+    const repoFullName = repository?.fullName;
+
+    // Validate repository data from TaskResult
+    if (!repository || !repository.owner || !repository.name) {
+      Logger.error('Invalid repository data in TaskResult:', {
+        hasRepository: !!repository,
+        owner: repository?.owner,
+        name: repository?.name,
+        fullName: repository?.fullName,
+        defaultBranch: repository?.defaultBranch
+      });
+      throw new Error(`Invalid repository data received. Owner: ${repository?.owner}, Name: ${repository?.name}`);
+    }
+
+    if (!repository.defaultBranch) {
+      Logger.warning(`Missing defaultBranch in TaskResult for ${repoFullName}, will attempt to fetch from GitHub`);
+    }
+
+    Logger.processing(`Finalizing documentation for ${repoFullName}`);
+
+    if (!files || files.length === 0) {
+      Logger.warning(`Received empty file list for ${repoFullName}`);
+      return;
+    }
+
+    try {
+      // Get authenticated Octokit instance
+      const octokit = await this.githubService.getOctokit(installationId);
+
+      // Convert protobuf files to GitHub format
+      const githubFiles = this.convertFilesToGitHubFormat(files);
+
+      // Get commit message
+      const commitMessage = taskResult.commitMessage || DEFAULT_COMMIT_MESSAGE;
+
+      // Determine default branch - fetch from GitHub if not in TaskResult
+      let defaultBranch = repository.defaultBranch;
+      if (!defaultBranch) {
+        Logger.info(`Fetching default branch from GitHub for ${repoFullName}`);
+        try {
+          const { data: repoData } = await octokit.rest.repos.get({
+            owner: repository.owner,
+            repo: repository.name
+          });
+          defaultBranch = repoData.default_branch;
+          Logger.info(`Fetched default branch: ${defaultBranch}`);
+        } catch (fetchError) {
+          Logger.error(`Failed to fetch default branch for ${repoFullName}:`, fetchError.message);
+          throw new Error(`Cannot determine default branch for ${repoFullName}`);
+        }
+      }
+
+      // Build PR description with file list and task info
+      const prBody = this.buildPullRequestBody(taskResult, githubFiles);
+
+      // Commit to docs branch and create PR
+      const result = await this.githubService.commitDocumentationFiles(
+        octokit,
+        {
+          owner: repository.owner,
+          name: repository.name,
+          full_name: repoFullName,
+          default_branch: defaultBranch
+        },
+        githubFiles,
+        commitMessage,
+        {
+          targetBranch: 'audoclyphia/docs',
+          pullRequestTitle: `📚 Audoclyphia: Documentation Update for ${repository.name}`,
+          pullRequestBody: prBody
+        }
+      );
+
+      Logger.success(`Successfully committed ${githubFiles.length} files to branch '${result.branchName}'`);
+      Logger.success(`Pull Request #${result.pullRequestNumber}: ${result.pullRequestUrl}`);
+
+      return result;
+
+    } catch (error) {
+      Logger.error(`Failed to finalize documentation for ${repoFullName}:`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Builds a detailed PR description
+   * @param {TaskResult} taskResult 
+   * @param {Array} files 
+   * @returns {string}
+   */
+  buildPullRequestBody(taskResult, files) {
+    const taskId = taskResult.taskId;
+    const stats = taskResult.stats;
+    
+    let body = '## 📚 Automated Documentation Update\n\n';
+    body += 'This PR contains automatically generated/updated documentation.\n\n';
+    
+    // Files changed
+    body += '### 📁 Files Changed\n\n';
+    files.forEach(file => {
+      body += `- \`${file.path}\`\n`;
+    });
+    body += '\n';
+    
+    // Stats if available
+    if (stats) {
+      body += '### 📊 Generation Stats\n\n';
+      if (stats.totalFiles) body += `- **Files Generated:** ${stats.totalFiles}\n`;
+      if (stats.totalTokens) body += `- **Tokens Used:** ${stats.totalTokens}\n`;
+      if (stats.processingTimeSeconds) body += `- **Processing Time:** ${stats.processingTimeSeconds.toFixed(2)}s\n`;
+      body += '\n';
+    }
+    
+    // Warnings if any
+    const warnings = taskResult.warnings || [];
+    if (warnings.length > 0) {
+      body += '### ⚠️ Warnings\n\n';
+      warnings.forEach(warning => {
+        body += `- ${warning}\n`;
+      });
+      body += '\n';
+    }
+    
+    // Footer
+    body += '---\n\n';
+    body += `**Task ID:** \`${taskId}\`\n\n`;
+    body += '_Generated by [Autodoclyphia](https://github.com/apps/autodoclyphia) 🤖_\n\n';
+    body += '> 💡 **Tip:** Review the changes and merge when ready. ';
+    body += 'To request regeneration, close this PR and push a new commit.';
+    
+    return body;
+  }
+
+  // ----------------------------------------------------------
+  // Helper Methods
+  // ----------------------------------------------------------
+
+  /**
+   * Converts protobuf DocumentationFile list to GitHub format
+   * @param {Array} files - List of DocumentationFile protobuf messages
+   * @returns {Array} GitHub-formatted file objects
+   */
+  convertFilesToGitHubFormat(files) {
+    return files.map(file => ({
+      path: file.path,
+      content: file.content,
+      encoding: 'utf-8'
+    }));
+  }
+
+  /**
+   * Logs generation statistics
+   * @param {TaskResult} taskResult 
+   */
+  logStats(taskResult) {
+    const stats = taskResult.stats;
+    
+    if (!stats) return;
+
+    const totalFiles = stats.totalFiles;
+    const totalTokens = stats.totalTokens;
+    const processingTime = stats.processingTimeSeconds;
+    const modelsUsed = stats.modelsUsed || [];
+    const apiCalls = stats.apiCalls;
+
+    Logger.info(`Generation Statistics:`);
+    Logger.info(`  Files: ${totalFiles}`);
+    Logger.info(`  Tokens: ${totalTokens}`);
+    Logger.info(`  Processing Time: ${processingTime?.toFixed(2) || 0}s`);
+    Logger.info(`  API Calls: ${apiCalls}`);
+    
+    if (modelsUsed.length > 0) {
+      Logger.info(`  Models: ${modelsUsed.join(', ')}`);
+    }
+
+    // Log per-model token usage if available
+    const tokenUsage = stats.tokenUsage;
+    if (tokenUsage && Object.keys(tokenUsage).length > 0) {
+      Logger.info(`  Token Usage by Model:`);
+      Object.entries(tokenUsage).forEach(([model, tokens]) => {
+        Logger.info(`    ${model}: ${tokens}`);
+      });
+    }
+  }
+
+  /**
+   * Extracts repository info from TaskResult for external use
+   * @param {TaskResult} taskResult 
+   * @returns {Object}
+   */
+  extractRepositoryInfo(taskResult) {
+    const repo = taskResult.repository;
+    
+    return {
+      name: repo.name,
+      owner: repo.owner,
+      fullName: repo.fullName,
+      installationId: taskResult.installationId
+    };
+  }
+}
+
+// Export factory function for dependency injection
+export function createResultHandlerService(dependencies = {}) {
+  return new ResultHandlerService(dependencies);
+}
+
+// Export singleton instance (will need githubService set later)
+const resultHandlerService = new ResultHandlerService();
+export default resultHandlerService;
+
+// Also export the class for testing
+export { ResultHandlerService };
