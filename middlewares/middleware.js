@@ -67,13 +67,13 @@ export var verifyRequest = (req, res, next) => {
     Logger.info(`Verifying webhook signature...`);
     
     if (!signature) {
-      Logger.error('Missing webhook signature header');
-      return res.status(401).json({ error: 'Missing signature' });
+      Logger.error('Webhook authentication failed');
+      return res.status(401).json({ error: 'Unauthorized' });
     }
     
     if (!verifySignature(payload, signature)) {
-      Logger.error('Invalid webhook signature');
-      return res.status(401).json({ error: 'Invalid signature' });
+      Logger.error('Webhook authentication failed');
+      return res.status(401).json({ error: 'Unauthorized' });
     }
     
     Logger.info('Signature verified ✓');

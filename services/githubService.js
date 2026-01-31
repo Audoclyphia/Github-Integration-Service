@@ -3,6 +3,7 @@ import { createAppAuth } from '@octokit/auth-app';
 import fs from 'fs';
 import { config } from '../utils/config.js';
 import Logger from '../utils/logger.js';
+import { url } from 'inspector';
 
 class GitHubService {
   constructor() {
@@ -72,8 +73,15 @@ class GitHubService {
       
       const keyFiles = {};
       const packageInfo = {};
+      const MAX_FILES = 200; // Limit total files to prevent memory issues
+      let fileCount = 0;
       
       for (const item of tree.tree) {
+        if (fileCount >= MAX_FILES) {
+          Logger.warning(`Reached maximum file limit (${MAX_FILES}) for ${repo.full_name}`);
+          break;
+        }
+        
         if (item.type === 'blob' && 
             codeFilePatterns.some(pattern => pattern.test(item.path)) &&
             item.size < 100000) { // Limit to 100KB files
@@ -86,6 +94,7 @@ class GitHubService {
             
             const content = Buffer.from(fileData.content, 'base64').toString('utf8');
             keyFiles[item.path] = content;
+            fileCount++;
             
             // Extract package info
             if (item.path === 'package.json') {
@@ -116,19 +125,18 @@ class GitHubService {
     const repo = payload.repository.name;
     
     const commits = [];
-    const changedFiles = new Set();
+    const changedFilesMap = new Map();
     const fileContents = {};
     
     for (const commit of payload.commits) {
       try {
         commits.push({
-          id: commit.id,
+          sha: commit.id, // the sha is the commit id
           message: commit.message,
+          url: commit.url,
           author: commit.author,
+          committer: commit.committer,
           timestamp: commit.timestamp,
-          added: commit.added,
-          modified: commit.modified,
-          removed: commit.removed
         });
 
         // Log commit details for debugging
@@ -140,27 +148,41 @@ class GitHubService {
         Logger.info(`  Removed: ${commit.removed.length} files - ${JSON.stringify(commit.removed)}`);
         Logger.info(`  URL: ${commit.url || 'N/A'}`);
         
-        [...commit.added, ...commit.modified].forEach(file => changedFiles.add(file));
+        // Fetch full commit details to get file stats
+        const { data: commitDetails } = await octokit.rest.repos.getCommit({
+          owner,
+          repo,
+          ref: commit.id
+        });
         
-        // Getting the content of all the files in the commit
-        for (const filePath of [...commit.added, ...commit.modified]) {
-          // if (filePath.length > 100 || changedFiles.size > 20) continue;
+        // Process files with their actual stats
+        // later commits override earlier ones
+        for (const file of commitDetails.files || []) {
+          changedFilesMap.set(file.filename, {
+            filename: file.filename,
+            status: file.status,
+            additions: file.additions,
+            deletions: file.deletions,
+            patch: file.patch,
+            previous_filename: file.previous_filename
+          });
           
-          try {
-            const { data: fileData } = await octokit.rest.repos.getContent({
-              owner,
-              repo,
-              path: filePath,
-              ref: commit.id
-            });
-            
-            Logger.info(` File: ${filePath} diff: additions: ${fileData.additions} ---- deletions: ${fileData.deletions}`);
-
-            if (fileData.size < 50000) {
-              fileContents[filePath] = Buffer.from(fileData.content, 'base64').toString('utf8');
+          // Only fetch content for final state (added/modified)
+          if (file.status === 'added' || file.status === 'modified') {
+            try {
+              const { data: fileData } = await octokit.rest.repos.getContent({
+                owner,
+                repo,
+                path: file.filename,
+                ref: commit.id
+              });
+              fileContents[file.filename] = Buffer.from(fileData.content, 'base64').toString('utf8');
+            } catch (error) {
+              Logger.warning(`Could not read file ${file.filename}`);
             }
-          } catch (error) {
-            Logger.warning(`Could not read file ${filePath}`);
+          } else if (file.status === 'removed') {
+            // Remove from fileContents if it was deleted
+            delete fileContents[file.filename];
           }
         }
       } catch (error) {
@@ -170,7 +192,7 @@ class GitHubService {
     
     return {
       commits,
-      changedFiles: Array.from(changedFiles),
+      changedFiles: Array.from(changedFilesMap.values()),
       fileContents
     };
   }
