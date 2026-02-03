@@ -249,7 +249,10 @@ class TaskMapperService {
    * @returns {number}
    */
   mapChangeStatus(status) {
-    return CHANGE_STATUS_MAP[status] || FileChange.ChangeStatus.MODIFIED;
+    // Use hasOwnProperty to avoid falsy value issue with 0 (ADDED)
+    return CHANGE_STATUS_MAP.hasOwnProperty(status) 
+      ? CHANGE_STATUS_MAP[status] 
+      : FileChange.ChangeStatus.MODIFIED;
   }
 
   // ----------------------------------------------------------
