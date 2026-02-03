@@ -156,19 +156,42 @@ class GitHubService {
         });
         
         // Process files with their actual stats
-        // later commits override earlier ones
+        // Handle renamed files as both deleted and added
         for (const file of commitDetails.files || []) {
-          changedFilesMap.set(file.filename, {
-            filename: file.filename,
-            status: file.status,
-            additions: file.additions,
-            deletions: file.deletions,
-            patch: file.patch,
-            previous_filename: file.previous_filename
-          });
+          if (file.status === 'renamed') {
+            // Add the previous filename as deleted
+            changedFilesMap.set(file.previous_filename, {
+              filename: file.previous_filename,
+              status: 'removed',
+              additions: 0,
+              deletions: file.deletions,
+              patch: null
+            });
+            
+            // Add the new filename as added
+            changedFilesMap.set(file.filename, {
+              filename: file.filename,
+              status: 'added',
+              additions: file.additions,
+              deletions: 0,
+              patch: file.patch,
+              previous_filename: file.previous_filename
+            });
+            
+            Logger.info(`  Renamed file: ${file.previous_filename} -> ${file.filename}`);
+          } else {
+            changedFilesMap.set(file.filename, {
+              filename: file.filename,
+              status: file.status,
+              additions: file.additions,
+              deletions: file.deletions,
+              patch: file.patch,
+              previous_filename: file.previous_filename
+            });
+          }
           
-          // Only fetch content for final state (added/modified)
-          if (file.status === 'added' || file.status === 'modified') {
+          // Fetch content for added/modified files
+          if (file.status === 'added' || file.status === 'modified' || file.status === 'renamed') {
             try {
               const { data: fileData } = await octokit.rest.repos.getContent({
                 owner,
@@ -180,9 +203,13 @@ class GitHubService {
             } catch (error) {
               Logger.warning(`Could not read file ${file.filename}`);
             }
-          } else if (file.status === 'removed') {
-            // Remove from fileContents if it was deleted
+          }
+          
+          // Handle file removal (including previous filename for renames)
+          if (file.status === 'removed') {
             delete fileContents[file.filename];
+          } else if (file.status === 'renamed' && file.previous_filename) {
+            delete fileContents[file.previous_filename];
           }
         }
       } catch (error) {
