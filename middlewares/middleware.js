@@ -68,6 +68,11 @@ export var verifyRequest = (req, res, next) => {
     
     Logger.info(`Verifying webhook signature...`);
     
+    if (!payload) {
+      Logger.error('Invalid request body');
+      return res.status(400).json({ error: 'Invalid request body' });
+    }
+    
     if (!signature) {
       Logger.error('Webhook authentication failed');
       return res.status(401).json({ error: 'Unauthorized' });
