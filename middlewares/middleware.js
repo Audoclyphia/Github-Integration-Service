@@ -22,7 +22,7 @@ function isAppGeneratedEvent(payload) {
         msg.includes('Audoc:') ||
         authorName.includes('autodoc[bot]') ||
         authorName.includes('audoclyphia[bot]') ||
-        authorName.includes('Audoc[bot]:');
+        authorName.includes('Audoc[bot]');
       
       if (isOurBot) {
         Logger.info(`Filtered: Commit "${msg.substring(0, 50)}..." appears to be from AutoDoc`);
