@@ -40,7 +40,7 @@ The Github Integration Service is a Node.js-based GitHub App that acts as the en
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd AutoDoc-Backend
+   cd audoclyphia-github-service
    ```
 
 2. **Install dependencies**
