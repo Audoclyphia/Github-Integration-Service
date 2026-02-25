@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const protobuf = require('../../generated/documentation_service_pb.cjs');
 
 // Extract classes from the protobuf namespace
-const { TaskResult } = protobuf.documentation;
+const { TaskResult, TaskWrapper } = protobuf.documentation;
 
 // ============================================================
 // Constants
@@ -226,33 +226,31 @@ class ResultHandlerService {
     }
 
     try {
-      // Build retry payload from available task result data
-      // The AI worker will need to handle this retry request format
-      const retryPayload = {
-        taskId: taskId,
-        correlationId: taskResult.correlationId,
-        installationId: taskResult.installationId,
-        repository: {
-          owner: repo.owner,
-          name: repo.name,
-          fullName: repo.fullName,
-          defaultBranch: repo.defaultBranch
-        },
-        isRetry: true,
-        retryCount: nextRetryCount,
-        previousErrors: (taskResult.errors || []).map(e => ({
-          code: e.code,
-          message: e.message
-        }))
-      };
+      // Get the original task from TaskResult and re-publish it
+      const originalTask = taskResult.originalTask;
+      
+      if (!originalTask) {
+        Logger.error(`No original task found in TaskResult for retry`);
+        await this.handlePermanentFailure(taskResult, currentRetryCount);
+        return;
+      }
 
-      await this.mqService.publishToIndexing(JSON.stringify(retryPayload), {
+      // Update retry count in the wrapper
+      originalTask.retryCount = nextRetryCount;
+
+      // Re-serialize and publish
+      const serialized = TaskWrapper.encode(originalTask).finish();
+
+      await this.mqService.publishToIndexing(serialized, {
         delay,
+        contentType: 'application/x-protobuf',
         headers: {
           'x-retry-count': nextRetryCount,
           'x-original-task-id': taskId,
           'x-max-retries': MAX_RETRIES,
-          'x-is-retry': 'true'
+          'x-is-retry': 'true',
+          'proto-schema': 'documentation.TaskWrapper',
+          'repository': repo.fullName
         }
       });
 
@@ -358,9 +356,8 @@ class ResultHandlerService {
     const repository = taskResult.repository;
     const installationId = taskResult.installationId;
     const files = taskResult.generatedFiles || [];
-    const repoFullName = repository?.fullName;
 
-    // Validate repository data from TaskResult
+    // Validate repository data early
     if (!repository || !repository.owner || !repository.name) {
       Logger.error('Invalid repository data in TaskResult:', {
         hasRepository: !!repository,
@@ -369,8 +366,10 @@ class ResultHandlerService {
         fullName: repository?.fullName,
         defaultBranch: repository?.defaultBranch
       });
-      throw new Error(`Invalid repository data received. Owner: ${repository?.owner}, Name: ${repository?.name}`);
+      throw new Error(`Invalid repository data: missing owner or name`);
     }
+
+    const repoFullName = repository.fullName;
 
     if (!repository.defaultBranch) {
       Logger.warning(`Missing defaultBranch in TaskResult for ${repoFullName}, will attempt to fetch from GitHub`);

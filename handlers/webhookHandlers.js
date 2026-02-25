@@ -13,9 +13,17 @@ export async function handleInstallationEvent(payload) {
     const octokit = await githubService.getOctokit(payload.installation.id);
     const repositories = payload.repositories || [];
     
-    for (const repo of repositories) {
-      await initializeRepository(octokit, repo, payload.installation.id);
-    }
+    // Process asynchronously to avoid webhook timeout; use allSettled to track individual failures
+    Promise.allSettled(repositories.map(repo =>
+      initializeRepository(octokit, repo, payload.installation.id)
+    )).then(results => {
+      const failed = results.filter(r => r.status === 'rejected');
+      const succeeded = results.filter(r => r.status === 'fulfilled');
+      Logger.info(`Installation processing complete: ${succeeded.length} succeeded, ${failed.length} failed`);
+      failed.forEach((result, index) => {
+        Logger.error(`Failed to initialize ${repositories[index]?.full_name}:`, result.reason);
+      });
+    });
   } catch (error) {
     Logger.error('Error in installation handler:', error);
   }
@@ -28,9 +36,9 @@ export async function handlePushEvent(payload) {
   
   const branch = payload.ref.replace('refs/heads/', '');
   
-  // Skip pushes to autodoc branches (our own commits)
-  if (branch.startsWith('autodoc/')) {
-    Logger.info('Skipping push to autodoc branch');
+  // Skip pushes to audoclyphia branches (our own commits)
+  if (branch.startsWith('audoclyphia/')) {
+    Logger.info('Skipping push to audoclyphia branch');
     return;
   }
   
@@ -57,8 +65,8 @@ export async function handlePullRequestEvent(payload) {
   const repoFullName = payload.repository.full_name;
   const headBranch = payload.pull_request.head.ref;
   
-  // Only handle our autodoc PRs
-  if (!headBranch.startsWith('autodoc/')) {
+  // Only handle our audoclyphia PRs
+  if (!headBranch.startsWith('audoclyphia/')) {
     return;
   }
   
@@ -67,16 +75,16 @@ export async function handlePullRequestEvent(payload) {
   switch (action) {
     case 'closed':
       if (payload.pull_request.merged) {
-        Logger.success(`AutoDoc PR #${prNumber} was merged! 🎉`);
+        Logger.success(`Audoclyphia PR #${prNumber} was merged! 🎉`);
         // Future: Could track successful merges
       } else {
-        Logger.warning(`AutoDoc PR #${prNumber} was closed without merging`);
+        Logger.warning(`Audoclyphia PR #${prNumber} was closed without merging`);
         // Future: Could trigger regeneration or cleanup
       }
       break;
       
     case 'review_requested':
-      Logger.info(`Review requested on AutoDoc PR #${prNumber}`);
+      Logger.info(`Review requested on Audoclyphia PR #${prNumber}`);
       break;
       
     default:
@@ -95,8 +103,8 @@ export async function handlePullRequestReviewEvent(payload) {
   const repoFullName = payload.repository.full_name;
   const headBranch = payload.pull_request.head.ref;
   
-  // Only handle our autodoc PRs
-  if (!headBranch.startsWith('autodoc/')) {
+  // Only handle our audoclyphia PRs
+  if (!headBranch.startsWith('audoclyphia/')) {
     return;
   }
   
@@ -104,18 +112,18 @@ export async function handlePullRequestReviewEvent(payload) {
   
   switch (reviewState) {
     case 'approved':
-      Logger.success(`AutoDoc PR #${prNumber} approved! Ready to merge.`);
+      Logger.success(`Audoclyphia PR #${prNumber} approved! Ready to merge.`);
       break;
       
     case 'changes_requested':
-      Logger.warning(`Changes requested on AutoDoc PR #${prNumber}`);
+      Logger.warning(`Changes requested on audoclyphia PR #${prNumber}`);
       Logger.info(`Feedback: ${reviewBody.substring(0, 200)}...`);
       // Future: Parse feedback and trigger regeneration
       // await documentationService.handleRegenerationRequest(payload);
       break;
       
     case 'commented':
-      Logger.info(`Comment on AutoDoc PR #${prNumber}: ${reviewBody.substring(0, 100)}...`);
+      Logger.info(`Comment on audoclyphia PR #${prNumber}: ${reviewBody.substring(0, 100)}...`);
       break;
   }
 }
@@ -133,10 +141,10 @@ export async function handleIssueCommentEvent(payload) {
   const comment = payload.comment.body || '';
   const prNumber = payload.issue.number;
   
-  // Check for AutoDoc commands in comments
-  // Future: Implement command parsing like "/autodoc regenerate"
-  if (comment.toLowerCase().includes('/autodoc')) {
-    Logger.info(`AutoDoc command detected in PR #${prNumber}: ${comment}`);
+  // Check for audoclyphia commands in comments
+  // Future: Implement command parsing like "/audoclyphia regenerate"
+  if (comment.toLowerCase().includes('/audoclyphia')) {
+    Logger.info(`Audoclyphia command detected in PR #${prNumber}: ${comment}`);
     // Future: Parse command and take action
   }
 }
@@ -154,7 +162,13 @@ async function initializeRepository(octokit, repoInfo, installationId) {
       return;
     }
     
-    await documentationService.initializeProject(octokit, repo, installationId);
+    const result = await documentationService.initializeProject(octokit, repo, installationId);
+    
+    // Check if repository has analyzable content
+    if (result === false) {
+      Logger.warning(`Repository ${repo.full_name} has no analyzable content`);
+      return;
+    }
   } catch (error) {
     Logger.error(`Error initializing repository ${repoInfo.full_name}:`, error);
   }

@@ -7,24 +7,111 @@ class RabbitMQService {
   constructor() {
     this.connection = null;
     this.channel = null;
+    this.connectionPromise = null;
+    this.consumers = [];
+    this.isShuttingDown = false;
+    this.isReconnecting = false;
   }
 
   async connect() {
-    try {
-      this.connection = await amqp.connect(config.rabbitMQUrl);
-      this.channel = await this.connection.createChannel();
-      
-      // Assert all queues exist
-      await this.channel.assertQueue(config.queues.indexing, { durable: true });
-      await this.channel.assertQueue(config.queues.generation, { durable: true });
-      await this.channel.assertQueue(config.queues.results, { durable: true });
-      await this.channel.assertQueue(config.queues.deadLetter, { durable: true });
+    if (this.connectionPromise) return this.connectionPromise;
+    
+    this.connectionPromise = (async () => {
+      let retries = 5;
+      while (retries > 0 && !this.isShuttingDown) {
+        try {
+          this.connection = await amqp.connect(config.rabbitMQUrl);
+          this.channel = await this.connection.createChannel();
+          
+          // Assert all queues exist
+          await this.channel.assertQueue(config.queues.indexing, { durable: true });
+          await this.channel.assertQueue(config.queues.generation, { durable: true });
+          await this.channel.assertQueue(config.queues.results, { durable: true });
+          await this.channel.assertQueue(config.queues.deadLetter, { durable: true });
 
-      Logger.success('✅ Connected to RabbitMQ');
-    } catch (error) {
-      Logger.error('❌ RabbitMQ Connection Error:', error);
-      process.exit(1);
+          const currentConnection = this.connection;
+          const currentChannel = this.channel;
+
+          currentConnection.on('error', (err) => {
+            if (this.isShuttingDown || this.connection !== currentConnection) return;
+            Logger.error('RabbitMQ connection error', err);
+            this.connectionPromise = null;
+            this.channel = null;
+            this.reconnect();
+          });
+          
+          currentConnection.on('close', () => {
+            if (this.isShuttingDown || this.connection !== currentConnection) return;
+            Logger.warning('RabbitMQ connection closed');
+            this.connectionPromise = null;
+            this.channel = null;
+            this.reconnect();
+          });
+
+          currentChannel.on('error', (err) => {
+            if (this.isShuttingDown || this.channel !== currentChannel) return;
+            Logger.error('RabbitMQ channel error', err);
+            this.connectionPromise = null;
+            this.channel = null;
+            this.reconnect();
+          });
+          
+          currentChannel.on('close', () => {
+            if (this.isShuttingDown || this.channel !== currentChannel) return;
+            Logger.warning('RabbitMQ channel closed');
+            this.connectionPromise = null;
+            this.channel = null;
+            this.reconnect();
+          });
+
+          Logger.success('✅ Connected to RabbitMQ');
+          return;
+        } catch (error) {
+          retries -= 1;
+          Logger.error(`❌ RabbitMQ Connection Error. Retries left: ${retries}`, error);
+          if (retries === 0) {
+            this.connectionPromise = null;
+            throw error;
+          }
+          await new Promise(res => setTimeout(res, 5000));
+        }
+      }
+    })();
+    
+    return this.connectionPromise;
+  }
+
+  async reconnect() {
+    if (this.isShuttingDown || this.isReconnecting) return;
+    this.isReconnecting = true;
+    Logger.info('Attempting to reconnect to RabbitMQ...');
+    
+    try {
+      if (this.connection) {
+        await this.connection.close();
+      }
+    } catch (e) {
+      // Ignore errors during close
     }
+
+    // Reset connection state before attempting to reconnect
+    this.connection = null;
+    this.channel = null;
+    this.connectionPromise = null;
+    while (!this.isShuttingDown) {
+      try {
+        await this.connect();
+        // Re-register consumers
+        for (const { handler } of this.consumers) {
+          await this._setupConsumer(handler);
+        }
+        break;
+      } catch (error) {
+        Logger.error('Failed to reconnect to RabbitMQ, retrying in 5s...', error);
+        await new Promise(res => setTimeout(res, 5000));
+      }
+    }
+    this.isReconnecting = false;
   }
 
   /**
@@ -65,6 +152,7 @@ class RabbitMQService {
     if (!this.channel) await this.connect();
 
     const { headers = {}, delay = 0, contentType } = options;
+    const delayMs = Number(delay) || 0;
 
     try {
       const buffer = Buffer.isBuffer(data) 
@@ -77,11 +165,17 @@ class RabbitMQService {
         ...(contentType && { contentType })
       };
 
-      if (delay > 0) {
-        setTimeout(() => {
-          this.channel.sendToQueue(queue, buffer, publishOptions);
-          Logger.info(`[MQ Producer] ${label} task sent to ${queue} after ${delay}ms delay`);
-        }, delay);
+      if (delayMs > 0) {
+        const delayQueue = `${queue}_delay_${delayMs}`;
+        await this.channel.assertQueue(delayQueue, {
+          durable: true,
+          deadLetterExchange: '',
+          deadLetterRoutingKey: queue,
+          messageTtl: delayMs,
+          expires: delayMs * 2 // Clean up queue after use
+        });
+        this.channel.sendToQueue(delayQueue, buffer, publishOptions);
+        Logger.info(`[MQ Producer] ${label} task sent to ${queue} via delay queue after ${delayMs}ms delay`);
       } else {
         this.channel.sendToQueue(queue, buffer, publishOptions);
         Logger.info(`[MQ Producer] ${label} task sent to queue: ${queue}`);
@@ -106,13 +200,18 @@ class RabbitMQService {
    * @param {Function} handler - Handler function (content, retryCount)
    */
   async consumeResults(handler) {
+    this.consumers.push({ handler });
+    await this._setupConsumer(handler);
+  }
+
+  async _setupConsumer(handler) {
     if (!this.channel) await this.connect();
 
     Logger.info(`[MQ Consumer] Waiting for messages in ${config.queues.results}...`);
 
-    this.channel.prefetch(5);
+    await this.channel.prefetch(5);
 
-    this.channel.consume(config.queues.results, async (msg) => {
+    await this.channel.consume(config.queues.results, async (msg) => {
       if (msg !== null) {
         try {
           const content = msg.content;
@@ -136,6 +235,7 @@ class RabbitMQService {
    * Graceful shutdown
    */
   async close() {
+    this.isShuttingDown = true;
     try {
       if (this.channel) {
         await this.channel.close();

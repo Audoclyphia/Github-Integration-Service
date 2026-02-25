@@ -249,7 +249,10 @@ class TaskMapperService {
    * @returns {number}
    */
   mapChangeStatus(status) {
-    return CHANGE_STATUS_MAP[status] || FileChange.ChangeStatus.MODIFIED;
+    // Use hasOwnProperty to avoid falsy value issue with 0 (ADDED)
+    return CHANGE_STATUS_MAP.hasOwnProperty(status) 
+      ? CHANGE_STATUS_MAP[status] 
+      : FileChange.ChangeStatus.MODIFIED;
   }
 
   // ----------------------------------------------------------
@@ -262,13 +265,25 @@ class TaskMapperService {
    * @returns {Commit}
    */
   createCommit(commitData) {
-    return Commit.create({
+    const commitObj = {
       sha: commitData.sha,
       message: commitData.commit?.message || commitData.message || '',
       url: commitData.url || commitData.html_url || '',
       parents: commitData.parents ? commitData.parents.map(p => p.sha || p) : []
-      // TODO: Add author and committer User objects if needed
-    });
+    };
+    
+    // Map author and timestamp
+    if (commitData.author) {
+      commitObj.author = this.createUser(commitData.author);
+    }
+    if (commitData.committer) {
+      commitObj.committer = this.createUser(commitData.committer);
+    }
+    if (commitData.timestamp) {
+      commitObj.timestamp = createTimestamp(new Date(commitData.timestamp));
+    }
+    
+    return Commit.create(commitObj);
   }
 
   // ----------------------------------------------------------
@@ -342,6 +357,20 @@ class TaskMapperService {
   }
 
   // ----------------------------------------------------------
+  // User
+  // ----------------------------------------------------------
+  createUser(userData) {
+    if (!userData) return undefined;
+    const { User } = documentation;
+    return User.create({
+      login: userData.username || userData.login || userData.name || '',
+      id: String(userData.id || ''),
+      name: userData.name || undefined,
+      email: userData.email || undefined
+    });
+  }
+
+  // ----------------------------------------------------------
   // Complete Task Building
   // ----------------------------------------------------------
 
@@ -371,18 +400,29 @@ class TaskMapperService {
       taskData.structure = repoData.structure.map(file => this.createFileStructure(file));
     }
 
-    // Key Files
-    if (repoData.keyFiles) {
-      taskData.keyFiles = repoData.keyFiles.map(file => this.createFileContent(file));
+    // Key Files- convert object to array
+    if (repoData.keyFiles && Object.keys(repoData.keyFiles).length > 0) {
+      taskData.keyFiles = Object.entries(repoData.keyFiles).map(
+        ([path, content]) => this.createFileContent({ path, content })
+      );
     }
 
-    // Sample Files
-    if (repoData.sampleFiles) {
-      taskData.sampleFiles = repoData.sampleFiles.map(file => this.createFileContent(file));
+    // Sample Files - convert object to array if present
+    if (repoData.sampleFiles && Object.keys(repoData.sampleFiles).length > 0) {
+      taskData.sampleFiles = Object.entries(repoData.sampleFiles).map(
+        ([path, content]) => this.createFileContent({ path, content }));
     }
 
-    // Package Info
-    const packageInfo = this.createPackageInfo(repoData.packageInfo);
+    // Package Info - extract npm/python/rust from nested structure
+    let packageData = null;
+    if (repoData.packageInfo) {
+      // githubService returns { npm: {...}, python: '...', rust: '...' }
+      // Extract the first available package manager data
+      packageData = repoData.packageInfo.npm || 
+                    repoData.packageInfo.python || 
+                    repoData.packageInfo.rust;
+    }
+    const packageInfo = this.createPackageInfo(packageData);
     if (packageInfo) {
       taskData.packageInfo = packageInfo;
     }

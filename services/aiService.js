@@ -1,3 +1,4 @@
+/* Deprecated, now only sends using RabbitMQ to run the AI workers */
 import { config } from '../utils/config.js';
 import Logger from '../utils/logger.js';
 
@@ -16,14 +17,20 @@ class AIService {
     
     try {
       console.log("SENDING TO OUR AI API")
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 seconds timeout
+      
       const response = await fetch(`${this.apiUrl}/api${endpoint}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this.apiKey}`
         },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
+        signal: controller.signal
       });
+      
+      clearTimeout(timeoutId);
       
       if (!response.ok) {
         throw new Error(`AI API error: ${response.status}`);
