@@ -408,14 +408,9 @@ class TaskMapperService {
     }
 
     // Sample Files - convert object to array if present
-    if (repoData.sampleFiles) {
-      if (Array.isArray(repoData.sampleFiles)) {
-        taskData.sampleFiles = repoData.sampleFiles.map(file => this.createFileContent(file));
-      } else if (typeof repoData.sampleFiles === 'object') {
-        taskData.sampleFiles = Object.entries(repoData.sampleFiles).map(
-          ([path, content]) => this.createFileContent({ path, content })
-        );
-      }
+    if (repoData.sampleFiles && Object.keys(repoData.sampleFiles).length > 0) {
+      taskData.sampleFiles = Object.entries(repoData.sampleFiles).map(
+        ([path, content]) => this.createFileContent({ path, content }));
     }
 
     // Package Info - extract npm/python/rust from nested structure

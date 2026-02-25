@@ -1,166 +1,104 @@
-# AutoDoc Backend
-
-**Part of Graduation Project Prototype - Automated Documentation Generation System**
+# 📃Audoclyphia - Github Integration Service
 
 ## Overview
 
-AutoDoc Backend is a GitHub App that automatically generates and maintains project documentation using AI agents. When installed on repositories, it analyzes code structure, dependencies, and changes to create comprehensive documentation including READMEs, architecture diagrams, and API documentation.
+The Github Integration Service is a Node.js-based GitHub App that acts as the entry point for the Audoclyphia ecosystem. It listens to GitHub webhooks (such as app installations and code pushes), securely verifies the payloads, extracts and aggregates repository changes, and publishes serialized tasks to a RabbitMQ message broker for downstream AI processing.
 
 ## Features
 
-- **Automatic Initialization**: Generates initial documentation when app is installed
-- **Real-time Updates**: Updates documentation on every push to main branch
-- **AI-Powered Analysis**: Uses FastAPI AI agents for intelligent documentation generation
-- **Multi-format Output**: Creates markdown files, YAML configs, and UML diagrams
-- **Smart Filtering**: Prevents infinite loops by detecting app-generated commits
+- **GitHub App Integration**: Seamlessly handles repository installations and push events.
+- **Smart Commit Aggregation**: Efficiently processes PR merges and large pushes by aggregating file changes across multiple commits, minimizing GitHub API calls and preventing rate limits.
+- **Reliable Message Queuing**: Integrates with RabbitMQ using Dead Letter Exchanges (`audoc_dlx`) and TTL-based delay queues to ensure no data is lost during processing.
+- **Protobuf Serialization**: Uses Protocol Buffers (`protobufjs`) to encode messages (e.g., `UpdateTask`) into highly efficient binary payloads before queuing.
+- **Secure Webhooks**: Implements strict HMAC SHA-256 signature verification using raw request bodies to ensure all events genuinely originate from GitHub.
+- **Structured Logging**: Utilizes `pino` for high-performance, structured JSON logging.
 
 ## Architecture
 
+```text
+.
+├── handlers/          # GitHub webhook and RabbitMQ event processors
+├── middlewares/       # Express middlewares (e.g., webhook signature verification)
+├── protos/            # Protocol Buffer definitions (.proto files)
+├── services/          # Core business logic
+│   ├── githubService.js      # GitHub API operations and commit aggregation
+│   ├── mqService.js          # RabbitMQ connection and topology management
+│   └── documentationServices/# Task mapping, publishing, and result handling
+├── utils/             # Shared utilities (config, logger)
+├── index.js           # Express server entry point
+└── package.json       # Project dependencies and scripts
 ```
-AutoDoc-Backend/
-├── handlers/          # GitHub webhook event processors
-├── services/          # Business logic services
-│   ├── githubService.js      # GitHub API operations
-│   ├── aiService.js          # FastAPI communication
-│   └── documentationService.js # Documentation workflows
-├── utils/             # Shared utilities
-│   ├── config.js             # Environment configuration
-│   └── logger.js             # Structured logging
-├── middleware.js      # Request validation & filtering
-└── index.js          # Express server entry point
-```
+
+## Prerequisites
+
+- **Node.js**: v18.x or higher
+- **RabbitMQ**: Running instance for message brokering
+- **GitHub App**: A registered GitHub App with appropriate repository permissions and webhook secret
 
 ## Installation
 
-1. **Clone Repository**
+1. **Clone the repository**
    ```bash
    git clone <repository-url>
    cd AutoDoc-Backend
    ```
 
-2. **Install Dependencies**
+2. **Install dependencies**
    ```bash
    npm install
    ```
 
 3. **Environment Setup**
-   Create `.env` file:
+   Create a `.env` file in the root directory:
    ```env
+   PORT=3000
+   NODE_ENV=development
    GITHUB_APP_ID=your_app_id
    GITHUB_PRIVATE_KEY_PATH=./private-key.pem
    GITHUB_WEBHOOK_SECRET=your_webhook_secret
-   AI_API_URL=http://localhost:8000
-   AI_API_KEY=your_ai_api_key
-   PORT=3000
-   NODE_ENV=development
+   RABBITMQ_URL=amqp://localhost:5672
    ```
-
-4. **GitHub App Configuration**
-   - Create GitHub App with repository permissions
-   - Set webhook URL: `https://your-domain.com/webhook`
-   - Download private key as `private-key.pem`
 
 ## Usage
 
 ### Development
+Run the server with hot-reloading:
 ```bash
 npm run dev
 ```
 
 ### Production
+Start the production server:
 ```bash
 npm start
 ```
 
-### Health Check
+### Testing
+Run the Jest test suite (includes experimental VM modules for ES modules support):
 ```bash
-curl http://localhost:3000/
+npm test
 ```
 
-## Workflow
+## Core Workflows
 
-### Installation Event
-1. App installed on repository
-2. Analyzes repository structure and key files
-3. Sends data to AI agents via FastAPI
-4. Commits generated documentation files
+### 1. Webhook Reception
+- GitHub sends a webhook event (e.g., `push`).
+- `middleware.js` intercepts the request, computes the HMAC signature using the raw body, and validates it against the `GITHUB_WEBHOOK_SECRET`.
 
-### Push Event
-1. Detects push to main branch
-2. Extracts commit details and changed files
-3. Sends update request to AI agents
-4. Commits updated documentation
+### 2. Change Aggregation (`githubService.js`)
+- For `push` events, the service aggregates `added`, `modified`, and `removed` files across all commits in the payload.
+- It fetches the raw file contents concurrently (with limits) from the GitHub API using the final commit SHA.
 
-## API Integration
-
-### FastAPI Endpoints
-
-**POST /initialize**
-```json
-{
-  "event_type": "initialization",
-  "repository": { "name": "...", "language": "..." },
-  "structure": [...],
-  "key_files": {...},
-  "package_info": {...}
-}
-```
-
-**POST /update**
-```json
-{
-  "event_type": "push",
-  "repository": {...},
-  "commits": [...],
-  "changed_files": [...],
-  "file_contents": {...}
-}
-```
-
-### Expected Response
-```json
-{
-  "success": true,
-  "files": [
-    {
-      "path": "README.md",
-      "content": "...",
-      "encoding": "utf8"
-    },
-    {
-      "path": "docs/diagram.png",
-      "content": "base64-data",
-      "encoding": "base64"
-    }
-  ]
-}
-```
-
-## Security
-
-- Webhook signature verification
-- App-generated event filtering
-- Environment variable validation
-- Error handling and logging
-
-## Development
-
-### Mock Mode
-Set `NODE_ENV=development` to use mock AI responses for testing without FastAPI dependency.
-
-### Logging
-Structured logging with emojis for easy debugging:
-- ℹ️ Info messages
-- ✅ Success operations
-- ⚠️ Warnings
-- ❌ Errors
-- 📦 Webhook events
-- 🤖 AI operations
+### 3. Task Publishing (`mqService.js` & `documentationServices`)
+- The aggregated data is mapped into an `UpdateTask` object.
+- The object is serialized into binary using Protobuf.
+- The binary payload is published to the `audoc_indexing` RabbitMQ queue for the AI workers to consume.
 
 ## Dependencies
 
 - **express**: Web server framework
-- **@octokit/rest**: GitHub API client
-- **@octokit/auth-app**: GitHub App authentication
-- **dotenv**: Environment configuration
-- **crypto**: Webhook signature verification
+- **@octokit/rest** & **@octokit/app**: GitHub API client and App authentication
+- **amqplib**: RabbitMQ client
+- **protobufjs**: Protocol Buffers serialization
+- **pino** & **pino-pretty**: Structured logging
+- **jest**: Testing framework

@@ -14,7 +14,7 @@ const require = createRequire(import.meta.url);
 const protobuf = require('../../generated/documentation_service_pb.cjs');
 
 // Extract classes from the protobuf namespace
-const { TaskResult } = protobuf.documentation;
+const { TaskResult, TaskWrapper } = protobuf.documentation;
 
 // ============================================================
 // Constants
@@ -239,7 +239,6 @@ class ResultHandlerService {
       originalTask.retryCount = nextRetryCount;
 
       // Re-serialize and publish
-      const { TaskWrapper } = require('../../generated/documentation_service_pb.cjs').documentation;
       const serialized = TaskWrapper.encode(originalTask).finish();
 
       await this.mqService.publishToIndexing(serialized, {

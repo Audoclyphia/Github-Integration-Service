@@ -1,30 +1,43 @@
+import pino from 'pino';
+
+const pinoLogger = pino({
+  level: process.env.LOG_LEVEL || 'info',
+  transport: process.env.NODE_ENV !== 'production' ? {
+    target: 'pino-pretty',
+    options: {
+      colorize: true,
+      translateTime: 'SYS:standard',
+    }
+  } : undefined,
+});
+
 class Logger {
   static info(message, ...args) {
-    console.log(`ℹ️ ${message}`, ...args);
+    pinoLogger.info({ args }, `ℹ️ ${message}`);
   }
 
   static success(message, ...args) {
-    console.log(`✅ ${message}`, ...args);
+    pinoLogger.info({ args }, `✅ ${message}`);
   }
 
   static warning(message, ...args) {
-    console.log(`⚠️ ${message}`, ...args);
+    pinoLogger.warn({ args }, `⚠️ ${message}`);
   }
 
   static error(message, ...args) {
-    console.error(`❌ ${message}`, ...args);
+    pinoLogger.error({ args }, `❌ ${message}`);
   }
 
   static webhook(eventType, deliveryId) {
-    console.log(`📦 Received ${eventType} event (${deliveryId})`);
+    pinoLogger.info({ eventType, deliveryId }, `📦 Received ${eventType} event (${deliveryId})`);
   }
 
   static processing(message, ...args) {
-    console.log(`🔄 ${message}`, ...args);
+    pinoLogger.info({ args }, `🔄 ${message}`);
   }
 
   static ai(message, ...args) {
-    console.log(`🤖 ${message}`, ...args);
+    pinoLogger.info({ args }, `🤖 ${message}`);
   }
 }
 

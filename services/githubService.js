@@ -52,7 +52,19 @@ class GitHubService {
         size: item.size
       }));
       
-      // Code file patterns instead of just key files
+      // Separate key files (configs, manifests) from sample code files
+      const keyFilePatterns = [
+        /(^|\/)package\.json$/,
+        /(^|\/)requirements\.txt$/,
+        /(^|\/)Cargo\.toml$/,
+        /(^|\/)pom\.xml$/,
+        /(^|\/)build\.gradle(\.kts)?$/,
+        /(^|\/)\.gitignore$/,
+        /(^|\/)LICENSE/i,
+        /(^|\/)Dockerfile$/i,
+        /(^|\/)docker-compose\.(yml|yaml)$/i
+      ];
+      
       const codeFilePatterns = [
         /\.(js|jsx|ts|tsx)$/i,     // JavaScript/TypeScript
         /\.(py|pyw)$/i,            // Python
@@ -63,54 +75,67 @@ class GitHubService {
         /\.(html|css|scss|sass|less)$/i, // Web
         /\.(sql|sh|bat|ps1)$/i,    // Scripts/SQL
         /^README\.(md|txt)$/i,     // Documentation
-        /^package\.json$/,         // Config files
-        /^requirements\.txt$/,
-        /^Cargo\.toml$/,
-        /^pom\.xml$/,
-        /^\.gitignore$/,
-        /^LICENSE/i
+        /^.*\.(yml|yaml|json|xml)$/i, // Config files
+        /^.*\.(md|markdown|rst)$/i,   // Documentation files
+        /^.*\.(mdx|adoc|rst|txt|log|env|cfg|conf|config)$/i, // More documentation
       ];
       
       const keyFiles = {};
+      const sampleFiles = {};
       const packageInfo = {};
-      const MAX_FILES = 200; // Limit total files to prevent memory issues
-      let fileCount = 0;
+      const MAX_SAMPLE_FILES = 200; // Limit total sample files to prevent memory issues
+      let sampleFileCount = 0;
+      
+      const fetchTasks = [];
       
       for (const item of tree.tree) {
-        if (fileCount >= MAX_FILES) {
-          Logger.warning(`Reached maximum file limit (${MAX_FILES}) for ${repo.full_name}`);
-          break;
-        }
+        if (item.type !== 'blob' || item.size >= 100000) continue; // Skip non-blobs and files > 100KB
         
-        if (item.type === 'blob' && 
-            codeFilePatterns.some(pattern => pattern.test(item.path)) &&
-            item.size < 100000) { // Limit to 100KB files
-          try {
-            const { data: fileData } = await octokit.rest.repos.getContent({
-              owner,
-              repo: repoName,
-              path: item.path
-            });
-            
-            const content = Buffer.from(fileData.content, 'base64').toString('utf8');
-            keyFiles[item.path] = content;
-            fileCount++;
-            
-            // Extract package info
-            if (item.path === 'package.json') {
-              packageInfo.npm = JSON.parse(content);
-            } else if (item.path === 'requirements.txt') {
-              packageInfo.python = content;
-            } else if (item.path === 'Cargo.toml') {
-              packageInfo.rust = content;
+        const isKeyFile = keyFilePatterns.some(pattern => pattern.test(item.path));
+        const isSampleFile = !isKeyFile && codeFilePatterns.some(pattern => pattern.test(item.path));
+        
+        if (isKeyFile) {
+          fetchTasks.push(async () => {
+            try {
+              const { data: fileData } = await octokit.rest.repos.getContent({
+                owner,
+                repo: repoName,
+                path: item.path
+              });
+              keyFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
+            } catch (error) {
+              Logger.error(`Error fetching key file ${item.path}:`, error);
             }
-          } catch (error) {
-            Logger.warning(`Could not read file ${item.path}`);
+          });
+        } else if (isSampleFile) {
+          if (sampleFileCount >= MAX_SAMPLE_FILES) {
+            continue;
           }
+          sampleFileCount++;
+          
+          fetchTasks.push(async () => {
+            try {
+              const { data: fileData } = await octokit.rest.repos.getContent({
+                owner,
+                repo: repoName,
+                path: item.path
+              });
+              sampleFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
+            } catch (error) {
+              Logger.error(`Error fetching sample file ${item.path}:`, error);
+            }
+          });
         }
       }
       
-      return { structure, keyFiles, packageInfo };
+      // Execute tasks with concurrency limit of 10
+      const concurrencyLimit = 10;
+      for (let i = 0; i < fetchTasks.length; i += concurrencyLimit) {
+        const batch = fetchTasks.slice(i, i + concurrencyLimit);
+        await Promise.all(batch.map(task => task()));
+      }
+      
+      return { structure, keyFiles, sampleFiles, packageInfo };
     } catch (error) {
       if (error.status === 404) {
         Logger.warning(`Repository ${repo.full_name} tree not found - may be empty or have no commits`);
@@ -123,98 +148,87 @@ class GitHubService {
   async getCommitDetails(octokit, payload) {
     const owner = payload.repository.owner.login;
     const repo = payload.repository.name;
+    const afterSha = payload.after; // The final state of the push
     
     const commits = [];
     const changedFilesMap = new Map();
     const fileContents = {};
     
+    // 1. Aggregate all file changes across all commits in the push
     for (const commit of payload.commits) {
-      try {
-        commits.push({
-          sha: commit.id, // the sha is the commit id
-          message: commit.message,
-          url: commit.url,
-          author: commit.author,
-          committer: commit.committer,
-          timestamp: commit.timestamp,
-        });
+      commits.push({
+        sha: commit.id,
+        message: commit.message,
+        url: commit.url,
+        author: commit.author,
+        committer: commit.committer,
+        timestamp: commit.timestamp,
+      });
 
-        // Log commit details for debugging
-        Logger.info(`Processing commit ${commit.id.substring(0, 7)}: ${commit.message}`);
-        Logger.info(`  Author: ${commit.author.name} <${commit.author.email}>`);
-        Logger.info(`  Timestamp: ${commit.timestamp}`);
-        Logger.info(`  Added: ${commit.added.length} files - ${JSON.stringify(commit.added)}`);
-        Logger.info(`  Modified: ${commit.modified.length} files - ${JSON.stringify(commit.modified)}`);
-        Logger.info(`  Removed: ${commit.removed.length} files - ${JSON.stringify(commit.removed)}`);
-        Logger.info(`  URL: ${commit.url || 'N/A'}`);
-        
-        // Fetch full commit details to get file stats
-        const { data: commitDetails } = await octokit.rest.repos.getCommit({
-          owner,
-          repo,
-          ref: commit.id
+      // Log commit details for debugging
+      Logger.info(`Processing commit ${commit.id.substring(0, 7)}: ${commit.message}`);
+      
+      // Process added files
+      for (const filename of commit.added || []) {
+        changedFilesMap.set(filename, {
+          filename,
+          status: 'added',
+          additions: 0, // We don't have exact line counts without Compare API, but that's okay for docs
+          deletions: 0
         });
-        
-        // Process files with their actual stats
-        // Handle renamed files as both deleted and added
-        for (const file of commitDetails.files || []) {
-          if (file.status === 'renamed') {
-            // Add the previous filename as deleted
-            changedFilesMap.set(file.previous_filename, {
-              filename: file.previous_filename,
-              status: 'removed',
-              additions: 0,
-              deletions: file.deletions,
-              patch: null
-            });
-            
-            // Add the new filename as added
-            changedFilesMap.set(file.filename, {
-              filename: file.filename,
-              status: 'added',
-              additions: file.additions,
-              deletions: 0,
-              patch: file.patch,
-              previous_filename: file.previous_filename
-            });
-            
-            Logger.info(`  Renamed file: ${file.previous_filename} -> ${file.filename}`);
-          } else {
-            changedFilesMap.set(file.filename, {
-              filename: file.filename,
-              status: file.status,
-              additions: file.additions,
-              deletions: file.deletions,
-              patch: file.patch,
-              previous_filename: file.previous_filename
-            });
-          }
-          
-          // Fetch content for added/modified files
-          if (file.status === 'added' || file.status === 'modified' || file.status === 'renamed') {
-            try {
-              const { data: fileData } = await octokit.rest.repos.getContent({
-                owner,
-                repo,
-                path: file.filename,
-                ref: commit.id
-              });
-              fileContents[file.filename] = Buffer.from(fileData.content, 'base64').toString('utf8');
-            } catch (error) {
-              Logger.warning(`Could not read file ${file.filename}`);
-            }
-          }
-          
-          // Handle file removal (including previous filename for renames)
-          if (file.status === 'removed') {
-            delete fileContents[file.filename];
-          } else if (file.status === 'renamed' && file.previous_filename) {
-            delete fileContents[file.previous_filename];
-          }
-        }
-      } catch (error) {
-        Logger.error(`Error getting commit details for ${commit.id}:`, error);
       }
+      
+      // Process modified files
+      for (const filename of commit.modified || []) {
+        // If it was added in a previous commit in this push, keep it as 'added'
+        const existing = changedFilesMap.get(filename);
+        if (!existing || existing.status !== 'added') {
+          changedFilesMap.set(filename, {
+            filename,
+            status: 'modified',
+            additions: 0,
+            deletions: 0
+          });
+        }
+      }
+      
+      // Process removed files
+      for (const filename of commit.removed || []) {
+        changedFilesMap.set(filename, {
+          filename,
+          status: 'removed',
+          additions: 0,
+          deletions: 0
+        });
+      }
+    }
+    
+    // 2. Fetch file contents concurrently for the final state
+    const fetchTasks = [];
+    
+    for (const [filename, fileData] of changedFilesMap.entries()) {
+      if (fileData.status === 'added' || fileData.status === 'modified') {
+        fetchTasks.push(async () => {
+          try {
+            const { data: contentData } = await octokit.rest.repos.getContent({
+              owner,
+              repo,
+              path: filename,
+              ref: afterSha // Fetch the version from the final commit of the push
+            });
+            fileContents[filename] = Buffer.from(contentData.content, 'base64').toString('utf8');
+          } catch (error) {
+            Logger.warning(`Could not read file ${filename} at ${afterSha}`);
+          }
+        });
+      }
+    }
+    
+    // Execute tasks with concurrency limit of 10
+    const concurrencyLimit = 10;
+    for (let i = 0; i < fetchTasks.length; i += concurrencyLimit) {
+      const batch = fetchTasks.slice(i, i + concurrencyLimit);
+      await Promise.all(batch.map(task => task()));
     }
     
     return {
@@ -318,7 +332,7 @@ class GitHubService {
         const { data: blob } = await octokit.rest.git.createBlob({
           owner,
           repo: repoName,
-          content: file.encoding === 'base64' ? file.content : Buffer.from(file.content).toString('base64'),
+          content: file.encoding === 'base64' ? file.content : Buffer.from(file.content || '').toString('base64'),
           encoding: 'base64'
         });
         

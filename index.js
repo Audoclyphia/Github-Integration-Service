@@ -25,12 +25,16 @@ try {
 const app = express();
 
 // Middleware
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 
 // Health check endpoint
 app.get('/health', (req, res) => {
   res.json({ 
-    message: 'AutoDoc GitHub App is running!', 
+    message: 'Audoclyphia GitHub App is running!', 
     timestamp: new Date().toISOString(),
     version: '2.0.0'
   });
