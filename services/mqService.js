@@ -94,6 +94,10 @@ class RabbitMQService {
       // Ignore errors during close
     }
 
+    // Reset connection state before attempting to reconnect
+    this.connection = null;
+    this.channel = null;
+    this.connectionPromise = null;
     while (!this.isShuttingDown) {
       try {
         await this.connect();
