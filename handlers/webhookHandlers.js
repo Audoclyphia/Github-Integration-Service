@@ -13,11 +13,16 @@ export async function handleInstallationEvent(payload) {
     const octokit = await githubService.getOctokit(payload.installation.id);
     const repositories = payload.repositories || [];
     
-    // Process asynchronously to avoid webhook timeout
-    Promise.all(repositories.map(repo => 
+    // Process asynchronously to avoid webhook timeout; use allSettled to track individual failures
+    Promise.allSettled(repositories.map(repo =>
       initializeRepository(octokit, repo, payload.installation.id)
-    )).catch(error => {
-      Logger.error('Error in background installation processing:', error);
+    )).then(results => {
+      const failed = results.filter(r => r.status === 'rejected');
+      const succeeded = results.filter(r => r.status === 'fulfilled');
+      Logger.info(`Installation processing complete: ${succeeded.length} succeeded, ${failed.length} failed`);
+      failed.forEach((result, index) => {
+        Logger.error(`Failed to initialize ${repositories[index]?.full_name}:`, result.reason);
+      });
     });
   } catch (error) {
     Logger.error('Error in installation handler:', error);
