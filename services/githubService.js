@@ -134,7 +134,30 @@ class GitHubService {
         const batch = fetchTasks.slice(i, i + concurrencyLimit);
         await Promise.all(batch.map(task => task()));
       }
-      
+
+      // Populate packageInfo from key files (if present)
+      try {
+        for (const [filePath, content] of Object.entries(keyFiles)) {
+          if (filePath.endsWith('package.json')) {
+            try {
+              packageInfo.npm = JSON.parse(content);
+            } catch (parseError) {
+              Logger.error(`Error parsing package.json at ${filePath}:`, parseError);
+            }
+          } else if (filePath.endsWith('requirements.txt')) {
+            const requirements = content
+              .split('\n')
+              .map(line => line.trim())
+              .filter(line => line && !line.startsWith('#'));
+            packageInfo.pip = requirements;
+          } else if (filePath.endsWith('Cargo.toml')) {
+            // Store raw Cargo.toml content; parsing TOML would require an additional dependency
+            packageInfo.cargo = content;
+          }
+        }
+      } catch (infoError) {
+        Logger.error('Error populating packageInfo from key files:', infoError);
+      }
       return { structure, keyFiles, sampleFiles, packageInfo };
     } catch (error) {
       if (error.status === 404) {
