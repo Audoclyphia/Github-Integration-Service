@@ -23,6 +23,12 @@ import resultHandlerService from './resultHandlerService.js';
 
 class DocumentationService {
 
+  /** @type {Map<string, number>} PR key → timestamp of last queued regeneration */
+  #regenCooldowns = new Map();
+
+  /** Cooldown window in ms — skip duplicate regenerations within this period */
+  static REGEN_COOLDOWN_MS = 30_000;
+
   constructor(dependencies = {}) {
     // Allow dependency injection for testing
     this.githubService = dependencies.githubService || githubService;
@@ -140,6 +146,113 @@ class DocumentationService {
       Logger.error(`Failed to queue update for ${repoFullName}:`, error);
       throw error;
     }
+  }
+
+  async retryGenerationFromPR(octokit, payload){
+    const repoFullName = payload.repository.full_name;
+    const owner = payload.repository.owner.login;
+    const repo = payload.repository.name;
+    const prNumber = payload.pull_request.number;
+    
+    // --- Dedup / rate-limit ------------------------------------------------
+    const cooldownKey = `${repoFullName}#${prNumber}`;
+    const lastQueued = this.#regenCooldowns.get(cooldownKey);
+    if (lastQueued && Date.now() - lastQueued < DocumentationService.REGEN_COOLDOWN_MS) {
+      Logger.info(`Skipping duplicate regeneration for PR #${prNumber} (cooldown active)`);
+      return;
+    }
+
+    Logger.processing(`Preparing retry generation data for ${repoFullName} from PR #${prNumber}`);
+    try {
+      // 1. Gather all feedback from the PR (paginated, up to 100 per page)
+      const [issueCommentsRes, reviewsRes, reviewCommentsRes] = await Promise.all([
+        octokit.rest.issues.listComments({ owner, repo, issue_number: prNumber, per_page: 100 }),
+        octokit.rest.pulls.listReviews({ owner, repo, pull_number: prNumber, per_page: 100 }),
+        octokit.rest.pulls.listReviewComments({ owner, repo, pull_number: prNumber, per_page: 100 })
+      ]);
+
+      // Helper to filter out our own bot
+      const isHuman = (user) => user && user.type !== 'Bot' && !user.login.toLowerCase().includes('audoc');
+
+      // 2. Extract strictly human text — filter "approved" reviews (no actionable feedback)
+      const generalComments = issueCommentsRes.data
+        .filter(c => isHuman(c.user))
+        .map(c => c.body);
+
+      const reviewBodies = reviewsRes.data
+        .filter(r => isHuman(r.user) && r.body && r.state !== 'approved')
+        .map(r => `[Review ${r.state}]: ${r.body}`);
+
+      // Inline comments: preserve file path, line number, and diff context
+      const inlineComments = reviewCommentsRes.data
+        .filter(c => isHuman(c.user))
+        .map(c => {
+          let prefix = `[File: ${c.path}`;
+          if (c.line) prefix += `, Line: ${c.line}`;
+          else if (c.original_line) prefix += `, OriginalLine: ${c.original_line}`;
+          prefix += ']';
+
+          const diffContext = c.diff_hunk ? `\nDiff context:\n${c.diff_hunk}` : '';
+          return `${prefix}: ${c.body}${diffContext}`;
+        });
+
+      // 3. Consolidate into a single string
+      const allFeedback = [...generalComments, ...reviewBodies, ...inlineComments];
+      let finalFeedbackString = allFeedback.join('\n\n').trim();
+
+      // 4. Handle "Silent Rejection" (Closed with no comments)
+      const isClosedWithoutMerge = payload.action === 'closed' && !payload.pull_request.merged;
+      
+      if (!finalFeedbackString) {
+        if (isClosedWithoutMerge) {
+          finalFeedbackString = "User closed the PR without merging or leaving any specific feedback. Treat as a general rejection of the generated documentation.";
+        } else {
+          Logger.info(`No actionable human feedback found on PR #${prNumber}. Aborting retry.`);
+          return;
+        }
+      }
+
+      Logger.info(`Aggregated Feedback for AI: \n${finalFeedbackString}`);
+
+      // 5. Structure payload for AI Worker
+      const retryContext = {
+        repository: payload.repository,
+        installationId: payload.installation.id,
+        repoFullName,
+        prNumber,
+        originalCommitSha: payload.pull_request.head.sha,
+        feedback: finalFeedbackString,
+        isRejection: isClosedWithoutMerge
+      };
+
+      // 6. Build the protobuf task (delegated to TaskMapper)
+      const { task, taskId, correlationId } = this.taskMapper.buildFeedbackTask(retryContext);
+
+      // 7. Wrap the task (reuses UpdateTask oneof in the wrapper)
+      const wrapper = this.taskMapper.wrapTask(task, 'update');
+
+      // 8. Publish to queue (delegated to TaskPublisher)
+      await this.taskPublisher.publishFeedbackTask(wrapper, {
+        correlationId,
+        repoFullName,
+        prNumber,
+        taskId
+      });
+
+      // 9. Record cooldown timestamp
+      this.#regenCooldowns.set(cooldownKey, Date.now());
+
+      // 10. Return tracking info
+      return {
+        taskId,
+        correlationId
+      };
+
+    }catch(err){
+      Logger.error(`Failed to queue retry generation for ${repoFullName} from PR #${prNumber}:`, err);
+      throw err;
+    }
+
   }
 
   // ----------------------------------------------------------
