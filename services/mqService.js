@@ -157,7 +157,9 @@ class RabbitMQService {
     try {
       const buffer = Buffer.isBuffer(data) 
         ? data 
-        : Buffer.from(JSON.stringify(data));
+        : (data instanceof Uint8Array)
+          ? Buffer.from(data)
+          : Buffer.from(JSON.stringify(data));
       
       const publishOptions = {
         persistent: true,
@@ -187,12 +189,14 @@ class RabbitMQService {
   }
 
   /**
-   * Legacy method - routes to indexing queue
-   * @deprecated Use publishToIndexing or publishToGeneration instead
+   * PRODUCER: Generic task publisher
+   * @param {string} queue - Target queue name (defaults to indexing)
+   * @param {Buffer|Object} data - Task data
+   * @param {Object} options - Publishing options
    */
-  async publishTask(data, options = {}) {
-    Logger.warning('[MQ Producer] Using deprecated publishTask - migrate to specific methods');
-    return this.publishToIndexing(data, options);
+  async publishTask(queue = config.queues.indexing, data, options = {}) {
+    const label = queue.replace(/^audoc_/, '').replace(/_/g, ' ');
+    return this._publish(queue, data, options, label);
   }
 
   /**

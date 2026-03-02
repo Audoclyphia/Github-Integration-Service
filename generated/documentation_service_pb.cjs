@@ -3574,6 +3574,56 @@ $root.documentation = (function() {
     })();
 
     /**
+     * OutputFormat enum.
+     * @name documentation.OutputFormat
+     * @enum {number}
+     * @property {number} MARKDOWN=0 MARKDOWN value
+     * @property {number} ASCIIDOC=1 ASCIIDOC value
+     * @property {number} RESTRUCTURED_TEXT=2 RESTRUCTURED_TEXT value
+     * @property {number} HTML=3 HTML value
+     * @property {number} PDF=4 PDF value
+     */
+    documentation.OutputFormat = (function() {
+        var valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "MARKDOWN"] = 0;
+        values[valuesById[1] = "ASCIIDOC"] = 1;
+        values[valuesById[2] = "RESTRUCTURED_TEXT"] = 2;
+        values[valuesById[3] = "HTML"] = 3;
+        values[valuesById[4] = "PDF"] = 4;
+        return values;
+    })();
+
+    /**
+     * DocumentationType enum.
+     * @name documentation.DocumentationType
+     * @enum {number}
+     * @property {number} README=0 README value
+     * @property {number} API_REFERENCE=1 API_REFERENCE value
+     * @property {number} ARCHITECTURE=2 ARCHITECTURE value
+     * @property {number} GETTING_STARTED=3 GETTING_STARTED value
+     * @property {number} CONTRIBUTING_GUIDE=4 CONTRIBUTING_GUIDE value
+     * @property {number} CODE_OF_CONDUCT=5 CODE_OF_CONDUCT value
+     * @property {number} CHANGELOG=6 CHANGELOG value
+     * @property {number} DEPLOYMENT_GUIDE=7 DEPLOYMENT_GUIDE value
+     * @property {number} TROUBLESHOOTING=8 TROUBLESHOOTING value
+     * @property {number} FAQ=9 FAQ value
+     */
+    documentation.DocumentationType = (function() {
+        var valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "README"] = 0;
+        values[valuesById[1] = "API_REFERENCE"] = 1;
+        values[valuesById[2] = "ARCHITECTURE"] = 2;
+        values[valuesById[3] = "GETTING_STARTED"] = 3;
+        values[valuesById[4] = "CONTRIBUTING_GUIDE"] = 4;
+        values[valuesById[5] = "CODE_OF_CONDUCT"] = 5;
+        values[valuesById[6] = "CHANGELOG"] = 6;
+        values[valuesById[7] = "DEPLOYMENT_GUIDE"] = 7;
+        values[valuesById[8] = "TROUBLESHOOTING"] = 8;
+        values[valuesById[9] = "FAQ"] = 9;
+        return values;
+    })();
+
+    /**
      * TaskType enum.
      * @name documentation.TaskType
      * @enum {number}
@@ -4053,7 +4103,7 @@ $root.documentation = (function() {
          * @property {Array.<documentation.IFileContent>|null} [keyFiles] InitializeTask keyFiles
          * @property {Array.<documentation.IFileContent>|null} [sampleFiles] InitializeTask sampleFiles
          * @property {documentation.IPackageInfo|null} [packageInfo] InitializeTask packageInfo
-         * @property {documentation.IDocumentationConfig|null} [config] InitializeTask config
+         * @property {string|null} [configId] InitializeTask configId
          */
 
         /**
@@ -4131,12 +4181,21 @@ $root.documentation = (function() {
         InitializeTask.prototype.packageInfo = null;
 
         /**
-         * InitializeTask config.
-         * @member {documentation.IDocumentationConfig|null|undefined} config
+         * InitializeTask configId.
+         * @member {string|null|undefined} configId
          * @memberof documentation.InitializeTask
          * @instance
          */
-        InitializeTask.prototype.config = null;
+        InitializeTask.prototype.configId = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(InitializeTask.prototype, "_configId", {
+            get: $util.oneOfGetter($oneOfFields = ["configId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         /**
          * Creates a new InitializeTask instance using the specified properties.
@@ -4179,8 +4238,8 @@ $root.documentation = (function() {
                     $root.documentation.FileContent.encode(message.sampleFiles[i], writer.uint32(/* id 6, wireType 2 =*/50).fork()).ldelim();
             if (message.packageInfo != null && Object.hasOwnProperty.call(message, "packageInfo"))
                 $root.documentation.PackageInfo.encode(message.packageInfo, writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
-            if (message.config != null && Object.hasOwnProperty.call(message, "config"))
-                $root.documentation.DocumentationConfig.encode(message.config, writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+            if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+                writer.uint32(/* id 8, wireType 2 =*/66).string(message.configId);
             return writer;
         };
 
@@ -4252,7 +4311,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 8: {
-                        message.config = $root.documentation.DocumentationConfig.decode(reader, reader.uint32());
+                        message.configId = reader.string();
                         break;
                     }
                 default:
@@ -4290,6 +4349,7 @@ $root.documentation = (function() {
         InitializeTask.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            var properties = {};
             if (message.metadata != null && message.hasOwnProperty("metadata")) {
                 var error = $root.documentation.TaskMetadata.verify(message.metadata);
                 if (error)
@@ -4337,10 +4397,10 @@ $root.documentation = (function() {
                 if (error)
                     return "packageInfo." + error;
             }
-            if (message.config != null && message.hasOwnProperty("config")) {
-                var error = $root.documentation.DocumentationConfig.verify(message.config);
-                if (error)
-                    return "config." + error;
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                properties._configId = 1;
+                if (!$util.isString(message.configId))
+                    return "configId: string expected";
             }
             return null;
         };
@@ -4407,11 +4467,8 @@ $root.documentation = (function() {
                     throw TypeError(".documentation.InitializeTask.packageInfo: object expected");
                 message.packageInfo = $root.documentation.PackageInfo.fromObject(object.packageInfo);
             }
-            if (object.config != null) {
-                if (typeof object.config !== "object")
-                    throw TypeError(".documentation.InitializeTask.config: object expected");
-                message.config = $root.documentation.DocumentationConfig.fromObject(object.config);
-            }
+            if (object.configId != null)
+                message.configId = String(object.configId);
             return message;
         };
 
@@ -4438,7 +4495,6 @@ $root.documentation = (function() {
                 object.installation = null;
                 object.repository = null;
                 object.packageInfo = null;
-                object.config = null;
             }
             if (message.metadata != null && message.hasOwnProperty("metadata"))
                 object.metadata = $root.documentation.TaskMetadata.toObject(message.metadata, options);
@@ -4463,8 +4519,11 @@ $root.documentation = (function() {
             }
             if (message.packageInfo != null && message.hasOwnProperty("packageInfo"))
                 object.packageInfo = $root.documentation.PackageInfo.toObject(message.packageInfo, options);
-            if (message.config != null && message.hasOwnProperty("config"))
-                object.config = $root.documentation.DocumentationConfig.toObject(message.config, options);
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                object.configId = message.configId;
+                if (options.oneofs)
+                    object._configId = "configId";
+            }
             return object;
         };
 
@@ -4510,7 +4569,7 @@ $root.documentation = (function() {
          * @property {Array.<documentation.IFileChange>|null} [changedFiles] UpdateTask changedFiles
          * @property {Object.<string,documentation.IFileContent>|null} [fileContents] UpdateTask fileContents
          * @property {Array.<documentation.IReadmeFile>|null} [currentReadmeFiles] UpdateTask currentReadmeFiles
-         * @property {documentation.IDocumentationConfig|null} [config] UpdateTask config
+         * @property {string|null} [configId] UpdateTask configId
          */
 
         /**
@@ -4589,12 +4648,21 @@ $root.documentation = (function() {
         UpdateTask.prototype.currentReadmeFiles = $util.emptyArray;
 
         /**
-         * UpdateTask config.
-         * @member {documentation.IDocumentationConfig|null|undefined} config
+         * UpdateTask configId.
+         * @member {string|null|undefined} configId
          * @memberof documentation.UpdateTask
          * @instance
          */
-        UpdateTask.prototype.config = null;
+        UpdateTask.prototype.configId = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(UpdateTask.prototype, "_configId", {
+            get: $util.oneOfGetter($oneOfFields = ["configId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         /**
          * Creates a new UpdateTask instance using the specified properties.
@@ -4640,8 +4708,8 @@ $root.documentation = (function() {
             if (message.currentReadmeFiles != null && message.currentReadmeFiles.length)
                 for (var i = 0; i < message.currentReadmeFiles.length; ++i)
                     $root.documentation.ReadmeFile.encode(message.currentReadmeFiles[i], writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
-            if (message.config != null && Object.hasOwnProperty.call(message, "config"))
-                $root.documentation.DocumentationConfig.encode(message.config, writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+            if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+                writer.uint32(/* id 8, wireType 2 =*/66).string(message.configId);
             return writer;
         };
 
@@ -4732,7 +4800,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 8: {
-                        message.config = $root.documentation.DocumentationConfig.decode(reader, reader.uint32());
+                        message.configId = reader.string();
                         break;
                     }
                 default:
@@ -4770,6 +4838,7 @@ $root.documentation = (function() {
         UpdateTask.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            var properties = {};
             if (message.metadata != null && message.hasOwnProperty("metadata")) {
                 var error = $root.documentation.TaskMetadata.verify(message.metadata);
                 if (error)
@@ -4822,10 +4891,10 @@ $root.documentation = (function() {
                         return "currentReadmeFiles." + error;
                 }
             }
-            if (message.config != null && message.hasOwnProperty("config")) {
-                var error = $root.documentation.DocumentationConfig.verify(message.config);
-                if (error)
-                    return "config." + error;
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                properties._configId = 1;
+                if (!$util.isString(message.configId))
+                    return "configId: string expected";
             }
             return null;
         };
@@ -4897,11 +4966,8 @@ $root.documentation = (function() {
                     message.currentReadmeFiles[i] = $root.documentation.ReadmeFile.fromObject(object.currentReadmeFiles[i]);
                 }
             }
-            if (object.config != null) {
-                if (typeof object.config !== "object")
-                    throw TypeError(".documentation.UpdateTask.config: object expected");
-                message.config = $root.documentation.DocumentationConfig.fromObject(object.config);
-            }
+            if (object.configId != null)
+                message.configId = String(object.configId);
             return message;
         };
 
@@ -4929,7 +4995,6 @@ $root.documentation = (function() {
                 object.metadata = null;
                 object.installation = null;
                 object.repository = null;
-                object.config = null;
             }
             if (message.metadata != null && message.hasOwnProperty("metadata"))
                 object.metadata = $root.documentation.TaskMetadata.toObject(message.metadata, options);
@@ -4958,8 +5023,11 @@ $root.documentation = (function() {
                 for (var j = 0; j < message.currentReadmeFiles.length; ++j)
                     object.currentReadmeFiles[j] = $root.documentation.ReadmeFile.toObject(message.currentReadmeFiles[j], options);
             }
-            if (message.config != null && message.hasOwnProperty("config"))
-                object.config = $root.documentation.DocumentationConfig.toObject(message.config, options);
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                object.configId = message.configId;
+                if (options.oneofs)
+                    object._configId = "configId";
+            }
             return object;
         };
 
@@ -4990,865 +5058,6 @@ $root.documentation = (function() {
         };
 
         return UpdateTask;
-    })();
-
-    documentation.DocumentationConfig = (function() {
-
-        /**
-         * Properties of a DocumentationConfig.
-         * @memberof documentation
-         * @interface IDocumentationConfig
-         * @property {Array.<documentation.OutputFormat>|null} [outputFormats] DocumentationConfig outputFormats
-         * @property {Array.<documentation.DocumentationType>|null} [docTypes] DocumentationConfig docTypes
-         * @property {boolean|null} [includeExamples] DocumentationConfig includeExamples
-         * @property {boolean|null} [includeDiagrams] DocumentationConfig includeDiagrams
-         * @property {boolean|null} [generateApiDocs] DocumentationConfig generateApiDocs
-         * @property {boolean|null} [generateReadme] DocumentationConfig generateReadme
-         * @property {boolean|null} [generateContributing] DocumentationConfig generateContributing
-         * @property {boolean|null} [generateChangelog] DocumentationConfig generateChangelog
-         * @property {boolean|null} [includeTodos] DocumentationConfig includeTodos
-         * @property {string|null} [tone] DocumentationConfig tone
-         * @property {string|null} [language] DocumentationConfig language
-         * @property {string|null} [templateName] DocumentationConfig templateName
-         * @property {boolean|null} [useCache] DocumentationConfig useCache
-         * @property {number|null} [maxTokens] DocumentationConfig maxTokens
-         * @property {string|null} [modelName] DocumentationConfig modelName
-         * @property {number|null} [temperature] DocumentationConfig temperature
-         * @property {string|null} [targetBranch] DocumentationConfig targetBranch
-         * @property {string|null} [commitPrefix] DocumentationConfig commitPrefix
-         * @property {boolean|null} [createPullRequest] DocumentationConfig createPullRequest
-         * @property {string|null} [pullRequestTitle] DocumentationConfig pullRequestTitle
-         * @property {string|null} [pullRequestBody] DocumentationConfig pullRequestBody
-         */
-
-        /**
-         * Constructs a new DocumentationConfig.
-         * @memberof documentation
-         * @classdesc Represents a DocumentationConfig.
-         * @implements IDocumentationConfig
-         * @constructor
-         * @param {documentation.IDocumentationConfig=} [properties] Properties to set
-         */
-        function DocumentationConfig(properties) {
-            this.outputFormats = [];
-            this.docTypes = [];
-            if (properties)
-                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
-                        this[keys[i]] = properties[keys[i]];
-        }
-
-        /**
-         * DocumentationConfig outputFormats.
-         * @member {Array.<documentation.OutputFormat>} outputFormats
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.outputFormats = $util.emptyArray;
-
-        /**
-         * DocumentationConfig docTypes.
-         * @member {Array.<documentation.DocumentationType>} docTypes
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.docTypes = $util.emptyArray;
-
-        /**
-         * DocumentationConfig includeExamples.
-         * @member {boolean} includeExamples
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.includeExamples = false;
-
-        /**
-         * DocumentationConfig includeDiagrams.
-         * @member {boolean} includeDiagrams
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.includeDiagrams = false;
-
-        /**
-         * DocumentationConfig generateApiDocs.
-         * @member {boolean} generateApiDocs
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.generateApiDocs = false;
-
-        /**
-         * DocumentationConfig generateReadme.
-         * @member {boolean} generateReadme
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.generateReadme = false;
-
-        /**
-         * DocumentationConfig generateContributing.
-         * @member {boolean} generateContributing
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.generateContributing = false;
-
-        /**
-         * DocumentationConfig generateChangelog.
-         * @member {boolean} generateChangelog
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.generateChangelog = false;
-
-        /**
-         * DocumentationConfig includeTodos.
-         * @member {boolean} includeTodos
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.includeTodos = false;
-
-        /**
-         * DocumentationConfig tone.
-         * @member {string} tone
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.tone = "";
-
-        /**
-         * DocumentationConfig language.
-         * @member {string} language
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.language = "";
-
-        /**
-         * DocumentationConfig templateName.
-         * @member {string} templateName
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.templateName = "";
-
-        /**
-         * DocumentationConfig useCache.
-         * @member {boolean} useCache
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.useCache = false;
-
-        /**
-         * DocumentationConfig maxTokens.
-         * @member {number} maxTokens
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.maxTokens = 0;
-
-        /**
-         * DocumentationConfig modelName.
-         * @member {string} modelName
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.modelName = "";
-
-        /**
-         * DocumentationConfig temperature.
-         * @member {number} temperature
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.temperature = 0;
-
-        /**
-         * DocumentationConfig targetBranch.
-         * @member {string} targetBranch
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.targetBranch = "";
-
-        /**
-         * DocumentationConfig commitPrefix.
-         * @member {string} commitPrefix
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.commitPrefix = "";
-
-        /**
-         * DocumentationConfig createPullRequest.
-         * @member {boolean} createPullRequest
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.createPullRequest = false;
-
-        /**
-         * DocumentationConfig pullRequestTitle.
-         * @member {string} pullRequestTitle
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.pullRequestTitle = "";
-
-        /**
-         * DocumentationConfig pullRequestBody.
-         * @member {string} pullRequestBody
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         */
-        DocumentationConfig.prototype.pullRequestBody = "";
-
-        /**
-         * Creates a new DocumentationConfig instance using the specified properties.
-         * @function create
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {documentation.IDocumentationConfig=} [properties] Properties to set
-         * @returns {documentation.DocumentationConfig} DocumentationConfig instance
-         */
-        DocumentationConfig.create = function create(properties) {
-            return new DocumentationConfig(properties);
-        };
-
-        /**
-         * Encodes the specified DocumentationConfig message. Does not implicitly {@link documentation.DocumentationConfig.verify|verify} messages.
-         * @function encode
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {documentation.IDocumentationConfig} message DocumentationConfig message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        DocumentationConfig.encode = function encode(message, writer) {
-            if (!writer)
-                writer = $Writer.create();
-            if (message.outputFormats != null && message.outputFormats.length) {
-                writer.uint32(/* id 1, wireType 2 =*/10).fork();
-                for (var i = 0; i < message.outputFormats.length; ++i)
-                    writer.int32(message.outputFormats[i]);
-                writer.ldelim();
-            }
-            if (message.docTypes != null && message.docTypes.length) {
-                writer.uint32(/* id 2, wireType 2 =*/18).fork();
-                for (var i = 0; i < message.docTypes.length; ++i)
-                    writer.int32(message.docTypes[i]);
-                writer.ldelim();
-            }
-            if (message.includeExamples != null && Object.hasOwnProperty.call(message, "includeExamples"))
-                writer.uint32(/* id 3, wireType 0 =*/24).bool(message.includeExamples);
-            if (message.includeDiagrams != null && Object.hasOwnProperty.call(message, "includeDiagrams"))
-                writer.uint32(/* id 4, wireType 0 =*/32).bool(message.includeDiagrams);
-            if (message.generateApiDocs != null && Object.hasOwnProperty.call(message, "generateApiDocs"))
-                writer.uint32(/* id 5, wireType 0 =*/40).bool(message.generateApiDocs);
-            if (message.generateReadme != null && Object.hasOwnProperty.call(message, "generateReadme"))
-                writer.uint32(/* id 6, wireType 0 =*/48).bool(message.generateReadme);
-            if (message.generateContributing != null && Object.hasOwnProperty.call(message, "generateContributing"))
-                writer.uint32(/* id 7, wireType 0 =*/56).bool(message.generateContributing);
-            if (message.generateChangelog != null && Object.hasOwnProperty.call(message, "generateChangelog"))
-                writer.uint32(/* id 8, wireType 0 =*/64).bool(message.generateChangelog);
-            if (message.includeTodos != null && Object.hasOwnProperty.call(message, "includeTodos"))
-                writer.uint32(/* id 9, wireType 0 =*/72).bool(message.includeTodos);
-            if (message.tone != null && Object.hasOwnProperty.call(message, "tone"))
-                writer.uint32(/* id 10, wireType 2 =*/82).string(message.tone);
-            if (message.language != null && Object.hasOwnProperty.call(message, "language"))
-                writer.uint32(/* id 11, wireType 2 =*/90).string(message.language);
-            if (message.templateName != null && Object.hasOwnProperty.call(message, "templateName"))
-                writer.uint32(/* id 12, wireType 2 =*/98).string(message.templateName);
-            if (message.useCache != null && Object.hasOwnProperty.call(message, "useCache"))
-                writer.uint32(/* id 13, wireType 0 =*/104).bool(message.useCache);
-            if (message.maxTokens != null && Object.hasOwnProperty.call(message, "maxTokens"))
-                writer.uint32(/* id 14, wireType 0 =*/112).int32(message.maxTokens);
-            if (message.modelName != null && Object.hasOwnProperty.call(message, "modelName"))
-                writer.uint32(/* id 15, wireType 2 =*/122).string(message.modelName);
-            if (message.temperature != null && Object.hasOwnProperty.call(message, "temperature"))
-                writer.uint32(/* id 16, wireType 5 =*/133).float(message.temperature);
-            if (message.targetBranch != null && Object.hasOwnProperty.call(message, "targetBranch"))
-                writer.uint32(/* id 17, wireType 2 =*/138).string(message.targetBranch);
-            if (message.commitPrefix != null && Object.hasOwnProperty.call(message, "commitPrefix"))
-                writer.uint32(/* id 18, wireType 2 =*/146).string(message.commitPrefix);
-            if (message.createPullRequest != null && Object.hasOwnProperty.call(message, "createPullRequest"))
-                writer.uint32(/* id 19, wireType 0 =*/152).bool(message.createPullRequest);
-            if (message.pullRequestTitle != null && Object.hasOwnProperty.call(message, "pullRequestTitle"))
-                writer.uint32(/* id 20, wireType 2 =*/162).string(message.pullRequestTitle);
-            if (message.pullRequestBody != null && Object.hasOwnProperty.call(message, "pullRequestBody"))
-                writer.uint32(/* id 21, wireType 2 =*/170).string(message.pullRequestBody);
-            return writer;
-        };
-
-        /**
-         * Encodes the specified DocumentationConfig message, length delimited. Does not implicitly {@link documentation.DocumentationConfig.verify|verify} messages.
-         * @function encodeDelimited
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {documentation.IDocumentationConfig} message DocumentationConfig message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        DocumentationConfig.encodeDelimited = function encodeDelimited(message, writer) {
-            return this.encode(message, writer).ldelim();
-        };
-
-        /**
-         * Decodes a DocumentationConfig message from the specified reader or buffer.
-         * @function decode
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @param {number} [length] Message length if known beforehand
-         * @returns {documentation.DocumentationConfig} DocumentationConfig
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        DocumentationConfig.decode = function decode(reader, length, error) {
-            if (!(reader instanceof $Reader))
-                reader = $Reader.create(reader);
-            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.DocumentationConfig();
-            while (reader.pos < end) {
-                var tag = reader.uint32();
-                if (tag === error)
-                    break;
-                switch (tag >>> 3) {
-                case 1: {
-                        if (!(message.outputFormats && message.outputFormats.length))
-                            message.outputFormats = [];
-                        if ((tag & 7) === 2) {
-                            var end2 = reader.uint32() + reader.pos;
-                            while (reader.pos < end2)
-                                message.outputFormats.push(reader.int32());
-                        } else
-                            message.outputFormats.push(reader.int32());
-                        break;
-                    }
-                case 2: {
-                        if (!(message.docTypes && message.docTypes.length))
-                            message.docTypes = [];
-                        if ((tag & 7) === 2) {
-                            var end2 = reader.uint32() + reader.pos;
-                            while (reader.pos < end2)
-                                message.docTypes.push(reader.int32());
-                        } else
-                            message.docTypes.push(reader.int32());
-                        break;
-                    }
-                case 3: {
-                        message.includeExamples = reader.bool();
-                        break;
-                    }
-                case 4: {
-                        message.includeDiagrams = reader.bool();
-                        break;
-                    }
-                case 5: {
-                        message.generateApiDocs = reader.bool();
-                        break;
-                    }
-                case 6: {
-                        message.generateReadme = reader.bool();
-                        break;
-                    }
-                case 7: {
-                        message.generateContributing = reader.bool();
-                        break;
-                    }
-                case 8: {
-                        message.generateChangelog = reader.bool();
-                        break;
-                    }
-                case 9: {
-                        message.includeTodos = reader.bool();
-                        break;
-                    }
-                case 10: {
-                        message.tone = reader.string();
-                        break;
-                    }
-                case 11: {
-                        message.language = reader.string();
-                        break;
-                    }
-                case 12: {
-                        message.templateName = reader.string();
-                        break;
-                    }
-                case 13: {
-                        message.useCache = reader.bool();
-                        break;
-                    }
-                case 14: {
-                        message.maxTokens = reader.int32();
-                        break;
-                    }
-                case 15: {
-                        message.modelName = reader.string();
-                        break;
-                    }
-                case 16: {
-                        message.temperature = reader.float();
-                        break;
-                    }
-                case 17: {
-                        message.targetBranch = reader.string();
-                        break;
-                    }
-                case 18: {
-                        message.commitPrefix = reader.string();
-                        break;
-                    }
-                case 19: {
-                        message.createPullRequest = reader.bool();
-                        break;
-                    }
-                case 20: {
-                        message.pullRequestTitle = reader.string();
-                        break;
-                    }
-                case 21: {
-                        message.pullRequestBody = reader.string();
-                        break;
-                    }
-                default:
-                    reader.skipType(tag & 7);
-                    break;
-                }
-            }
-            return message;
-        };
-
-        /**
-         * Decodes a DocumentationConfig message from the specified reader or buffer, length delimited.
-         * @function decodeDelimited
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {documentation.DocumentationConfig} DocumentationConfig
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        DocumentationConfig.decodeDelimited = function decodeDelimited(reader) {
-            if (!(reader instanceof $Reader))
-                reader = new $Reader(reader);
-            return this.decode(reader, reader.uint32());
-        };
-
-        /**
-         * Verifies a DocumentationConfig message.
-         * @function verify
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {Object.<string,*>} message Plain object to verify
-         * @returns {string|null} `null` if valid, otherwise the reason why it is not
-         */
-        DocumentationConfig.verify = function verify(message) {
-            if (typeof message !== "object" || message === null)
-                return "object expected";
-            if (message.outputFormats != null && message.hasOwnProperty("outputFormats")) {
-                if (!Array.isArray(message.outputFormats))
-                    return "outputFormats: array expected";
-                for (var i = 0; i < message.outputFormats.length; ++i)
-                    switch (message.outputFormats[i]) {
-                    default:
-                        return "outputFormats: enum value[] expected";
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                        break;
-                    }
-            }
-            if (message.docTypes != null && message.hasOwnProperty("docTypes")) {
-                if (!Array.isArray(message.docTypes))
-                    return "docTypes: array expected";
-                for (var i = 0; i < message.docTypes.length; ++i)
-                    switch (message.docTypes[i]) {
-                    default:
-                        return "docTypes: enum value[] expected";
-                    case 0:
-                    case 1:
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                    case 7:
-                    case 8:
-                    case 9:
-                        break;
-                    }
-            }
-            if (message.includeExamples != null && message.hasOwnProperty("includeExamples"))
-                if (typeof message.includeExamples !== "boolean")
-                    return "includeExamples: boolean expected";
-            if (message.includeDiagrams != null && message.hasOwnProperty("includeDiagrams"))
-                if (typeof message.includeDiagrams !== "boolean")
-                    return "includeDiagrams: boolean expected";
-            if (message.generateApiDocs != null && message.hasOwnProperty("generateApiDocs"))
-                if (typeof message.generateApiDocs !== "boolean")
-                    return "generateApiDocs: boolean expected";
-            if (message.generateReadme != null && message.hasOwnProperty("generateReadme"))
-                if (typeof message.generateReadme !== "boolean")
-                    return "generateReadme: boolean expected";
-            if (message.generateContributing != null && message.hasOwnProperty("generateContributing"))
-                if (typeof message.generateContributing !== "boolean")
-                    return "generateContributing: boolean expected";
-            if (message.generateChangelog != null && message.hasOwnProperty("generateChangelog"))
-                if (typeof message.generateChangelog !== "boolean")
-                    return "generateChangelog: boolean expected";
-            if (message.includeTodos != null && message.hasOwnProperty("includeTodos"))
-                if (typeof message.includeTodos !== "boolean")
-                    return "includeTodos: boolean expected";
-            if (message.tone != null && message.hasOwnProperty("tone"))
-                if (!$util.isString(message.tone))
-                    return "tone: string expected";
-            if (message.language != null && message.hasOwnProperty("language"))
-                if (!$util.isString(message.language))
-                    return "language: string expected";
-            if (message.templateName != null && message.hasOwnProperty("templateName"))
-                if (!$util.isString(message.templateName))
-                    return "templateName: string expected";
-            if (message.useCache != null && message.hasOwnProperty("useCache"))
-                if (typeof message.useCache !== "boolean")
-                    return "useCache: boolean expected";
-            if (message.maxTokens != null && message.hasOwnProperty("maxTokens"))
-                if (!$util.isInteger(message.maxTokens))
-                    return "maxTokens: integer expected";
-            if (message.modelName != null && message.hasOwnProperty("modelName"))
-                if (!$util.isString(message.modelName))
-                    return "modelName: string expected";
-            if (message.temperature != null && message.hasOwnProperty("temperature"))
-                if (typeof message.temperature !== "number")
-                    return "temperature: number expected";
-            if (message.targetBranch != null && message.hasOwnProperty("targetBranch"))
-                if (!$util.isString(message.targetBranch))
-                    return "targetBranch: string expected";
-            if (message.commitPrefix != null && message.hasOwnProperty("commitPrefix"))
-                if (!$util.isString(message.commitPrefix))
-                    return "commitPrefix: string expected";
-            if (message.createPullRequest != null && message.hasOwnProperty("createPullRequest"))
-                if (typeof message.createPullRequest !== "boolean")
-                    return "createPullRequest: boolean expected";
-            if (message.pullRequestTitle != null && message.hasOwnProperty("pullRequestTitle"))
-                if (!$util.isString(message.pullRequestTitle))
-                    return "pullRequestTitle: string expected";
-            if (message.pullRequestBody != null && message.hasOwnProperty("pullRequestBody"))
-                if (!$util.isString(message.pullRequestBody))
-                    return "pullRequestBody: string expected";
-            return null;
-        };
-
-        /**
-         * Creates a DocumentationConfig message from a plain object. Also converts values to their respective internal types.
-         * @function fromObject
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {Object.<string,*>} object Plain object
-         * @returns {documentation.DocumentationConfig} DocumentationConfig
-         */
-        DocumentationConfig.fromObject = function fromObject(object) {
-            if (object instanceof $root.documentation.DocumentationConfig)
-                return object;
-            var message = new $root.documentation.DocumentationConfig();
-            if (object.outputFormats) {
-                if (!Array.isArray(object.outputFormats))
-                    throw TypeError(".documentation.DocumentationConfig.outputFormats: array expected");
-                message.outputFormats = [];
-                for (var i = 0; i < object.outputFormats.length; ++i)
-                    switch (object.outputFormats[i]) {
-                    default:
-                        if (typeof object.outputFormats[i] === "number") {
-                            message.outputFormats[i] = object.outputFormats[i];
-                            break;
-                        }
-                    case "MARKDOWN":
-                    case 0:
-                        message.outputFormats[i] = 0;
-                        break;
-                    case "ASCIIDOC":
-                    case 1:
-                        message.outputFormats[i] = 1;
-                        break;
-                    case "RESTRUCTURED_TEXT":
-                    case 2:
-                        message.outputFormats[i] = 2;
-                        break;
-                    case "HTML":
-                    case 3:
-                        message.outputFormats[i] = 3;
-                        break;
-                    case "PDF":
-                    case 4:
-                        message.outputFormats[i] = 4;
-                        break;
-                    }
-            }
-            if (object.docTypes) {
-                if (!Array.isArray(object.docTypes))
-                    throw TypeError(".documentation.DocumentationConfig.docTypes: array expected");
-                message.docTypes = [];
-                for (var i = 0; i < object.docTypes.length; ++i)
-                    switch (object.docTypes[i]) {
-                    default:
-                        if (typeof object.docTypes[i] === "number") {
-                            message.docTypes[i] = object.docTypes[i];
-                            break;
-                        }
-                    case "README":
-                    case 0:
-                        message.docTypes[i] = 0;
-                        break;
-                    case "API_REFERENCE":
-                    case 1:
-                        message.docTypes[i] = 1;
-                        break;
-                    case "ARCHITECTURE":
-                    case 2:
-                        message.docTypes[i] = 2;
-                        break;
-                    case "GETTING_STARTED":
-                    case 3:
-                        message.docTypes[i] = 3;
-                        break;
-                    case "CONTRIBUTING_GUIDE":
-                    case 4:
-                        message.docTypes[i] = 4;
-                        break;
-                    case "CODE_OF_CONDUCT":
-                    case 5:
-                        message.docTypes[i] = 5;
-                        break;
-                    case "CHANGELOG":
-                    case 6:
-                        message.docTypes[i] = 6;
-                        break;
-                    case "DEPLOYMENT_GUIDE":
-                    case 7:
-                        message.docTypes[i] = 7;
-                        break;
-                    case "TROUBLESHOOTING":
-                    case 8:
-                        message.docTypes[i] = 8;
-                        break;
-                    case "FAQ":
-                    case 9:
-                        message.docTypes[i] = 9;
-                        break;
-                    }
-            }
-            if (object.includeExamples != null)
-                message.includeExamples = Boolean(object.includeExamples);
-            if (object.includeDiagrams != null)
-                message.includeDiagrams = Boolean(object.includeDiagrams);
-            if (object.generateApiDocs != null)
-                message.generateApiDocs = Boolean(object.generateApiDocs);
-            if (object.generateReadme != null)
-                message.generateReadme = Boolean(object.generateReadme);
-            if (object.generateContributing != null)
-                message.generateContributing = Boolean(object.generateContributing);
-            if (object.generateChangelog != null)
-                message.generateChangelog = Boolean(object.generateChangelog);
-            if (object.includeTodos != null)
-                message.includeTodos = Boolean(object.includeTodos);
-            if (object.tone != null)
-                message.tone = String(object.tone);
-            if (object.language != null)
-                message.language = String(object.language);
-            if (object.templateName != null)
-                message.templateName = String(object.templateName);
-            if (object.useCache != null)
-                message.useCache = Boolean(object.useCache);
-            if (object.maxTokens != null)
-                message.maxTokens = object.maxTokens | 0;
-            if (object.modelName != null)
-                message.modelName = String(object.modelName);
-            if (object.temperature != null)
-                message.temperature = Number(object.temperature);
-            if (object.targetBranch != null)
-                message.targetBranch = String(object.targetBranch);
-            if (object.commitPrefix != null)
-                message.commitPrefix = String(object.commitPrefix);
-            if (object.createPullRequest != null)
-                message.createPullRequest = Boolean(object.createPullRequest);
-            if (object.pullRequestTitle != null)
-                message.pullRequestTitle = String(object.pullRequestTitle);
-            if (object.pullRequestBody != null)
-                message.pullRequestBody = String(object.pullRequestBody);
-            return message;
-        };
-
-        /**
-         * Creates a plain object from a DocumentationConfig message. Also converts values to other types if specified.
-         * @function toObject
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {documentation.DocumentationConfig} message DocumentationConfig
-         * @param {$protobuf.IConversionOptions} [options] Conversion options
-         * @returns {Object.<string,*>} Plain object
-         */
-        DocumentationConfig.toObject = function toObject(message, options) {
-            if (!options)
-                options = {};
-            var object = {};
-            if (options.arrays || options.defaults) {
-                object.outputFormats = [];
-                object.docTypes = [];
-            }
-            if (options.defaults) {
-                object.includeExamples = false;
-                object.includeDiagrams = false;
-                object.generateApiDocs = false;
-                object.generateReadme = false;
-                object.generateContributing = false;
-                object.generateChangelog = false;
-                object.includeTodos = false;
-                object.tone = "";
-                object.language = "";
-                object.templateName = "";
-                object.useCache = false;
-                object.maxTokens = 0;
-                object.modelName = "";
-                object.temperature = 0;
-                object.targetBranch = "";
-                object.commitPrefix = "";
-                object.createPullRequest = false;
-                object.pullRequestTitle = "";
-                object.pullRequestBody = "";
-            }
-            if (message.outputFormats && message.outputFormats.length) {
-                object.outputFormats = [];
-                for (var j = 0; j < message.outputFormats.length; ++j)
-                    object.outputFormats[j] = options.enums === String ? $root.documentation.OutputFormat[message.outputFormats[j]] === undefined ? message.outputFormats[j] : $root.documentation.OutputFormat[message.outputFormats[j]] : message.outputFormats[j];
-            }
-            if (message.docTypes && message.docTypes.length) {
-                object.docTypes = [];
-                for (var j = 0; j < message.docTypes.length; ++j)
-                    object.docTypes[j] = options.enums === String ? $root.documentation.DocumentationType[message.docTypes[j]] === undefined ? message.docTypes[j] : $root.documentation.DocumentationType[message.docTypes[j]] : message.docTypes[j];
-            }
-            if (message.includeExamples != null && message.hasOwnProperty("includeExamples"))
-                object.includeExamples = message.includeExamples;
-            if (message.includeDiagrams != null && message.hasOwnProperty("includeDiagrams"))
-                object.includeDiagrams = message.includeDiagrams;
-            if (message.generateApiDocs != null && message.hasOwnProperty("generateApiDocs"))
-                object.generateApiDocs = message.generateApiDocs;
-            if (message.generateReadme != null && message.hasOwnProperty("generateReadme"))
-                object.generateReadme = message.generateReadme;
-            if (message.generateContributing != null && message.hasOwnProperty("generateContributing"))
-                object.generateContributing = message.generateContributing;
-            if (message.generateChangelog != null && message.hasOwnProperty("generateChangelog"))
-                object.generateChangelog = message.generateChangelog;
-            if (message.includeTodos != null && message.hasOwnProperty("includeTodos"))
-                object.includeTodos = message.includeTodos;
-            if (message.tone != null && message.hasOwnProperty("tone"))
-                object.tone = message.tone;
-            if (message.language != null && message.hasOwnProperty("language"))
-                object.language = message.language;
-            if (message.templateName != null && message.hasOwnProperty("templateName"))
-                object.templateName = message.templateName;
-            if (message.useCache != null && message.hasOwnProperty("useCache"))
-                object.useCache = message.useCache;
-            if (message.maxTokens != null && message.hasOwnProperty("maxTokens"))
-                object.maxTokens = message.maxTokens;
-            if (message.modelName != null && message.hasOwnProperty("modelName"))
-                object.modelName = message.modelName;
-            if (message.temperature != null && message.hasOwnProperty("temperature"))
-                object.temperature = options.json && !isFinite(message.temperature) ? String(message.temperature) : message.temperature;
-            if (message.targetBranch != null && message.hasOwnProperty("targetBranch"))
-                object.targetBranch = message.targetBranch;
-            if (message.commitPrefix != null && message.hasOwnProperty("commitPrefix"))
-                object.commitPrefix = message.commitPrefix;
-            if (message.createPullRequest != null && message.hasOwnProperty("createPullRequest"))
-                object.createPullRequest = message.createPullRequest;
-            if (message.pullRequestTitle != null && message.hasOwnProperty("pullRequestTitle"))
-                object.pullRequestTitle = message.pullRequestTitle;
-            if (message.pullRequestBody != null && message.hasOwnProperty("pullRequestBody"))
-                object.pullRequestBody = message.pullRequestBody;
-            return object;
-        };
-
-        /**
-         * Converts this DocumentationConfig to JSON.
-         * @function toJSON
-         * @memberof documentation.DocumentationConfig
-         * @instance
-         * @returns {Object.<string,*>} JSON object
-         */
-        DocumentationConfig.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-        };
-
-        /**
-         * Gets the default type url for DocumentationConfig
-         * @function getTypeUrl
-         * @memberof documentation.DocumentationConfig
-         * @static
-         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns {string} The default type url
-         */
-        DocumentationConfig.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-            if (typeUrlPrefix === undefined) {
-                typeUrlPrefix = "type.googleapis.com";
-            }
-            return typeUrlPrefix + "/documentation.DocumentationConfig";
-        };
-
-        return DocumentationConfig;
-    })();
-
-    /**
-     * OutputFormat enum.
-     * @name documentation.OutputFormat
-     * @enum {number}
-     * @property {number} MARKDOWN=0 MARKDOWN value
-     * @property {number} ASCIIDOC=1 ASCIIDOC value
-     * @property {number} RESTRUCTURED_TEXT=2 RESTRUCTURED_TEXT value
-     * @property {number} HTML=3 HTML value
-     * @property {number} PDF=4 PDF value
-     */
-    documentation.OutputFormat = (function() {
-        var valuesById = {}, values = Object.create(valuesById);
-        values[valuesById[0] = "MARKDOWN"] = 0;
-        values[valuesById[1] = "ASCIIDOC"] = 1;
-        values[valuesById[2] = "RESTRUCTURED_TEXT"] = 2;
-        values[valuesById[3] = "HTML"] = 3;
-        values[valuesById[4] = "PDF"] = 4;
-        return values;
-    })();
-
-    /**
-     * DocumentationType enum.
-     * @name documentation.DocumentationType
-     * @enum {number}
-     * @property {number} README=0 README value
-     * @property {number} API_REFERENCE=1 API_REFERENCE value
-     * @property {number} ARCHITECTURE=2 ARCHITECTURE value
-     * @property {number} GETTING_STARTED=3 GETTING_STARTED value
-     * @property {number} CONTRIBUTING_GUIDE=4 CONTRIBUTING_GUIDE value
-     * @property {number} CODE_OF_CONDUCT=5 CODE_OF_CONDUCT value
-     * @property {number} CHANGELOG=6 CHANGELOG value
-     * @property {number} DEPLOYMENT_GUIDE=7 DEPLOYMENT_GUIDE value
-     * @property {number} TROUBLESHOOTING=8 TROUBLESHOOTING value
-     * @property {number} FAQ=9 FAQ value
-     */
-    documentation.DocumentationType = (function() {
-        var valuesById = {}, values = Object.create(valuesById);
-        values[valuesById[0] = "README"] = 0;
-        values[valuesById[1] = "API_REFERENCE"] = 1;
-        values[valuesById[2] = "ARCHITECTURE"] = 2;
-        values[valuesById[3] = "GETTING_STARTED"] = 3;
-        values[valuesById[4] = "CONTRIBUTING_GUIDE"] = 4;
-        values[valuesById[5] = "CODE_OF_CONDUCT"] = 5;
-        values[valuesById[6] = "CHANGELOG"] = 6;
-        values[valuesById[7] = "DEPLOYMENT_GUIDE"] = 7;
-        values[valuesById[8] = "TROUBLESHOOTING"] = 8;
-        values[valuesById[9] = "FAQ"] = 9;
-        return values;
     })();
 
     documentation.TaskWrapper = (function() {
@@ -6191,6 +5400,281 @@ $root.documentation = (function() {
         return TaskWrapper;
     })();
 
+    documentation.ValidationFeedback = (function() {
+
+        /**
+         * Properties of a ValidationFeedback.
+         * @memberof documentation
+         * @interface IValidationFeedback
+         * @property {string|null} [rubricName] ValidationFeedback rubricName
+         * @property {number|null} [score] ValidationFeedback score
+         * @property {string|null} [critique] ValidationFeedback critique
+         * @property {boolean|null} [passed] ValidationFeedback passed
+         */
+
+        /**
+         * Constructs a new ValidationFeedback.
+         * @memberof documentation
+         * @classdesc Represents a ValidationFeedback.
+         * @implements IValidationFeedback
+         * @constructor
+         * @param {documentation.IValidationFeedback=} [properties] Properties to set
+         */
+        function ValidationFeedback(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * ValidationFeedback rubricName.
+         * @member {string} rubricName
+         * @memberof documentation.ValidationFeedback
+         * @instance
+         */
+        ValidationFeedback.prototype.rubricName = "";
+
+        /**
+         * ValidationFeedback score.
+         * @member {number} score
+         * @memberof documentation.ValidationFeedback
+         * @instance
+         */
+        ValidationFeedback.prototype.score = 0;
+
+        /**
+         * ValidationFeedback critique.
+         * @member {string} critique
+         * @memberof documentation.ValidationFeedback
+         * @instance
+         */
+        ValidationFeedback.prototype.critique = "";
+
+        /**
+         * ValidationFeedback passed.
+         * @member {boolean} passed
+         * @memberof documentation.ValidationFeedback
+         * @instance
+         */
+        ValidationFeedback.prototype.passed = false;
+
+        /**
+         * Creates a new ValidationFeedback instance using the specified properties.
+         * @function create
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {documentation.IValidationFeedback=} [properties] Properties to set
+         * @returns {documentation.ValidationFeedback} ValidationFeedback instance
+         */
+        ValidationFeedback.create = function create(properties) {
+            return new ValidationFeedback(properties);
+        };
+
+        /**
+         * Encodes the specified ValidationFeedback message. Does not implicitly {@link documentation.ValidationFeedback.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {documentation.IValidationFeedback} message ValidationFeedback message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        ValidationFeedback.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.rubricName != null && Object.hasOwnProperty.call(message, "rubricName"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.rubricName);
+            if (message.score != null && Object.hasOwnProperty.call(message, "score"))
+                writer.uint32(/* id 2, wireType 5 =*/21).float(message.score);
+            if (message.critique != null && Object.hasOwnProperty.call(message, "critique"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.critique);
+            if (message.passed != null && Object.hasOwnProperty.call(message, "passed"))
+                writer.uint32(/* id 4, wireType 0 =*/32).bool(message.passed);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified ValidationFeedback message, length delimited. Does not implicitly {@link documentation.ValidationFeedback.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {documentation.IValidationFeedback} message ValidationFeedback message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        ValidationFeedback.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a ValidationFeedback message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.ValidationFeedback} ValidationFeedback
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        ValidationFeedback.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.ValidationFeedback();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.rubricName = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.score = reader.float();
+                        break;
+                    }
+                case 3: {
+                        message.critique = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.passed = reader.bool();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a ValidationFeedback message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.ValidationFeedback} ValidationFeedback
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        ValidationFeedback.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a ValidationFeedback message.
+         * @function verify
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        ValidationFeedback.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (message.rubricName != null && message.hasOwnProperty("rubricName"))
+                if (!$util.isString(message.rubricName))
+                    return "rubricName: string expected";
+            if (message.score != null && message.hasOwnProperty("score"))
+                if (typeof message.score !== "number")
+                    return "score: number expected";
+            if (message.critique != null && message.hasOwnProperty("critique"))
+                if (!$util.isString(message.critique))
+                    return "critique: string expected";
+            if (message.passed != null && message.hasOwnProperty("passed"))
+                if (typeof message.passed !== "boolean")
+                    return "passed: boolean expected";
+            return null;
+        };
+
+        /**
+         * Creates a ValidationFeedback message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.ValidationFeedback} ValidationFeedback
+         */
+        ValidationFeedback.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.ValidationFeedback)
+                return object;
+            var message = new $root.documentation.ValidationFeedback();
+            if (object.rubricName != null)
+                message.rubricName = String(object.rubricName);
+            if (object.score != null)
+                message.score = Number(object.score);
+            if (object.critique != null)
+                message.critique = String(object.critique);
+            if (object.passed != null)
+                message.passed = Boolean(object.passed);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a ValidationFeedback message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {documentation.ValidationFeedback} message ValidationFeedback
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        ValidationFeedback.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.defaults) {
+                object.rubricName = "";
+                object.score = 0;
+                object.critique = "";
+                object.passed = false;
+            }
+            if (message.rubricName != null && message.hasOwnProperty("rubricName"))
+                object.rubricName = message.rubricName;
+            if (message.score != null && message.hasOwnProperty("score"))
+                object.score = options.json && !isFinite(message.score) ? String(message.score) : message.score;
+            if (message.critique != null && message.hasOwnProperty("critique"))
+                object.critique = message.critique;
+            if (message.passed != null && message.hasOwnProperty("passed"))
+                object.passed = message.passed;
+            return object;
+        };
+
+        /**
+         * Converts this ValidationFeedback to JSON.
+         * @function toJSON
+         * @memberof documentation.ValidationFeedback
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        ValidationFeedback.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for ValidationFeedback
+         * @function getTypeUrl
+         * @memberof documentation.ValidationFeedback
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        ValidationFeedback.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.ValidationFeedback";
+        };
+
+        return ValidationFeedback;
+    })();
+
     documentation.DocumentationFile = (function() {
 
         /**
@@ -6203,6 +5687,7 @@ $root.documentation = (function() {
          * @property {documentation.DocumentationType|null} [docType] DocumentationFile docType
          * @property {boolean|null} [isMainReadme] DocumentationFile isMainReadme
          * @property {Object.<string,string>|null} [metadata] DocumentationFile metadata
+         * @property {Array.<documentation.IValidationFeedback>|null} [validationResults] DocumentationFile validationResults
          * @property {Array.<string>|null} [warnings] DocumentationFile warnings
          */
 
@@ -6216,6 +5701,7 @@ $root.documentation = (function() {
          */
         function DocumentationFile(properties) {
             this.metadata = {};
+            this.validationResults = [];
             this.warnings = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
@@ -6272,6 +5758,14 @@ $root.documentation = (function() {
         DocumentationFile.prototype.metadata = $util.emptyObject;
 
         /**
+         * DocumentationFile validationResults.
+         * @member {Array.<documentation.IValidationFeedback>} validationResults
+         * @memberof documentation.DocumentationFile
+         * @instance
+         */
+        DocumentationFile.prototype.validationResults = $util.emptyArray;
+
+        /**
          * DocumentationFile warnings.
          * @member {Array.<string>} warnings
          * @memberof documentation.DocumentationFile
@@ -6316,9 +5810,12 @@ $root.documentation = (function() {
             if (message.metadata != null && Object.hasOwnProperty.call(message, "metadata"))
                 for (var keys = Object.keys(message.metadata), i = 0; i < keys.length; ++i)
                     writer.uint32(/* id 6, wireType 2 =*/50).fork().uint32(/* id 1, wireType 2 =*/10).string(keys[i]).uint32(/* id 2, wireType 2 =*/18).string(message.metadata[keys[i]]).ldelim();
+            if (message.validationResults != null && message.validationResults.length)
+                for (var i = 0; i < message.validationResults.length; ++i)
+                    $root.documentation.ValidationFeedback.encode(message.validationResults[i], writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
             if (message.warnings != null && message.warnings.length)
                 for (var i = 0; i < message.warnings.length; ++i)
-                    writer.uint32(/* id 7, wireType 2 =*/58).string(message.warnings[i]);
+                    writer.uint32(/* id 8, wireType 2 =*/66).string(message.warnings[i]);
             return writer;
         };
 
@@ -6399,6 +5896,12 @@ $root.documentation = (function() {
                         break;
                     }
                 case 7: {
+                        if (!(message.validationResults && message.validationResults.length))
+                            message.validationResults = [];
+                        message.validationResults.push($root.documentation.ValidationFeedback.decode(reader, reader.uint32()));
+                        break;
+                    }
+                case 8: {
                         if (!(message.warnings && message.warnings.length))
                             message.warnings = [];
                         message.warnings.push(reader.string());
@@ -6482,6 +5985,15 @@ $root.documentation = (function() {
                 for (var i = 0; i < key.length; ++i)
                     if (!$util.isString(message.metadata[key[i]]))
                         return "metadata: string{k:string} expected";
+            }
+            if (message.validationResults != null && message.hasOwnProperty("validationResults")) {
+                if (!Array.isArray(message.validationResults))
+                    return "validationResults: array expected";
+                for (var i = 0; i < message.validationResults.length; ++i) {
+                    var error = $root.documentation.ValidationFeedback.verify(message.validationResults[i]);
+                    if (error)
+                        return "validationResults." + error;
+                }
             }
             if (message.warnings != null && message.hasOwnProperty("warnings")) {
                 if (!Array.isArray(message.warnings))
@@ -6594,6 +6106,16 @@ $root.documentation = (function() {
                 for (var keys = Object.keys(object.metadata), i = 0; i < keys.length; ++i)
                     message.metadata[keys[i]] = String(object.metadata[keys[i]]);
             }
+            if (object.validationResults) {
+                if (!Array.isArray(object.validationResults))
+                    throw TypeError(".documentation.DocumentationFile.validationResults: array expected");
+                message.validationResults = [];
+                for (var i = 0; i < object.validationResults.length; ++i) {
+                    if (typeof object.validationResults[i] !== "object")
+                        throw TypeError(".documentation.DocumentationFile.validationResults: object expected");
+                    message.validationResults[i] = $root.documentation.ValidationFeedback.fromObject(object.validationResults[i]);
+                }
+            }
             if (object.warnings) {
                 if (!Array.isArray(object.warnings))
                     throw TypeError(".documentation.DocumentationFile.warnings: array expected");
@@ -6617,8 +6139,10 @@ $root.documentation = (function() {
             if (!options)
                 options = {};
             var object = {};
-            if (options.arrays || options.defaults)
+            if (options.arrays || options.defaults) {
+                object.validationResults = [];
                 object.warnings = [];
+            }
             if (options.objects || options.defaults)
                 object.metadata = {};
             if (options.defaults) {
@@ -6643,6 +6167,11 @@ $root.documentation = (function() {
                 object.metadata = {};
                 for (var j = 0; j < keys2.length; ++j)
                     object.metadata[keys2[j]] = message.metadata[keys2[j]];
+            }
+            if (message.validationResults && message.validationResults.length) {
+                object.validationResults = [];
+                for (var j = 0; j < message.validationResults.length; ++j)
+                    object.validationResults[j] = $root.documentation.ValidationFeedback.toObject(message.validationResults[j], options);
             }
             if (message.warnings && message.warnings.length) {
                 object.warnings = [];
@@ -8084,7 +7613,7 @@ $root.documentation = (function() {
          * @interface IInitializeRequest
          * @property {string|null} [installationId] InitializeRequest installationId
          * @property {string|null} [repositoryFullName] InitializeRequest repositoryFullName
-         * @property {documentation.IDocumentationConfig|null} [config] InitializeRequest config
+         * @property {string|null} [configId] InitializeRequest configId
          */
 
         /**
@@ -8119,12 +7648,21 @@ $root.documentation = (function() {
         InitializeRequest.prototype.repositoryFullName = "";
 
         /**
-         * InitializeRequest config.
-         * @member {documentation.IDocumentationConfig|null|undefined} config
+         * InitializeRequest configId.
+         * @member {string|null|undefined} configId
          * @memberof documentation.InitializeRequest
          * @instance
          */
-        InitializeRequest.prototype.config = null;
+        InitializeRequest.prototype.configId = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(InitializeRequest.prototype, "_configId", {
+            get: $util.oneOfGetter($oneOfFields = ["configId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         /**
          * Creates a new InitializeRequest instance using the specified properties.
@@ -8154,8 +7692,8 @@ $root.documentation = (function() {
                 writer.uint32(/* id 1, wireType 2 =*/10).string(message.installationId);
             if (message.repositoryFullName != null && Object.hasOwnProperty.call(message, "repositoryFullName"))
                 writer.uint32(/* id 2, wireType 2 =*/18).string(message.repositoryFullName);
-            if (message.config != null && Object.hasOwnProperty.call(message, "config"))
-                $root.documentation.DocumentationConfig.encode(message.config, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
+            if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.configId);
             return writer;
         };
 
@@ -8201,7 +7739,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 3: {
-                        message.config = $root.documentation.DocumentationConfig.decode(reader, reader.uint32());
+                        message.configId = reader.string();
                         break;
                     }
                 default:
@@ -8239,16 +7777,17 @@ $root.documentation = (function() {
         InitializeRequest.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            var properties = {};
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
                     return "installationId: string expected";
             if (message.repositoryFullName != null && message.hasOwnProperty("repositoryFullName"))
                 if (!$util.isString(message.repositoryFullName))
                     return "repositoryFullName: string expected";
-            if (message.config != null && message.hasOwnProperty("config")) {
-                var error = $root.documentation.DocumentationConfig.verify(message.config);
-                if (error)
-                    return "config." + error;
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                properties._configId = 1;
+                if (!$util.isString(message.configId))
+                    return "configId: string expected";
             }
             return null;
         };
@@ -8269,11 +7808,8 @@ $root.documentation = (function() {
                 message.installationId = String(object.installationId);
             if (object.repositoryFullName != null)
                 message.repositoryFullName = String(object.repositoryFullName);
-            if (object.config != null) {
-                if (typeof object.config !== "object")
-                    throw TypeError(".documentation.InitializeRequest.config: object expected");
-                message.config = $root.documentation.DocumentationConfig.fromObject(object.config);
-            }
+            if (object.configId != null)
+                message.configId = String(object.configId);
             return message;
         };
 
@@ -8293,14 +7829,16 @@ $root.documentation = (function() {
             if (options.defaults) {
                 object.installationId = "";
                 object.repositoryFullName = "";
-                object.config = null;
             }
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 object.installationId = message.installationId;
             if (message.repositoryFullName != null && message.hasOwnProperty("repositoryFullName"))
                 object.repositoryFullName = message.repositoryFullName;
-            if (message.config != null && message.hasOwnProperty("config"))
-                object.config = $root.documentation.DocumentationConfig.toObject(message.config, options);
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                object.configId = message.configId;
+                if (options.oneofs)
+                    object._configId = "configId";
+            }
             return object;
         };
 
@@ -8599,7 +8137,7 @@ $root.documentation = (function() {
          * @property {string|null} [installationId] UpdateRequest installationId
          * @property {string|null} [repositoryFullName] UpdateRequest repositoryFullName
          * @property {string|null} [commitSha] UpdateRequest commitSha
-         * @property {documentation.IDocumentationConfig|null} [config] UpdateRequest config
+         * @property {string|null} [configId] UpdateRequest configId
          */
 
         /**
@@ -8642,12 +8180,21 @@ $root.documentation = (function() {
         UpdateRequest.prototype.commitSha = "";
 
         /**
-         * UpdateRequest config.
-         * @member {documentation.IDocumentationConfig|null|undefined} config
+         * UpdateRequest configId.
+         * @member {string|null|undefined} configId
          * @memberof documentation.UpdateRequest
          * @instance
          */
-        UpdateRequest.prototype.config = null;
+        UpdateRequest.prototype.configId = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(UpdateRequest.prototype, "_configId", {
+            get: $util.oneOfGetter($oneOfFields = ["configId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         /**
          * Creates a new UpdateRequest instance using the specified properties.
@@ -8679,8 +8226,8 @@ $root.documentation = (function() {
                 writer.uint32(/* id 2, wireType 2 =*/18).string(message.repositoryFullName);
             if (message.commitSha != null && Object.hasOwnProperty.call(message, "commitSha"))
                 writer.uint32(/* id 3, wireType 2 =*/26).string(message.commitSha);
-            if (message.config != null && Object.hasOwnProperty.call(message, "config"))
-                $root.documentation.DocumentationConfig.encode(message.config, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+            if (message.configId != null && Object.hasOwnProperty.call(message, "configId"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.configId);
             return writer;
         };
 
@@ -8730,7 +8277,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 4: {
-                        message.config = $root.documentation.DocumentationConfig.decode(reader, reader.uint32());
+                        message.configId = reader.string();
                         break;
                     }
                 default:
@@ -8768,6 +8315,7 @@ $root.documentation = (function() {
         UpdateRequest.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            var properties = {};
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
                     return "installationId: string expected";
@@ -8777,10 +8325,10 @@ $root.documentation = (function() {
             if (message.commitSha != null && message.hasOwnProperty("commitSha"))
                 if (!$util.isString(message.commitSha))
                     return "commitSha: string expected";
-            if (message.config != null && message.hasOwnProperty("config")) {
-                var error = $root.documentation.DocumentationConfig.verify(message.config);
-                if (error)
-                    return "config." + error;
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                properties._configId = 1;
+                if (!$util.isString(message.configId))
+                    return "configId: string expected";
             }
             return null;
         };
@@ -8803,11 +8351,8 @@ $root.documentation = (function() {
                 message.repositoryFullName = String(object.repositoryFullName);
             if (object.commitSha != null)
                 message.commitSha = String(object.commitSha);
-            if (object.config != null) {
-                if (typeof object.config !== "object")
-                    throw TypeError(".documentation.UpdateRequest.config: object expected");
-                message.config = $root.documentation.DocumentationConfig.fromObject(object.config);
-            }
+            if (object.configId != null)
+                message.configId = String(object.configId);
             return message;
         };
 
@@ -8828,7 +8373,6 @@ $root.documentation = (function() {
                 object.installationId = "";
                 object.repositoryFullName = "";
                 object.commitSha = "";
-                object.config = null;
             }
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 object.installationId = message.installationId;
@@ -8836,8 +8380,11 @@ $root.documentation = (function() {
                 object.repositoryFullName = message.repositoryFullName;
             if (message.commitSha != null && message.hasOwnProperty("commitSha"))
                 object.commitSha = message.commitSha;
-            if (message.config != null && message.hasOwnProperty("config"))
-                object.config = $root.documentation.DocumentationConfig.toObject(message.config, options);
+            if (message.configId != null && message.hasOwnProperty("configId")) {
+                object.configId = message.configId;
+                if (options.oneofs)
+                    object._configId = "configId";
+            }
             return object;
         };
 

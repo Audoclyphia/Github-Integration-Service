@@ -8,6 +8,7 @@
 
 import { createRequire } from 'module';
 import Logger from '../../utils/logger.js';
+import { config } from '../../utils/config.js';
 
 // Use createRequire for CommonJS modules
 const require = createRequire(import.meta.url);
@@ -94,6 +95,27 @@ class TaskPublisherService {
     Logger.success(`Update task queued for ${repoFullName} [${taskId}]`);
   }
 
+  /**
+   * Publishes a feedback/regeneration task to the queue
+   * @param {TaskWrapper} wrapper - The wrapped task
+   * @param {Object} metadata - Task metadata for headers
+   * @param {string} metadata.correlationId
+   * @param {string} metadata.repoFullName
+   * @param {number} metadata.prNumber
+   * @param {string} metadata.taskId
+   * @returns {Promise<void>}
+   */
+  async publishFeedbackTask(wrapper, { correlationId, repoFullName, prNumber, taskId }){
+    await this.publish(wrapper, {
+      taskType: 'REGENERATE',
+      repository: repoFullName,
+      correlationId,
+      prNumber
+    }, config.queues.generation);
+
+    Logger.success(`Feedback task queued for ${repoFullName} PR#${prNumber} [${taskId}]`);
+  }
+
   // ----------------------------------------------------------
   // Core Publish Logic
   // ----------------------------------------------------------
@@ -102,9 +124,10 @@ class TaskPublisherService {
    * Serializes and publishes a wrapped task to RabbitMQ
    * @param {TaskWrapper} wrapper 
    * @param {Object} headerData 
+   * @param {string} queue - Optional queue name (defaults to indexing)
    * @returns {Promise<void>}
    */
-  async publish(wrapper, headerData) {
+  async publish(wrapper, headerData, queue = config.queues.indexing) {
     if (!this.mqService) {
       throw new Error('MQ service not initialized');
     }
@@ -124,7 +147,11 @@ class TaskPublisherService {
       headers['commit-sha'] = headerData.commitSha;
     }
 
-    await this.mqService.publishToIndexing(serialized, {
+    // await this.mqService.publishToIndexing(serialized, {
+    //   contentType: CONTENT_TYPE,
+    //   headers
+    // });
+    await this.mqService.publishTask(queue, serialized, {
       contentType: CONTENT_TYPE,
       headers
     });

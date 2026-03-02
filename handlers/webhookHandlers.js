@@ -72,19 +72,34 @@ export async function handlePullRequestEvent(payload) {
   
   Logger.info(`Processing PR event: ${action} on PR #${prNumber} (${repoFullName})`);
   
+  let octokit;
+  try {
+    octokit = await githubService.getOctokit(payload.installation.id);
+  } catch (error) {
+    Logger.error(`Failed to authenticate for installation ${payload.installation.id}:`, error);
+    return;
+  }
+
   switch (action) {
     case 'closed':
       if (payload.pull_request.merged) {
         Logger.success(`Audoclyphia PR #${prNumber} was merged! 🎉`);
         // Future: Could track successful merges
       } else {
-        Logger.warning(`Audoclyphia PR #${prNumber} was closed without merging`);
-        // Future: Could trigger regeneration or cleanup
+        // Check if the PR received any comments or reviews before being closed
+        const hasFeedback = payload.pull_request.comments > 0 || payload.pull_request.review_comments > 0;
+        
+        if (hasFeedback) {
+          // Case: Reviewing/commenting on the PR and then closing it
+          Logger.warning(`Audoclyphia PR #${prNumber} was closed without merging, but received feedback`);
+          await documentationService.retryGenerationFromPR(octokit, payload);
+        } else {
+          // Case: Just closing the PR without any feedback from the user
+          Logger.warning(`Audoclyphia PR #${prNumber} was closed without merging and without any feedback`);
+          // retryGenerationFromPR handles silent rejection (sends a generic rejection message)
+          await documentationService.retryGenerationFromPR(octokit, payload);
+        }
       }
-      break;
-      
-    case 'review_requested':
-      Logger.info(`Review requested on Audoclyphia PR #${prNumber}`);
       break;
       
     default:
@@ -115,12 +130,21 @@ export async function handlePullRequestReviewEvent(payload) {
       Logger.success(`Audoclyphia PR #${prNumber} approved! Ready to merge.`);
       break;
       
-    case 'changes_requested':
+    case 'changes_requested': {
       Logger.warning(`Changes requested on audoclyphia PR #${prNumber}`);
       Logger.info(`Feedback: ${reviewBody.substring(0, 200)}...`);
-      // Future: Parse feedback and trigger regeneration
-      // await documentationService.handleRegenerationRequest(payload);
+
+      let octokit;
+      try {
+        octokit = await githubService.getOctokit(payload.installation.id);
+      } catch (error) {
+        Logger.error(`Failed to authenticate for installation ${payload.installation.id}:`, error);
+        return;
+      }
+
+      await documentationService.retryGenerationFromPR(octokit, payload);
       break;
+    }
       
     case 'commented':
       Logger.info(`Comment on audoclyphia PR #${prNumber}: ${reviewBody.substring(0, 100)}...`);
