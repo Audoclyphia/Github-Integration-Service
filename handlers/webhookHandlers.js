@@ -180,9 +180,9 @@ async function initializeRepository(octokit, repoInfo, installationId) {
       repo: repoInfo.name,
     });
 
-    // Skip empty repositories
-    if (repo.size === 0 || !repo.default_branch) {
-      Logger.warning(`Skipping empty repository ${repo.full_name}`);
+    // Skip repositories with no default branch (truly uninitialized)
+    if (!repo.default_branch) {
+      Logger.warning(`Skipping repository ${repo.full_name}: no default branch`);
       return;
     }
     

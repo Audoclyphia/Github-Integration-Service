@@ -6631,11 +6631,11 @@ $root.documentation = (function() {
 
         /**
          * ErrorDetail stackTrace.
-         * @member {string} stackTrace
+         * @member {string|null|undefined} stackTrace
          * @memberof documentation.ErrorDetail
          * @instance
          */
-        ErrorDetail.prototype.stackTrace = "";
+        ErrorDetail.prototype.stackTrace = null;
 
         /**
          * ErrorDetail context.
@@ -6652,6 +6652,21 @@ $root.documentation = (function() {
          * @instance
          */
         ErrorDetail.prototype.occurredAt = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(ErrorDetail.prototype, "_stackTrace", {
+            get: $util.oneOfGetter($oneOfFields = ["stackTrace"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(ErrorDetail.prototype, "_occurredAt", {
+            get: $util.oneOfGetter($oneOfFields = ["occurredAt"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
 
         /**
          * Creates a new ErrorDetail instance using the specified properties.
@@ -6798,15 +6813,18 @@ $root.documentation = (function() {
         ErrorDetail.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            var properties = {};
             if (message.code != null && message.hasOwnProperty("code"))
                 if (!$util.isString(message.code))
                     return "code: string expected";
             if (message.message != null && message.hasOwnProperty("message"))
                 if (!$util.isString(message.message))
                     return "message: string expected";
-            if (message.stackTrace != null && message.hasOwnProperty("stackTrace"))
+            if (message.stackTrace != null && message.hasOwnProperty("stackTrace")) {
+                properties._stackTrace = 1;
                 if (!$util.isString(message.stackTrace))
                     return "stackTrace: string expected";
+            }
             if (message.context != null && message.hasOwnProperty("context")) {
                 if (!$util.isObject(message.context))
                     return "context: object expected";
@@ -6816,9 +6834,12 @@ $root.documentation = (function() {
                         return "context: string{k:string} expected";
             }
             if (message.occurredAt != null && message.hasOwnProperty("occurredAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.occurredAt);
-                if (error)
-                    return "occurredAt." + error;
+                properties._occurredAt = 1;
+                {
+                    var error = $root.google.protobuf.Timestamp.verify(message.occurredAt);
+                    if (error)
+                        return "occurredAt." + error;
+                }
             }
             return null;
         };
@@ -6874,23 +6895,27 @@ $root.documentation = (function() {
             if (options.defaults) {
                 object.code = "";
                 object.message = "";
-                object.stackTrace = "";
-                object.occurredAt = null;
             }
             if (message.code != null && message.hasOwnProperty("code"))
                 object.code = message.code;
             if (message.message != null && message.hasOwnProperty("message"))
                 object.message = message.message;
-            if (message.stackTrace != null && message.hasOwnProperty("stackTrace"))
+            if (message.stackTrace != null && message.hasOwnProperty("stackTrace")) {
                 object.stackTrace = message.stackTrace;
+                if (options.oneofs)
+                    object._stackTrace = "stackTrace";
+            }
             var keys2;
             if (message.context && (keys2 = Object.keys(message.context)).length) {
                 object.context = {};
                 for (var j = 0; j < keys2.length; ++j)
                     object.context[keys2[j]] = message.context[keys2[j]];
             }
-            if (message.occurredAt != null && message.hasOwnProperty("occurredAt"))
+            if (message.occurredAt != null && message.hasOwnProperty("occurredAt")) {
                 object.occurredAt = $root.google.protobuf.Timestamp.toObject(message.occurredAt, options);
+                if (options.oneofs)
+                    object._occurredAt = "occurredAt";
+            }
             return object;
         };
 
@@ -6923,6 +6948,772 @@ $root.documentation = (function() {
         return ErrorDetail;
     })();
 
+    /**
+     * NodeKind enum.
+     * @name documentation.NodeKind
+     * @enum {number}
+     * @property {number} REPOSITORY=0 REPOSITORY value
+     * @property {number} FILE=1 FILE value
+     * @property {number} MODULE=2 MODULE value
+     * @property {number} CLASS=3 CLASS value
+     * @property {number} INTERFACE=4 INTERFACE value
+     * @property {number} FUNCTION=5 FUNCTION value
+     * @property {number} ENDPOINT=6 ENDPOINT value
+     * @property {number} CLUSTER=7 CLUSTER value
+     */
+    documentation.NodeKind = (function() {
+        var valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "REPOSITORY"] = 0;
+        values[valuesById[1] = "FILE"] = 1;
+        values[valuesById[2] = "MODULE"] = 2;
+        values[valuesById[3] = "CLASS"] = 3;
+        values[valuesById[4] = "INTERFACE"] = 4;
+        values[valuesById[5] = "FUNCTION"] = 5;
+        values[valuesById[6] = "ENDPOINT"] = 6;
+        values[valuesById[7] = "CLUSTER"] = 7;
+        return values;
+    })();
+
+    documentation.SemanticSummary = (function() {
+
+        /**
+         * Properties of a SemanticSummary.
+         * @memberof documentation
+         * @interface ISemanticSummary
+         * @property {string|null} [purpose] SemanticSummary purpose
+         * @property {string|null} [featureDomain] SemanticSummary featureDomain
+         * @property {number|null} [complexityScore] SemanticSummary complexityScore
+         */
+
+        /**
+         * Constructs a new SemanticSummary.
+         * @memberof documentation
+         * @classdesc Represents a SemanticSummary.
+         * @implements ISemanticSummary
+         * @constructor
+         * @param {documentation.ISemanticSummary=} [properties] Properties to set
+         */
+        function SemanticSummary(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * SemanticSummary purpose.
+         * @member {string|null|undefined} purpose
+         * @memberof documentation.SemanticSummary
+         * @instance
+         */
+        SemanticSummary.prototype.purpose = null;
+
+        /**
+         * SemanticSummary featureDomain.
+         * @member {string|null|undefined} featureDomain
+         * @memberof documentation.SemanticSummary
+         * @instance
+         */
+        SemanticSummary.prototype.featureDomain = null;
+
+        /**
+         * SemanticSummary complexityScore.
+         * @member {number|null|undefined} complexityScore
+         * @memberof documentation.SemanticSummary
+         * @instance
+         */
+        SemanticSummary.prototype.complexityScore = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(SemanticSummary.prototype, "_purpose", {
+            get: $util.oneOfGetter($oneOfFields = ["purpose"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(SemanticSummary.prototype, "_featureDomain", {
+            get: $util.oneOfGetter($oneOfFields = ["featureDomain"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(SemanticSummary.prototype, "_complexityScore", {
+            get: $util.oneOfGetter($oneOfFields = ["complexityScore"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new SemanticSummary instance using the specified properties.
+         * @function create
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {documentation.ISemanticSummary=} [properties] Properties to set
+         * @returns {documentation.SemanticSummary} SemanticSummary instance
+         */
+        SemanticSummary.create = function create(properties) {
+            return new SemanticSummary(properties);
+        };
+
+        /**
+         * Encodes the specified SemanticSummary message. Does not implicitly {@link documentation.SemanticSummary.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {documentation.ISemanticSummary} message SemanticSummary message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        SemanticSummary.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.purpose != null && Object.hasOwnProperty.call(message, "purpose"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.purpose);
+            if (message.featureDomain != null && Object.hasOwnProperty.call(message, "featureDomain"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.featureDomain);
+            if (message.complexityScore != null && Object.hasOwnProperty.call(message, "complexityScore"))
+                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.complexityScore);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified SemanticSummary message, length delimited. Does not implicitly {@link documentation.SemanticSummary.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {documentation.ISemanticSummary} message SemanticSummary message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        SemanticSummary.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a SemanticSummary message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.SemanticSummary} SemanticSummary
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        SemanticSummary.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.SemanticSummary();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.purpose = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.featureDomain = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.complexityScore = reader.int32();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a SemanticSummary message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.SemanticSummary} SemanticSummary
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        SemanticSummary.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a SemanticSummary message.
+         * @function verify
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        SemanticSummary.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.purpose != null && message.hasOwnProperty("purpose")) {
+                properties._purpose = 1;
+                if (!$util.isString(message.purpose))
+                    return "purpose: string expected";
+            }
+            if (message.featureDomain != null && message.hasOwnProperty("featureDomain")) {
+                properties._featureDomain = 1;
+                if (!$util.isString(message.featureDomain))
+                    return "featureDomain: string expected";
+            }
+            if (message.complexityScore != null && message.hasOwnProperty("complexityScore")) {
+                properties._complexityScore = 1;
+                if (!$util.isInteger(message.complexityScore))
+                    return "complexityScore: integer expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a SemanticSummary message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.SemanticSummary} SemanticSummary
+         */
+        SemanticSummary.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.SemanticSummary)
+                return object;
+            var message = new $root.documentation.SemanticSummary();
+            if (object.purpose != null)
+                message.purpose = String(object.purpose);
+            if (object.featureDomain != null)
+                message.featureDomain = String(object.featureDomain);
+            if (object.complexityScore != null)
+                message.complexityScore = object.complexityScore | 0;
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a SemanticSummary message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {documentation.SemanticSummary} message SemanticSummary
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        SemanticSummary.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (message.purpose != null && message.hasOwnProperty("purpose")) {
+                object.purpose = message.purpose;
+                if (options.oneofs)
+                    object._purpose = "purpose";
+            }
+            if (message.featureDomain != null && message.hasOwnProperty("featureDomain")) {
+                object.featureDomain = message.featureDomain;
+                if (options.oneofs)
+                    object._featureDomain = "featureDomain";
+            }
+            if (message.complexityScore != null && message.hasOwnProperty("complexityScore")) {
+                object.complexityScore = message.complexityScore;
+                if (options.oneofs)
+                    object._complexityScore = "complexityScore";
+            }
+            return object;
+        };
+
+        /**
+         * Converts this SemanticSummary to JSON.
+         * @function toJSON
+         * @memberof documentation.SemanticSummary
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        SemanticSummary.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for SemanticSummary
+         * @function getTypeUrl
+         * @memberof documentation.SemanticSummary
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        SemanticSummary.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.SemanticSummary";
+        };
+
+        return SemanticSummary;
+    })();
+
+    documentation.Node = (function() {
+
+        /**
+         * Properties of a Node.
+         * @memberof documentation
+         * @interface INode
+         * @property {string|null} [uri] Node uri
+         * @property {string|null} [repoId] Node repoId
+         * @property {string|null} [name] Node name
+         * @property {documentation.NodeKind|null} [kind] Node kind
+         * @property {string|null} [filePath] Node filePath
+         * @property {string|null} [language] Node language
+         * @property {string|null} [codeSnippet] Node codeSnippet
+         * @property {documentation.ISemanticSummary|null} [semanticSummary] Node semanticSummary
+         */
+
+        /**
+         * Constructs a new Node.
+         * @memberof documentation
+         * @classdesc Represents a Node.
+         * @implements INode
+         * @constructor
+         * @param {documentation.INode=} [properties] Properties to set
+         */
+        function Node(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * Node uri.
+         * @member {string} uri
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.uri = "";
+
+        /**
+         * Node repoId.
+         * @member {string} repoId
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.repoId = "";
+
+        /**
+         * Node name.
+         * @member {string} name
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.name = "";
+
+        /**
+         * Node kind.
+         * @member {documentation.NodeKind} kind
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.kind = 0;
+
+        /**
+         * Node filePath.
+         * @member {string} filePath
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.filePath = "";
+
+        /**
+         * Node language.
+         * @member {string|null|undefined} language
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.language = null;
+
+        /**
+         * Node codeSnippet.
+         * @member {string|null|undefined} codeSnippet
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.codeSnippet = null;
+
+        /**
+         * Node semanticSummary.
+         * @member {documentation.ISemanticSummary|null|undefined} semanticSummary
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.semanticSummary = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Node.prototype, "_language", {
+            get: $util.oneOfGetter($oneOfFields = ["language"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Node.prototype, "_codeSnippet", {
+            get: $util.oneOfGetter($oneOfFields = ["codeSnippet"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Node.prototype, "_semanticSummary", {
+            get: $util.oneOfGetter($oneOfFields = ["semanticSummary"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new Node instance using the specified properties.
+         * @function create
+         * @memberof documentation.Node
+         * @static
+         * @param {documentation.INode=} [properties] Properties to set
+         * @returns {documentation.Node} Node instance
+         */
+        Node.create = function create(properties) {
+            return new Node(properties);
+        };
+
+        /**
+         * Encodes the specified Node message. Does not implicitly {@link documentation.Node.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.Node
+         * @static
+         * @param {documentation.INode} message Node message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        Node.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.uri != null && Object.hasOwnProperty.call(message, "uri"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.uri);
+            if (message.repoId != null && Object.hasOwnProperty.call(message, "repoId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.repoId);
+            if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.name);
+            if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
+                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.kind);
+            if (message.filePath != null && Object.hasOwnProperty.call(message, "filePath"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.filePath);
+            if (message.language != null && Object.hasOwnProperty.call(message, "language"))
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.language);
+            if (message.codeSnippet != null && Object.hasOwnProperty.call(message, "codeSnippet"))
+                writer.uint32(/* id 7, wireType 2 =*/58).string(message.codeSnippet);
+            if (message.semanticSummary != null && Object.hasOwnProperty.call(message, "semanticSummary"))
+                $root.documentation.SemanticSummary.encode(message.semanticSummary, writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+            return writer;
+        };
+
+        /**
+         * Encodes the specified Node message, length delimited. Does not implicitly {@link documentation.Node.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.Node
+         * @static
+         * @param {documentation.INode} message Node message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        Node.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a Node message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.Node
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.Node} Node
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        Node.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.Node();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.uri = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.repoId = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.name = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.kind = reader.int32();
+                        break;
+                    }
+                case 5: {
+                        message.filePath = reader.string();
+                        break;
+                    }
+                case 6: {
+                        message.language = reader.string();
+                        break;
+                    }
+                case 7: {
+                        message.codeSnippet = reader.string();
+                        break;
+                    }
+                case 8: {
+                        message.semanticSummary = $root.documentation.SemanticSummary.decode(reader, reader.uint32());
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a Node message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.Node
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.Node} Node
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        Node.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a Node message.
+         * @function verify
+         * @memberof documentation.Node
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        Node.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.uri != null && message.hasOwnProperty("uri"))
+                if (!$util.isString(message.uri))
+                    return "uri: string expected";
+            if (message.repoId != null && message.hasOwnProperty("repoId"))
+                if (!$util.isString(message.repoId))
+                    return "repoId: string expected";
+            if (message.name != null && message.hasOwnProperty("name"))
+                if (!$util.isString(message.name))
+                    return "name: string expected";
+            if (message.kind != null && message.hasOwnProperty("kind"))
+                switch (message.kind) {
+                default:
+                    return "kind: enum value expected";
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                case 5:
+                case 6:
+                case 7:
+                    break;
+                }
+            if (message.filePath != null && message.hasOwnProperty("filePath"))
+                if (!$util.isString(message.filePath))
+                    return "filePath: string expected";
+            if (message.language != null && message.hasOwnProperty("language")) {
+                properties._language = 1;
+                if (!$util.isString(message.language))
+                    return "language: string expected";
+            }
+            if (message.codeSnippet != null && message.hasOwnProperty("codeSnippet")) {
+                properties._codeSnippet = 1;
+                if (!$util.isString(message.codeSnippet))
+                    return "codeSnippet: string expected";
+            }
+            if (message.semanticSummary != null && message.hasOwnProperty("semanticSummary")) {
+                properties._semanticSummary = 1;
+                {
+                    var error = $root.documentation.SemanticSummary.verify(message.semanticSummary);
+                    if (error)
+                        return "semanticSummary." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a Node message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.Node
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.Node} Node
+         */
+        Node.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.Node)
+                return object;
+            var message = new $root.documentation.Node();
+            if (object.uri != null)
+                message.uri = String(object.uri);
+            if (object.repoId != null)
+                message.repoId = String(object.repoId);
+            if (object.name != null)
+                message.name = String(object.name);
+            switch (object.kind) {
+            default:
+                if (typeof object.kind === "number") {
+                    message.kind = object.kind;
+                    break;
+                }
+                break;
+            case "REPOSITORY":
+            case 0:
+                message.kind = 0;
+                break;
+            case "FILE":
+            case 1:
+                message.kind = 1;
+                break;
+            case "MODULE":
+            case 2:
+                message.kind = 2;
+                break;
+            case "CLASS":
+            case 3:
+                message.kind = 3;
+                break;
+            case "INTERFACE":
+            case 4:
+                message.kind = 4;
+                break;
+            case "FUNCTION":
+            case 5:
+                message.kind = 5;
+                break;
+            case "ENDPOINT":
+            case 6:
+                message.kind = 6;
+                break;
+            case "CLUSTER":
+            case 7:
+                message.kind = 7;
+                break;
+            }
+            if (object.filePath != null)
+                message.filePath = String(object.filePath);
+            if (object.language != null)
+                message.language = String(object.language);
+            if (object.codeSnippet != null)
+                message.codeSnippet = String(object.codeSnippet);
+            if (object.semanticSummary != null) {
+                if (typeof object.semanticSummary !== "object")
+                    throw TypeError(".documentation.Node.semanticSummary: object expected");
+                message.semanticSummary = $root.documentation.SemanticSummary.fromObject(object.semanticSummary);
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a Node message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.Node
+         * @static
+         * @param {documentation.Node} message Node
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        Node.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.defaults) {
+                object.uri = "";
+                object.repoId = "";
+                object.name = "";
+                object.kind = options.enums === String ? "REPOSITORY" : 0;
+                object.filePath = "";
+            }
+            if (message.uri != null && message.hasOwnProperty("uri"))
+                object.uri = message.uri;
+            if (message.repoId != null && message.hasOwnProperty("repoId"))
+                object.repoId = message.repoId;
+            if (message.name != null && message.hasOwnProperty("name"))
+                object.name = message.name;
+            if (message.kind != null && message.hasOwnProperty("kind"))
+                object.kind = options.enums === String ? $root.documentation.NodeKind[message.kind] === undefined ? message.kind : $root.documentation.NodeKind[message.kind] : message.kind;
+            if (message.filePath != null && message.hasOwnProperty("filePath"))
+                object.filePath = message.filePath;
+            if (message.language != null && message.hasOwnProperty("language")) {
+                object.language = message.language;
+                if (options.oneofs)
+                    object._language = "language";
+            }
+            if (message.codeSnippet != null && message.hasOwnProperty("codeSnippet")) {
+                object.codeSnippet = message.codeSnippet;
+                if (options.oneofs)
+                    object._codeSnippet = "codeSnippet";
+            }
+            if (message.semanticSummary != null && message.hasOwnProperty("semanticSummary")) {
+                object.semanticSummary = $root.documentation.SemanticSummary.toObject(message.semanticSummary, options);
+                if (options.oneofs)
+                    object._semanticSummary = "semanticSummary";
+            }
+            return object;
+        };
+
+        /**
+         * Converts this Node to JSON.
+         * @function toJSON
+         * @memberof documentation.Node
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        Node.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for Node
+         * @function getTypeUrl
+         * @memberof documentation.Node
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        Node.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.Node";
+        };
+
+        return Node;
+    })();
+
     documentation.TaskResult = (function() {
 
         /**
@@ -6930,20 +7721,19 @@ $root.documentation = (function() {
          * @memberof documentation
          * @interface ITaskResult
          * @property {string|null} [taskId] TaskResult taskId
-         * @property {string|null} [correlationId] TaskResult correlationId
+         * @property {string|null} [projectId] TaskResult projectId
+         * @property {string|null} [repoId] TaskResult repoId
+         * @property {Array.<string>|null} [added] TaskResult added
+         * @property {Array.<documentation.INode>|null} [modified] TaskResult modified
+         * @property {Array.<documentation.INode>|null} [deleted] TaskResult deleted
          * @property {documentation.TaskResult.TaskStatus|null} [status] TaskResult status
-         * @property {Array.<documentation.IDocumentationFile>|null} [generatedFiles] TaskResult generatedFiles
-         * @property {documentation.IGenerationStats|null} [stats] TaskResult stats
-         * @property {string|null} [commitMessage] TaskResult commitMessage
-         * @property {string|null} [commitSha] TaskResult commitSha
+         * @property {Array.<string>|null} [commitMessage] TaskResult commitMessage
+         * @property {Array.<string>|null} [commitSha] TaskResult commitSha
          * @property {string|null} [pullRequestUrl] TaskResult pullRequestUrl
-         * @property {Array.<documentation.IErrorDetail>|null} [errors] TaskResult errors
-         * @property {Array.<string>|null} [warnings] TaskResult warnings
          * @property {google.protobuf.ITimestamp|null} [startedAt] TaskResult startedAt
          * @property {google.protobuf.ITimestamp|null} [completedAt] TaskResult completedAt
          * @property {documentation.IRepository|null} [repository] TaskResult repository
-         * @property {string|null} [installationId] TaskResult installationId
-         * @property {documentation.ITaskWrapper|null} [originalTask] TaskResult originalTask
+         * @property {Array.<documentation.IErrorDetail>|null} [errors] TaskResult errors
          */
 
         /**
@@ -6955,9 +7745,12 @@ $root.documentation = (function() {
          * @param {documentation.ITaskResult=} [properties] Properties to set
          */
         function TaskResult(properties) {
-            this.generatedFiles = [];
+            this.added = [];
+            this.modified = [];
+            this.deleted = [];
+            this.commitMessage = [];
+            this.commitSha = [];
             this.errors = [];
-            this.warnings = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
                     if (properties[keys[i]] != null)
@@ -6973,12 +7766,44 @@ $root.documentation = (function() {
         TaskResult.prototype.taskId = "";
 
         /**
-         * TaskResult correlationId.
-         * @member {string} correlationId
+         * TaskResult projectId.
+         * @member {string|null|undefined} projectId
          * @memberof documentation.TaskResult
          * @instance
          */
-        TaskResult.prototype.correlationId = "";
+        TaskResult.prototype.projectId = null;
+
+        /**
+         * TaskResult repoId.
+         * @member {string} repoId
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.repoId = "";
+
+        /**
+         * TaskResult added.
+         * @member {Array.<string>} added
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.added = $util.emptyArray;
+
+        /**
+         * TaskResult modified.
+         * @member {Array.<documentation.INode>} modified
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.modified = $util.emptyArray;
+
+        /**
+         * TaskResult deleted.
+         * @member {Array.<documentation.INode>} deleted
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.deleted = $util.emptyArray;
 
         /**
          * TaskResult status.
@@ -6989,60 +7814,28 @@ $root.documentation = (function() {
         TaskResult.prototype.status = 0;
 
         /**
-         * TaskResult generatedFiles.
-         * @member {Array.<documentation.IDocumentationFile>} generatedFiles
-         * @memberof documentation.TaskResult
-         * @instance
-         */
-        TaskResult.prototype.generatedFiles = $util.emptyArray;
-
-        /**
-         * TaskResult stats.
-         * @member {documentation.IGenerationStats|null|undefined} stats
-         * @memberof documentation.TaskResult
-         * @instance
-         */
-        TaskResult.prototype.stats = null;
-
-        /**
          * TaskResult commitMessage.
-         * @member {string} commitMessage
+         * @member {Array.<string>} commitMessage
          * @memberof documentation.TaskResult
          * @instance
          */
-        TaskResult.prototype.commitMessage = "";
+        TaskResult.prototype.commitMessage = $util.emptyArray;
 
         /**
          * TaskResult commitSha.
-         * @member {string} commitSha
+         * @member {Array.<string>} commitSha
          * @memberof documentation.TaskResult
          * @instance
          */
-        TaskResult.prototype.commitSha = "";
+        TaskResult.prototype.commitSha = $util.emptyArray;
 
         /**
          * TaskResult pullRequestUrl.
-         * @member {string} pullRequestUrl
+         * @member {string|null|undefined} pullRequestUrl
          * @memberof documentation.TaskResult
          * @instance
          */
-        TaskResult.prototype.pullRequestUrl = "";
-
-        /**
-         * TaskResult errors.
-         * @member {Array.<documentation.IErrorDetail>} errors
-         * @memberof documentation.TaskResult
-         * @instance
-         */
-        TaskResult.prototype.errors = $util.emptyArray;
-
-        /**
-         * TaskResult warnings.
-         * @member {Array.<string>} warnings
-         * @memberof documentation.TaskResult
-         * @instance
-         */
-        TaskResult.prototype.warnings = $util.emptyArray;
+        TaskResult.prototype.pullRequestUrl = null;
 
         /**
          * TaskResult startedAt.
@@ -7069,27 +7862,25 @@ $root.documentation = (function() {
         TaskResult.prototype.repository = null;
 
         /**
-         * TaskResult installationId.
-         * @member {string} installationId
+         * TaskResult errors.
+         * @member {Array.<documentation.IErrorDetail>} errors
          * @memberof documentation.TaskResult
          * @instance
          */
-        TaskResult.prototype.installationId = "";
-
-        /**
-         * TaskResult originalTask.
-         * @member {documentation.ITaskWrapper|null|undefined} originalTask
-         * @memberof documentation.TaskResult
-         * @instance
-         */
-        TaskResult.prototype.originalTask = null;
+        TaskResult.prototype.errors = $util.emptyArray;
 
         // OneOf field names bound to virtual getters and setters
         var $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
-        Object.defineProperty(TaskResult.prototype, "_originalTask", {
-            get: $util.oneOfGetter($oneOfFields = ["originalTask"]),
+        Object.defineProperty(TaskResult.prototype, "_projectId", {
+            get: $util.oneOfGetter($oneOfFields = ["projectId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(TaskResult.prototype, "_pullRequestUrl", {
+            get: $util.oneOfGetter($oneOfFields = ["pullRequestUrl"]),
             set: $util.oneOfSetter($oneOfFields)
         });
 
@@ -7119,37 +7910,38 @@ $root.documentation = (function() {
                 writer = $Writer.create();
             if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
                 writer.uint32(/* id 1, wireType 2 =*/10).string(message.taskId);
-            if (message.correlationId != null && Object.hasOwnProperty.call(message, "correlationId"))
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.correlationId);
+            if (message.projectId != null && Object.hasOwnProperty.call(message, "projectId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.projectId);
+            if (message.repoId != null && Object.hasOwnProperty.call(message, "repoId"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.repoId);
+            if (message.added != null && message.added.length)
+                for (var i = 0; i < message.added.length; ++i)
+                    writer.uint32(/* id 4, wireType 2 =*/34).string(message.added[i]);
+            if (message.modified != null && message.modified.length)
+                for (var i = 0; i < message.modified.length; ++i)
+                    $root.documentation.Node.encode(message.modified[i], writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+            if (message.deleted != null && message.deleted.length)
+                for (var i = 0; i < message.deleted.length; ++i)
+                    $root.documentation.Node.encode(message.deleted[i], writer.uint32(/* id 6, wireType 2 =*/50).fork()).ldelim();
             if (message.status != null && Object.hasOwnProperty.call(message, "status"))
-                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.status);
-            if (message.generatedFiles != null && message.generatedFiles.length)
-                for (var i = 0; i < message.generatedFiles.length; ++i)
-                    $root.documentation.DocumentationFile.encode(message.generatedFiles[i], writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
-            if (message.stats != null && Object.hasOwnProperty.call(message, "stats"))
-                $root.documentation.GenerationStats.encode(message.stats, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
-            if (message.commitMessage != null && Object.hasOwnProperty.call(message, "commitMessage"))
-                writer.uint32(/* id 6, wireType 2 =*/50).string(message.commitMessage);
-            if (message.commitSha != null && Object.hasOwnProperty.call(message, "commitSha"))
-                writer.uint32(/* id 7, wireType 2 =*/58).string(message.commitSha);
+                writer.uint32(/* id 7, wireType 0 =*/56).int32(message.status);
+            if (message.commitMessage != null && message.commitMessage.length)
+                for (var i = 0; i < message.commitMessage.length; ++i)
+                    writer.uint32(/* id 8, wireType 2 =*/66).string(message.commitMessage[i]);
+            if (message.commitSha != null && message.commitSha.length)
+                for (var i = 0; i < message.commitSha.length; ++i)
+                    writer.uint32(/* id 9, wireType 2 =*/74).string(message.commitSha[i]);
             if (message.pullRequestUrl != null && Object.hasOwnProperty.call(message, "pullRequestUrl"))
-                writer.uint32(/* id 8, wireType 2 =*/66).string(message.pullRequestUrl);
-            if (message.errors != null && message.errors.length)
-                for (var i = 0; i < message.errors.length; ++i)
-                    $root.documentation.ErrorDetail.encode(message.errors[i], writer.uint32(/* id 9, wireType 2 =*/74).fork()).ldelim();
-            if (message.warnings != null && message.warnings.length)
-                for (var i = 0; i < message.warnings.length; ++i)
-                    writer.uint32(/* id 10, wireType 2 =*/82).string(message.warnings[i]);
+                writer.uint32(/* id 10, wireType 2 =*/82).string(message.pullRequestUrl);
             if (message.startedAt != null && Object.hasOwnProperty.call(message, "startedAt"))
                 $root.google.protobuf.Timestamp.encode(message.startedAt, writer.uint32(/* id 11, wireType 2 =*/90).fork()).ldelim();
             if (message.completedAt != null && Object.hasOwnProperty.call(message, "completedAt"))
                 $root.google.protobuf.Timestamp.encode(message.completedAt, writer.uint32(/* id 12, wireType 2 =*/98).fork()).ldelim();
             if (message.repository != null && Object.hasOwnProperty.call(message, "repository"))
                 $root.documentation.Repository.encode(message.repository, writer.uint32(/* id 13, wireType 2 =*/106).fork()).ldelim();
-            if (message.installationId != null && Object.hasOwnProperty.call(message, "installationId"))
-                writer.uint32(/* id 14, wireType 2 =*/114).string(message.installationId);
-            if (message.originalTask != null && Object.hasOwnProperty.call(message, "originalTask"))
-                $root.documentation.TaskWrapper.encode(message.originalTask, writer.uint32(/* id 15, wireType 2 =*/122).fork()).ldelim();
+            if (message.errors != null && message.errors.length)
+                for (var i = 0; i < message.errors.length; ++i)
+                    $root.documentation.ErrorDetail.encode(message.errors[i], writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
             return writer;
         };
 
@@ -7191,45 +7983,49 @@ $root.documentation = (function() {
                         break;
                     }
                 case 2: {
-                        message.correlationId = reader.string();
+                        message.projectId = reader.string();
                         break;
                     }
                 case 3: {
-                        message.status = reader.int32();
+                        message.repoId = reader.string();
                         break;
                     }
                 case 4: {
-                        if (!(message.generatedFiles && message.generatedFiles.length))
-                            message.generatedFiles = [];
-                        message.generatedFiles.push($root.documentation.DocumentationFile.decode(reader, reader.uint32()));
+                        if (!(message.added && message.added.length))
+                            message.added = [];
+                        message.added.push(reader.string());
                         break;
                     }
                 case 5: {
-                        message.stats = $root.documentation.GenerationStats.decode(reader, reader.uint32());
+                        if (!(message.modified && message.modified.length))
+                            message.modified = [];
+                        message.modified.push($root.documentation.Node.decode(reader, reader.uint32()));
                         break;
                     }
                 case 6: {
-                        message.commitMessage = reader.string();
+                        if (!(message.deleted && message.deleted.length))
+                            message.deleted = [];
+                        message.deleted.push($root.documentation.Node.decode(reader, reader.uint32()));
                         break;
                     }
                 case 7: {
-                        message.commitSha = reader.string();
+                        message.status = reader.int32();
                         break;
                     }
                 case 8: {
-                        message.pullRequestUrl = reader.string();
+                        if (!(message.commitMessage && message.commitMessage.length))
+                            message.commitMessage = [];
+                        message.commitMessage.push(reader.string());
                         break;
                     }
                 case 9: {
-                        if (!(message.errors && message.errors.length))
-                            message.errors = [];
-                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32()));
+                        if (!(message.commitSha && message.commitSha.length))
+                            message.commitSha = [];
+                        message.commitSha.push(reader.string());
                         break;
                     }
                 case 10: {
-                        if (!(message.warnings && message.warnings.length))
-                            message.warnings = [];
-                        message.warnings.push(reader.string());
+                        message.pullRequestUrl = reader.string();
                         break;
                     }
                 case 11: {
@@ -7245,11 +8041,9 @@ $root.documentation = (function() {
                         break;
                     }
                 case 14: {
-                        message.installationId = reader.string();
-                        break;
-                    }
-                case 15: {
-                        message.originalTask = $root.documentation.TaskWrapper.decode(reader, reader.uint32());
+                        if (!(message.errors && message.errors.length))
+                            message.errors = [];
+                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32()));
                         break;
                     }
                 default:
@@ -7291,9 +8085,39 @@ $root.documentation = (function() {
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
-            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
-                if (!$util.isString(message.correlationId))
-                    return "correlationId: string expected";
+            if (message.projectId != null && message.hasOwnProperty("projectId")) {
+                properties._projectId = 1;
+                if (!$util.isString(message.projectId))
+                    return "projectId: string expected";
+            }
+            if (message.repoId != null && message.hasOwnProperty("repoId"))
+                if (!$util.isString(message.repoId))
+                    return "repoId: string expected";
+            if (message.added != null && message.hasOwnProperty("added")) {
+                if (!Array.isArray(message.added))
+                    return "added: array expected";
+                for (var i = 0; i < message.added.length; ++i)
+                    if (!$util.isString(message.added[i]))
+                        return "added: string[] expected";
+            }
+            if (message.modified != null && message.hasOwnProperty("modified")) {
+                if (!Array.isArray(message.modified))
+                    return "modified: array expected";
+                for (var i = 0; i < message.modified.length; ++i) {
+                    var error = $root.documentation.Node.verify(message.modified[i]);
+                    if (error)
+                        return "modified." + error;
+                }
+            }
+            if (message.deleted != null && message.hasOwnProperty("deleted")) {
+                if (!Array.isArray(message.deleted))
+                    return "deleted: array expected";
+                for (var i = 0; i < message.deleted.length; ++i) {
+                    var error = $root.documentation.Node.verify(message.deleted[i]);
+                    if (error)
+                        return "deleted." + error;
+                }
+            }
             if (message.status != null && message.hasOwnProperty("status"))
                 switch (message.status) {
                 default:
@@ -7305,44 +8129,24 @@ $root.documentation = (function() {
                 case 4:
                     break;
                 }
-            if (message.generatedFiles != null && message.hasOwnProperty("generatedFiles")) {
-                if (!Array.isArray(message.generatedFiles))
-                    return "generatedFiles: array expected";
-                for (var i = 0; i < message.generatedFiles.length; ++i) {
-                    var error = $root.documentation.DocumentationFile.verify(message.generatedFiles[i]);
-                    if (error)
-                        return "generatedFiles." + error;
-                }
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage")) {
+                if (!Array.isArray(message.commitMessage))
+                    return "commitMessage: array expected";
+                for (var i = 0; i < message.commitMessage.length; ++i)
+                    if (!$util.isString(message.commitMessage[i]))
+                        return "commitMessage: string[] expected";
             }
-            if (message.stats != null && message.hasOwnProperty("stats")) {
-                var error = $root.documentation.GenerationStats.verify(message.stats);
-                if (error)
-                    return "stats." + error;
+            if (message.commitSha != null && message.hasOwnProperty("commitSha")) {
+                if (!Array.isArray(message.commitSha))
+                    return "commitSha: array expected";
+                for (var i = 0; i < message.commitSha.length; ++i)
+                    if (!$util.isString(message.commitSha[i]))
+                        return "commitSha: string[] expected";
             }
-            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
-                if (!$util.isString(message.commitMessage))
-                    return "commitMessage: string expected";
-            if (message.commitSha != null && message.hasOwnProperty("commitSha"))
-                if (!$util.isString(message.commitSha))
-                    return "commitSha: string expected";
-            if (message.pullRequestUrl != null && message.hasOwnProperty("pullRequestUrl"))
+            if (message.pullRequestUrl != null && message.hasOwnProperty("pullRequestUrl")) {
+                properties._pullRequestUrl = 1;
                 if (!$util.isString(message.pullRequestUrl))
                     return "pullRequestUrl: string expected";
-            if (message.errors != null && message.hasOwnProperty("errors")) {
-                if (!Array.isArray(message.errors))
-                    return "errors: array expected";
-                for (var i = 0; i < message.errors.length; ++i) {
-                    var error = $root.documentation.ErrorDetail.verify(message.errors[i]);
-                    if (error)
-                        return "errors." + error;
-                }
-            }
-            if (message.warnings != null && message.hasOwnProperty("warnings")) {
-                if (!Array.isArray(message.warnings))
-                    return "warnings: array expected";
-                for (var i = 0; i < message.warnings.length; ++i)
-                    if (!$util.isString(message.warnings[i]))
-                        return "warnings: string[] expected";
             }
             if (message.startedAt != null && message.hasOwnProperty("startedAt")) {
                 var error = $root.google.protobuf.Timestamp.verify(message.startedAt);
@@ -7359,15 +8163,13 @@ $root.documentation = (function() {
                 if (error)
                     return "repository." + error;
             }
-            if (message.installationId != null && message.hasOwnProperty("installationId"))
-                if (!$util.isString(message.installationId))
-                    return "installationId: string expected";
-            if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
-                properties._originalTask = 1;
-                {
-                    var error = $root.documentation.TaskWrapper.verify(message.originalTask);
+            if (message.errors != null && message.hasOwnProperty("errors")) {
+                if (!Array.isArray(message.errors))
+                    return "errors: array expected";
+                for (var i = 0; i < message.errors.length; ++i) {
+                    var error = $root.documentation.ErrorDetail.verify(message.errors[i]);
                     if (error)
-                        return "originalTask." + error;
+                        return "errors." + error;
                 }
             }
             return null;
@@ -7387,8 +8189,37 @@ $root.documentation = (function() {
             var message = new $root.documentation.TaskResult();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
-            if (object.correlationId != null)
-                message.correlationId = String(object.correlationId);
+            if (object.projectId != null)
+                message.projectId = String(object.projectId);
+            if (object.repoId != null)
+                message.repoId = String(object.repoId);
+            if (object.added) {
+                if (!Array.isArray(object.added))
+                    throw TypeError(".documentation.TaskResult.added: array expected");
+                message.added = [];
+                for (var i = 0; i < object.added.length; ++i)
+                    message.added[i] = String(object.added[i]);
+            }
+            if (object.modified) {
+                if (!Array.isArray(object.modified))
+                    throw TypeError(".documentation.TaskResult.modified: array expected");
+                message.modified = [];
+                for (var i = 0; i < object.modified.length; ++i) {
+                    if (typeof object.modified[i] !== "object")
+                        throw TypeError(".documentation.TaskResult.modified: object expected");
+                    message.modified[i] = $root.documentation.Node.fromObject(object.modified[i]);
+                }
+            }
+            if (object.deleted) {
+                if (!Array.isArray(object.deleted))
+                    throw TypeError(".documentation.TaskResult.deleted: array expected");
+                message.deleted = [];
+                for (var i = 0; i < object.deleted.length; ++i) {
+                    if (typeof object.deleted[i] !== "object")
+                        throw TypeError(".documentation.TaskResult.deleted: object expected");
+                    message.deleted[i] = $root.documentation.Node.fromObject(object.deleted[i]);
+                }
+            }
             switch (object.status) {
             default:
                 if (typeof object.status === "number") {
@@ -7417,44 +8248,22 @@ $root.documentation = (function() {
                 message.status = 4;
                 break;
             }
-            if (object.generatedFiles) {
-                if (!Array.isArray(object.generatedFiles))
-                    throw TypeError(".documentation.TaskResult.generatedFiles: array expected");
-                message.generatedFiles = [];
-                for (var i = 0; i < object.generatedFiles.length; ++i) {
-                    if (typeof object.generatedFiles[i] !== "object")
-                        throw TypeError(".documentation.TaskResult.generatedFiles: object expected");
-                    message.generatedFiles[i] = $root.documentation.DocumentationFile.fromObject(object.generatedFiles[i]);
-                }
+            if (object.commitMessage) {
+                if (!Array.isArray(object.commitMessage))
+                    throw TypeError(".documentation.TaskResult.commitMessage: array expected");
+                message.commitMessage = [];
+                for (var i = 0; i < object.commitMessage.length; ++i)
+                    message.commitMessage[i] = String(object.commitMessage[i]);
             }
-            if (object.stats != null) {
-                if (typeof object.stats !== "object")
-                    throw TypeError(".documentation.TaskResult.stats: object expected");
-                message.stats = $root.documentation.GenerationStats.fromObject(object.stats);
+            if (object.commitSha) {
+                if (!Array.isArray(object.commitSha))
+                    throw TypeError(".documentation.TaskResult.commitSha: array expected");
+                message.commitSha = [];
+                for (var i = 0; i < object.commitSha.length; ++i)
+                    message.commitSha[i] = String(object.commitSha[i]);
             }
-            if (object.commitMessage != null)
-                message.commitMessage = String(object.commitMessage);
-            if (object.commitSha != null)
-                message.commitSha = String(object.commitSha);
             if (object.pullRequestUrl != null)
                 message.pullRequestUrl = String(object.pullRequestUrl);
-            if (object.errors) {
-                if (!Array.isArray(object.errors))
-                    throw TypeError(".documentation.TaskResult.errors: array expected");
-                message.errors = [];
-                for (var i = 0; i < object.errors.length; ++i) {
-                    if (typeof object.errors[i] !== "object")
-                        throw TypeError(".documentation.TaskResult.errors: object expected");
-                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i]);
-                }
-            }
-            if (object.warnings) {
-                if (!Array.isArray(object.warnings))
-                    throw TypeError(".documentation.TaskResult.warnings: array expected");
-                message.warnings = [];
-                for (var i = 0; i < object.warnings.length; ++i)
-                    message.warnings[i] = String(object.warnings[i]);
-            }
             if (object.startedAt != null) {
                 if (typeof object.startedAt !== "object")
                     throw TypeError(".documentation.TaskResult.startedAt: object expected");
@@ -7470,12 +8279,15 @@ $root.documentation = (function() {
                     throw TypeError(".documentation.TaskResult.repository: object expected");
                 message.repository = $root.documentation.Repository.fromObject(object.repository);
             }
-            if (object.installationId != null)
-                message.installationId = String(object.installationId);
-            if (object.originalTask != null) {
-                if (typeof object.originalTask !== "object")
-                    throw TypeError(".documentation.TaskResult.originalTask: object expected");
-                message.originalTask = $root.documentation.TaskWrapper.fromObject(object.originalTask);
+            if (object.errors) {
+                if (!Array.isArray(object.errors))
+                    throw TypeError(".documentation.TaskResult.errors: array expected");
+                message.errors = [];
+                for (var i = 0; i < object.errors.length; ++i) {
+                    if (typeof object.errors[i] !== "object")
+                        throw TypeError(".documentation.TaskResult.errors: object expected");
+                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i]);
+                }
             }
             return message;
         };
@@ -7494,51 +8306,61 @@ $root.documentation = (function() {
                 options = {};
             var object = {};
             if (options.arrays || options.defaults) {
-                object.generatedFiles = [];
+                object.added = [];
+                object.modified = [];
+                object.deleted = [];
+                object.commitMessage = [];
+                object.commitSha = [];
                 object.errors = [];
-                object.warnings = [];
             }
             if (options.defaults) {
                 object.taskId = "";
-                object.correlationId = "";
+                object.repoId = "";
                 object.status = options.enums === String ? "SUCCESS" : 0;
-                object.stats = null;
-                object.commitMessage = "";
-                object.commitSha = "";
-                object.pullRequestUrl = "";
                 object.startedAt = null;
                 object.completedAt = null;
                 object.repository = null;
-                object.installationId = "";
             }
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 object.taskId = message.taskId;
-            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
-                object.correlationId = message.correlationId;
+            if (message.projectId != null && message.hasOwnProperty("projectId")) {
+                object.projectId = message.projectId;
+                if (options.oneofs)
+                    object._projectId = "projectId";
+            }
+            if (message.repoId != null && message.hasOwnProperty("repoId"))
+                object.repoId = message.repoId;
+            if (message.added && message.added.length) {
+                object.added = [];
+                for (var j = 0; j < message.added.length; ++j)
+                    object.added[j] = message.added[j];
+            }
+            if (message.modified && message.modified.length) {
+                object.modified = [];
+                for (var j = 0; j < message.modified.length; ++j)
+                    object.modified[j] = $root.documentation.Node.toObject(message.modified[j], options);
+            }
+            if (message.deleted && message.deleted.length) {
+                object.deleted = [];
+                for (var j = 0; j < message.deleted.length; ++j)
+                    object.deleted[j] = $root.documentation.Node.toObject(message.deleted[j], options);
+            }
             if (message.status != null && message.hasOwnProperty("status"))
                 object.status = options.enums === String ? $root.documentation.TaskResult.TaskStatus[message.status] === undefined ? message.status : $root.documentation.TaskResult.TaskStatus[message.status] : message.status;
-            if (message.generatedFiles && message.generatedFiles.length) {
-                object.generatedFiles = [];
-                for (var j = 0; j < message.generatedFiles.length; ++j)
-                    object.generatedFiles[j] = $root.documentation.DocumentationFile.toObject(message.generatedFiles[j], options);
+            if (message.commitMessage && message.commitMessage.length) {
+                object.commitMessage = [];
+                for (var j = 0; j < message.commitMessage.length; ++j)
+                    object.commitMessage[j] = message.commitMessage[j];
             }
-            if (message.stats != null && message.hasOwnProperty("stats"))
-                object.stats = $root.documentation.GenerationStats.toObject(message.stats, options);
-            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
-                object.commitMessage = message.commitMessage;
-            if (message.commitSha != null && message.hasOwnProperty("commitSha"))
-                object.commitSha = message.commitSha;
-            if (message.pullRequestUrl != null && message.hasOwnProperty("pullRequestUrl"))
+            if (message.commitSha && message.commitSha.length) {
+                object.commitSha = [];
+                for (var j = 0; j < message.commitSha.length; ++j)
+                    object.commitSha[j] = message.commitSha[j];
+            }
+            if (message.pullRequestUrl != null && message.hasOwnProperty("pullRequestUrl")) {
                 object.pullRequestUrl = message.pullRequestUrl;
-            if (message.errors && message.errors.length) {
-                object.errors = [];
-                for (var j = 0; j < message.errors.length; ++j)
-                    object.errors[j] = $root.documentation.ErrorDetail.toObject(message.errors[j], options);
-            }
-            if (message.warnings && message.warnings.length) {
-                object.warnings = [];
-                for (var j = 0; j < message.warnings.length; ++j)
-                    object.warnings[j] = message.warnings[j];
+                if (options.oneofs)
+                    object._pullRequestUrl = "pullRequestUrl";
             }
             if (message.startedAt != null && message.hasOwnProperty("startedAt"))
                 object.startedAt = $root.google.protobuf.Timestamp.toObject(message.startedAt, options);
@@ -7546,12 +8368,10 @@ $root.documentation = (function() {
                 object.completedAt = $root.google.protobuf.Timestamp.toObject(message.completedAt, options);
             if (message.repository != null && message.hasOwnProperty("repository"))
                 object.repository = $root.documentation.Repository.toObject(message.repository, options);
-            if (message.installationId != null && message.hasOwnProperty("installationId"))
-                object.installationId = message.installationId;
-            if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
-                object.originalTask = $root.documentation.TaskWrapper.toObject(message.originalTask, options);
-                if (options.oneofs)
-                    object._originalTask = "originalTask";
+            if (message.errors && message.errors.length) {
+                object.errors = [];
+                for (var j = 0; j < message.errors.length; ++j)
+                    object.errors[j] = $root.documentation.ErrorDetail.toObject(message.errors[j], options);
             }
             return object;
         };
