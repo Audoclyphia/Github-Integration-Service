@@ -418,10 +418,19 @@ class TaskMapperService {
    * Wraps a task in TaskWrapper for publishing
    * @param {InitializeTask|UpdateTask} task 
    * @param {'initialize'|'update'} taskType 
+   * @param {string} [projectId] - Optional explicit project identifier
    * @returns {TaskWrapper}
    */
-  wrapTask(task, taskType) {
+  wrapTask(task, taskType, projectId) {
+    // Prefer explicit projectId, then fall back to repository fullName/name.
+    const resolvedProjectId =
+      projectId ||
+      task?.repository?.fullName ||
+      task?.repository?.name ||
+      'unknown-project';
+
     const wrapperData = {
+      projectId: String(resolvedProjectId),
       retryCount: 0,
       firstAttemptAt: createTimestamp(new Date())
     };

@@ -147,6 +147,10 @@ class TaskPublisherService {
       headers['commit-sha'] = headerData.commitSha;
     }
 
+    if (wrapper?.projectId) {
+      headers['project-id'] = wrapper.projectId;
+    }
+
     // await this.mqService.publishToIndexing(serialized, {
     //   contentType: CONTENT_TYPE,
     //   headers

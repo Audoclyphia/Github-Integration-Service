@@ -5066,6 +5066,7 @@ $root.documentation = (function() {
          * Properties of a TaskWrapper.
          * @memberof documentation
          * @interface ITaskWrapper
+         * @property {string|null} [projectId] TaskWrapper projectId
          * @property {documentation.IInitializeTask|null} [initializeTask] TaskWrapper initializeTask
          * @property {documentation.IUpdateTask|null} [updateTask] TaskWrapper updateTask
          * @property {number|null} [retryCount] TaskWrapper retryCount
@@ -5087,6 +5088,14 @@ $root.documentation = (function() {
                     if (properties[keys[i]] != null)
                         this[keys[i]] = properties[keys[i]];
         }
+
+        /**
+         * TaskWrapper projectId.
+         * @member {string} projectId
+         * @memberof documentation.TaskWrapper
+         * @instance
+         */
+        TaskWrapper.prototype.projectId = "";
 
         /**
          * TaskWrapper initializeTask.
@@ -5166,16 +5175,18 @@ $root.documentation = (function() {
         TaskWrapper.encode = function encode(message, writer) {
             if (!writer)
                 writer = $Writer.create();
+            if (message.projectId != null && Object.hasOwnProperty.call(message, "projectId"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.projectId);
             if (message.initializeTask != null && Object.hasOwnProperty.call(message, "initializeTask"))
-                $root.documentation.InitializeTask.encode(message.initializeTask, writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+                $root.documentation.InitializeTask.encode(message.initializeTask, writer.uint32(/* id 2, wireType 2 =*/18).fork()).ldelim();
             if (message.updateTask != null && Object.hasOwnProperty.call(message, "updateTask"))
-                $root.documentation.UpdateTask.encode(message.updateTask, writer.uint32(/* id 2, wireType 2 =*/18).fork()).ldelim();
+                $root.documentation.UpdateTask.encode(message.updateTask, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
             if (message.retryCount != null && Object.hasOwnProperty.call(message, "retryCount"))
-                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.retryCount);
+                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.retryCount);
             if (message.firstAttemptAt != null && Object.hasOwnProperty.call(message, "firstAttemptAt"))
-                $root.google.protobuf.Timestamp.encode(message.firstAttemptAt, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+                $root.google.protobuf.Timestamp.encode(message.firstAttemptAt, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
             if (message.deadLetterReason != null && Object.hasOwnProperty.call(message, "deadLetterReason"))
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.deadLetterReason);
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.deadLetterReason);
             return writer;
         };
 
@@ -5213,22 +5224,26 @@ $root.documentation = (function() {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.initializeTask = $root.documentation.InitializeTask.decode(reader, reader.uint32());
+                        message.projectId = reader.string();
                         break;
                     }
                 case 2: {
-                        message.updateTask = $root.documentation.UpdateTask.decode(reader, reader.uint32());
+                        message.initializeTask = $root.documentation.InitializeTask.decode(reader, reader.uint32());
                         break;
                     }
                 case 3: {
-                        message.retryCount = reader.int32();
+                        message.updateTask = $root.documentation.UpdateTask.decode(reader, reader.uint32());
                         break;
                     }
                 case 4: {
-                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.retryCount = reader.int32();
                         break;
                     }
                 case 5: {
+                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 6: {
                         message.deadLetterReason = reader.string();
                         break;
                     }
@@ -5268,6 +5283,9 @@ $root.documentation = (function() {
             if (typeof message !== "object" || message === null)
                 return "object expected";
             var properties = {};
+            if (message.projectId != null && message.hasOwnProperty("projectId"))
+                if (!$util.isString(message.projectId))
+                    return "projectId: string expected";
             if (message.initializeTask != null && message.hasOwnProperty("initializeTask")) {
                 properties.task = 1;
                 {
@@ -5312,6 +5330,8 @@ $root.documentation = (function() {
             if (object instanceof $root.documentation.TaskWrapper)
                 return object;
             var message = new $root.documentation.TaskWrapper();
+            if (object.projectId != null)
+                message.projectId = String(object.projectId);
             if (object.initializeTask != null) {
                 if (typeof object.initializeTask !== "object")
                     throw TypeError(".documentation.TaskWrapper.initializeTask: object expected");
@@ -5348,10 +5368,13 @@ $root.documentation = (function() {
                 options = {};
             var object = {};
             if (options.defaults) {
+                object.projectId = "";
                 object.retryCount = 0;
                 object.firstAttemptAt = null;
                 object.deadLetterReason = "";
             }
+            if (message.projectId != null && message.hasOwnProperty("projectId"))
+                object.projectId = message.projectId;
             if (message.initializeTask != null && message.hasOwnProperty("initializeTask")) {
                 object.initializeTask = $root.documentation.InitializeTask.toObject(message.initializeTask, options);
                 if (options.oneofs)
@@ -7265,6 +7288,7 @@ $root.documentation = (function() {
          * @memberof documentation
          * @interface INode
          * @property {string|null} [uri] Node uri
+         * @property {string|null} [projectId] Node projectId
          * @property {string|null} [repoId] Node repoId
          * @property {string|null} [name] Node name
          * @property {documentation.NodeKind|null} [kind] Node kind
@@ -7296,6 +7320,14 @@ $root.documentation = (function() {
          * @instance
          */
         Node.prototype.uri = "";
+
+        /**
+         * Node projectId.
+         * @member {string} projectId
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.projectId = "";
 
         /**
          * Node repoId.
@@ -7400,20 +7432,22 @@ $root.documentation = (function() {
                 writer = $Writer.create();
             if (message.uri != null && Object.hasOwnProperty.call(message, "uri"))
                 writer.uint32(/* id 1, wireType 2 =*/10).string(message.uri);
+            if (message.projectId != null && Object.hasOwnProperty.call(message, "projectId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.projectId);
             if (message.repoId != null && Object.hasOwnProperty.call(message, "repoId"))
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.repoId);
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.repoId);
             if (message.name != null && Object.hasOwnProperty.call(message, "name"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.name);
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.name);
             if (message.kind != null && Object.hasOwnProperty.call(message, "kind"))
-                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.kind);
+                writer.uint32(/* id 5, wireType 0 =*/40).int32(message.kind);
             if (message.filePath != null && Object.hasOwnProperty.call(message, "filePath"))
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.filePath);
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.filePath);
             if (message.language != null && Object.hasOwnProperty.call(message, "language"))
-                writer.uint32(/* id 6, wireType 2 =*/50).string(message.language);
+                writer.uint32(/* id 7, wireType 2 =*/58).string(message.language);
             if (message.codeSnippet != null && Object.hasOwnProperty.call(message, "codeSnippet"))
-                writer.uint32(/* id 7, wireType 2 =*/58).string(message.codeSnippet);
+                writer.uint32(/* id 8, wireType 2 =*/66).string(message.codeSnippet);
             if (message.semanticSummary != null && Object.hasOwnProperty.call(message, "semanticSummary"))
-                $root.documentation.SemanticSummary.encode(message.semanticSummary, writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+                $root.documentation.SemanticSummary.encode(message.semanticSummary, writer.uint32(/* id 9, wireType 2 =*/74).fork()).ldelim();
             return writer;
         };
 
@@ -7455,30 +7489,34 @@ $root.documentation = (function() {
                         break;
                     }
                 case 2: {
-                        message.repoId = reader.string();
+                        message.projectId = reader.string();
                         break;
                     }
                 case 3: {
-                        message.name = reader.string();
+                        message.repoId = reader.string();
                         break;
                     }
                 case 4: {
-                        message.kind = reader.int32();
+                        message.name = reader.string();
                         break;
                     }
                 case 5: {
-                        message.filePath = reader.string();
+                        message.kind = reader.int32();
                         break;
                     }
                 case 6: {
-                        message.language = reader.string();
+                        message.filePath = reader.string();
                         break;
                     }
                 case 7: {
-                        message.codeSnippet = reader.string();
+                        message.language = reader.string();
                         break;
                     }
                 case 8: {
+                        message.codeSnippet = reader.string();
+                        break;
+                    }
+                case 9: {
                         message.semanticSummary = $root.documentation.SemanticSummary.decode(reader, reader.uint32());
                         break;
                     }
@@ -7521,6 +7559,9 @@ $root.documentation = (function() {
             if (message.uri != null && message.hasOwnProperty("uri"))
                 if (!$util.isString(message.uri))
                     return "uri: string expected";
+            if (message.projectId != null && message.hasOwnProperty("projectId"))
+                if (!$util.isString(message.projectId))
+                    return "projectId: string expected";
             if (message.repoId != null && message.hasOwnProperty("repoId"))
                 if (!$util.isString(message.repoId))
                     return "repoId: string expected";
@@ -7579,6 +7620,8 @@ $root.documentation = (function() {
             var message = new $root.documentation.Node();
             if (object.uri != null)
                 message.uri = String(object.uri);
+            if (object.projectId != null)
+                message.projectId = String(object.projectId);
             if (object.repoId != null)
                 message.repoId = String(object.repoId);
             if (object.name != null)
@@ -7652,6 +7695,7 @@ $root.documentation = (function() {
             var object = {};
             if (options.defaults) {
                 object.uri = "";
+                object.projectId = "";
                 object.repoId = "";
                 object.name = "";
                 object.kind = options.enums === String ? "REPOSITORY" : 0;
@@ -7659,6 +7703,8 @@ $root.documentation = (function() {
             }
             if (message.uri != null && message.hasOwnProperty("uri"))
                 object.uri = message.uri;
+            if (message.projectId != null && message.hasOwnProperty("projectId"))
+                object.projectId = message.projectId;
             if (message.repoId != null && message.hasOwnProperty("repoId"))
                 object.repoId = message.repoId;
             if (message.name != null && message.hasOwnProperty("name"))
