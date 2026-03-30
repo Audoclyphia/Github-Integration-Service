@@ -5060,6 +5060,643 @@ $root.documentation = (function() {
         return UpdateTask;
     })();
 
+    documentation.InitRepository = (function() {
+
+        /**
+         * Properties of an InitRepository.
+         * @memberof documentation
+         * @interface IInitRepository
+         * @property {string|null} [repositoryId] InitRepository repositoryId
+         * @property {string|null} [installationId] InitRepository installationId
+         * @property {string|null} [githubRepoId] InitRepository githubRepoId
+         * @property {string|null} [fullName] InitRepository fullName
+         * @property {string|null} [defaultBranch] InitRepository defaultBranch
+         */
+
+        /**
+         * Constructs a new InitRepository.
+         * @memberof documentation
+         * @classdesc Represents an InitRepository.
+         * @implements IInitRepository
+         * @constructor
+         * @param {documentation.IInitRepository=} [properties] Properties to set
+         */
+        function InitRepository(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * InitRepository repositoryId.
+         * @member {string} repositoryId
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.repositoryId = "";
+
+        /**
+         * InitRepository installationId.
+         * @member {string} installationId
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.installationId = "";
+
+        /**
+         * InitRepository githubRepoId.
+         * @member {string} githubRepoId
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.githubRepoId = "";
+
+        /**
+         * InitRepository fullName.
+         * @member {string} fullName
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.fullName = "";
+
+        /**
+         * InitRepository defaultBranch.
+         * @member {string} defaultBranch
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.defaultBranch = "";
+
+        /**
+         * Creates a new InitRepository instance using the specified properties.
+         * @function create
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {documentation.IInitRepository=} [properties] Properties to set
+         * @returns {documentation.InitRepository} InitRepository instance
+         */
+        InitRepository.create = function create(properties) {
+            return new InitRepository(properties);
+        };
+
+        /**
+         * Encodes the specified InitRepository message. Does not implicitly {@link documentation.InitRepository.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {documentation.IInitRepository} message InitRepository message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        InitRepository.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.repositoryId != null && Object.hasOwnProperty.call(message, "repositoryId"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.repositoryId);
+            if (message.installationId != null && Object.hasOwnProperty.call(message, "installationId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.installationId);
+            if (message.githubRepoId != null && Object.hasOwnProperty.call(message, "githubRepoId"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.githubRepoId);
+            if (message.fullName != null && Object.hasOwnProperty.call(message, "fullName"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.fullName);
+            if (message.defaultBranch != null && Object.hasOwnProperty.call(message, "defaultBranch"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.defaultBranch);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified InitRepository message, length delimited. Does not implicitly {@link documentation.InitRepository.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {documentation.IInitRepository} message InitRepository message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        InitRepository.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes an InitRepository message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.InitRepository} InitRepository
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        InitRepository.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitRepository();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.repositoryId = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.installationId = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.githubRepoId = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.fullName = reader.string();
+                        break;
+                    }
+                case 5: {
+                        message.defaultBranch = reader.string();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes an InitRepository message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.InitRepository} InitRepository
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        InitRepository.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies an InitRepository message.
+         * @function verify
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        InitRepository.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (message.repositoryId != null && message.hasOwnProperty("repositoryId"))
+                if (!$util.isString(message.repositoryId))
+                    return "repositoryId: string expected";
+            if (message.installationId != null && message.hasOwnProperty("installationId"))
+                if (!$util.isString(message.installationId))
+                    return "installationId: string expected";
+            if (message.githubRepoId != null && message.hasOwnProperty("githubRepoId"))
+                if (!$util.isString(message.githubRepoId))
+                    return "githubRepoId: string expected";
+            if (message.fullName != null && message.hasOwnProperty("fullName"))
+                if (!$util.isString(message.fullName))
+                    return "fullName: string expected";
+            if (message.defaultBranch != null && message.hasOwnProperty("defaultBranch"))
+                if (!$util.isString(message.defaultBranch))
+                    return "defaultBranch: string expected";
+            return null;
+        };
+
+        /**
+         * Creates an InitRepository message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.InitRepository} InitRepository
+         */
+        InitRepository.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.InitRepository)
+                return object;
+            var message = new $root.documentation.InitRepository();
+            if (object.repositoryId != null)
+                message.repositoryId = String(object.repositoryId);
+            if (object.installationId != null)
+                message.installationId = String(object.installationId);
+            if (object.githubRepoId != null)
+                message.githubRepoId = String(object.githubRepoId);
+            if (object.fullName != null)
+                message.fullName = String(object.fullName);
+            if (object.defaultBranch != null)
+                message.defaultBranch = String(object.defaultBranch);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from an InitRepository message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {documentation.InitRepository} message InitRepository
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        InitRepository.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.defaults) {
+                object.repositoryId = "";
+                object.installationId = "";
+                object.githubRepoId = "";
+                object.fullName = "";
+                object.defaultBranch = "";
+            }
+            if (message.repositoryId != null && message.hasOwnProperty("repositoryId"))
+                object.repositoryId = message.repositoryId;
+            if (message.installationId != null && message.hasOwnProperty("installationId"))
+                object.installationId = message.installationId;
+            if (message.githubRepoId != null && message.hasOwnProperty("githubRepoId"))
+                object.githubRepoId = message.githubRepoId;
+            if (message.fullName != null && message.hasOwnProperty("fullName"))
+                object.fullName = message.fullName;
+            if (message.defaultBranch != null && message.hasOwnProperty("defaultBranch"))
+                object.defaultBranch = message.defaultBranch;
+            return object;
+        };
+
+        /**
+         * Converts this InitRepository to JSON.
+         * @function toJSON
+         * @memberof documentation.InitRepository
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        InitRepository.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for InitRepository
+         * @function getTypeUrl
+         * @memberof documentation.InitRepository
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        InitRepository.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.InitRepository";
+        };
+
+        return InitRepository;
+    })();
+
+    documentation.ProjectInitTask = (function() {
+
+        /**
+         * Properties of a ProjectInitTask.
+         * @memberof documentation
+         * @interface IProjectInitTask
+         * @property {documentation.ITaskMetadata|null} [metadata] ProjectInitTask metadata
+         * @property {string|null} [projectId] ProjectInitTask projectId
+         * @property {string|null} [ownerId] ProjectInitTask ownerId
+         * @property {string|null} [name] ProjectInitTask name
+         * @property {Array.<documentation.IInitRepository>|null} [repos] ProjectInitTask repos
+         */
+
+        /**
+         * Constructs a new ProjectInitTask.
+         * @memberof documentation
+         * @classdesc Represents a ProjectInitTask.
+         * @implements IProjectInitTask
+         * @constructor
+         * @param {documentation.IProjectInitTask=} [properties] Properties to set
+         */
+        function ProjectInitTask(properties) {
+            this.repos = [];
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * ProjectInitTask metadata.
+         * @member {documentation.ITaskMetadata|null|undefined} metadata
+         * @memberof documentation.ProjectInitTask
+         * @instance
+         */
+        ProjectInitTask.prototype.metadata = null;
+
+        /**
+         * ProjectInitTask projectId.
+         * @member {string} projectId
+         * @memberof documentation.ProjectInitTask
+         * @instance
+         */
+        ProjectInitTask.prototype.projectId = "";
+
+        /**
+         * ProjectInitTask ownerId.
+         * @member {string} ownerId
+         * @memberof documentation.ProjectInitTask
+         * @instance
+         */
+        ProjectInitTask.prototype.ownerId = "";
+
+        /**
+         * ProjectInitTask name.
+         * @member {string|null|undefined} name
+         * @memberof documentation.ProjectInitTask
+         * @instance
+         */
+        ProjectInitTask.prototype.name = null;
+
+        /**
+         * ProjectInitTask repos.
+         * @member {Array.<documentation.IInitRepository>} repos
+         * @memberof documentation.ProjectInitTask
+         * @instance
+         */
+        ProjectInitTask.prototype.repos = $util.emptyArray;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(ProjectInitTask.prototype, "_name", {
+            get: $util.oneOfGetter($oneOfFields = ["name"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new ProjectInitTask instance using the specified properties.
+         * @function create
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {documentation.IProjectInitTask=} [properties] Properties to set
+         * @returns {documentation.ProjectInitTask} ProjectInitTask instance
+         */
+        ProjectInitTask.create = function create(properties) {
+            return new ProjectInitTask(properties);
+        };
+
+        /**
+         * Encodes the specified ProjectInitTask message. Does not implicitly {@link documentation.ProjectInitTask.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {documentation.IProjectInitTask} message ProjectInitTask message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        ProjectInitTask.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.metadata != null && Object.hasOwnProperty.call(message, "metadata"))
+                $root.documentation.TaskMetadata.encode(message.metadata, writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+            if (message.projectId != null && Object.hasOwnProperty.call(message, "projectId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.projectId);
+            if (message.ownerId != null && Object.hasOwnProperty.call(message, "ownerId"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.ownerId);
+            if (message.name != null && Object.hasOwnProperty.call(message, "name"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.name);
+            if (message.repos != null && message.repos.length)
+                for (var i = 0; i < message.repos.length; ++i)
+                    $root.documentation.InitRepository.encode(message.repos[i], writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+            return writer;
+        };
+
+        /**
+         * Encodes the specified ProjectInitTask message, length delimited. Does not implicitly {@link documentation.ProjectInitTask.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {documentation.IProjectInitTask} message ProjectInitTask message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        ProjectInitTask.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a ProjectInitTask message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.ProjectInitTask} ProjectInitTask
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        ProjectInitTask.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.ProjectInitTask();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 2: {
+                        message.projectId = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.ownerId = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.name = reader.string();
+                        break;
+                    }
+                case 5: {
+                        if (!(message.repos && message.repos.length))
+                            message.repos = [];
+                        message.repos.push($root.documentation.InitRepository.decode(reader, reader.uint32()));
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a ProjectInitTask message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.ProjectInitTask} ProjectInitTask
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        ProjectInitTask.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a ProjectInitTask message.
+         * @function verify
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        ProjectInitTask.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.metadata != null && message.hasOwnProperty("metadata")) {
+                var error = $root.documentation.TaskMetadata.verify(message.metadata);
+                if (error)
+                    return "metadata." + error;
+            }
+            if (message.projectId != null && message.hasOwnProperty("projectId"))
+                if (!$util.isString(message.projectId))
+                    return "projectId: string expected";
+            if (message.ownerId != null && message.hasOwnProperty("ownerId"))
+                if (!$util.isString(message.ownerId))
+                    return "ownerId: string expected";
+            if (message.name != null && message.hasOwnProperty("name")) {
+                properties._name = 1;
+                if (!$util.isString(message.name))
+                    return "name: string expected";
+            }
+            if (message.repos != null && message.hasOwnProperty("repos")) {
+                if (!Array.isArray(message.repos))
+                    return "repos: array expected";
+                for (var i = 0; i < message.repos.length; ++i) {
+                    var error = $root.documentation.InitRepository.verify(message.repos[i]);
+                    if (error)
+                        return "repos." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a ProjectInitTask message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.ProjectInitTask} ProjectInitTask
+         */
+        ProjectInitTask.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.ProjectInitTask)
+                return object;
+            var message = new $root.documentation.ProjectInitTask();
+            if (object.metadata != null) {
+                if (typeof object.metadata !== "object")
+                    throw TypeError(".documentation.ProjectInitTask.metadata: object expected");
+                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata);
+            }
+            if (object.projectId != null)
+                message.projectId = String(object.projectId);
+            if (object.ownerId != null)
+                message.ownerId = String(object.ownerId);
+            if (object.name != null)
+                message.name = String(object.name);
+            if (object.repos) {
+                if (!Array.isArray(object.repos))
+                    throw TypeError(".documentation.ProjectInitTask.repos: array expected");
+                message.repos = [];
+                for (var i = 0; i < object.repos.length; ++i) {
+                    if (typeof object.repos[i] !== "object")
+                        throw TypeError(".documentation.ProjectInitTask.repos: object expected");
+                    message.repos[i] = $root.documentation.InitRepository.fromObject(object.repos[i]);
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a ProjectInitTask message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {documentation.ProjectInitTask} message ProjectInitTask
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        ProjectInitTask.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.repos = [];
+            if (options.defaults) {
+                object.metadata = null;
+                object.projectId = "";
+                object.ownerId = "";
+            }
+            if (message.metadata != null && message.hasOwnProperty("metadata"))
+                object.metadata = $root.documentation.TaskMetadata.toObject(message.metadata, options);
+            if (message.projectId != null && message.hasOwnProperty("projectId"))
+                object.projectId = message.projectId;
+            if (message.ownerId != null && message.hasOwnProperty("ownerId"))
+                object.ownerId = message.ownerId;
+            if (message.name != null && message.hasOwnProperty("name")) {
+                object.name = message.name;
+                if (options.oneofs)
+                    object._name = "name";
+            }
+            if (message.repos && message.repos.length) {
+                object.repos = [];
+                for (var j = 0; j < message.repos.length; ++j)
+                    object.repos[j] = $root.documentation.InitRepository.toObject(message.repos[j], options);
+            }
+            return object;
+        };
+
+        /**
+         * Converts this ProjectInitTask to JSON.
+         * @function toJSON
+         * @memberof documentation.ProjectInitTask
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        ProjectInitTask.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for ProjectInitTask
+         * @function getTypeUrl
+         * @memberof documentation.ProjectInitTask
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        ProjectInitTask.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.ProjectInitTask";
+        };
+
+        return ProjectInitTask;
+    })();
+
     documentation.TaskWrapper = (function() {
 
         /**
@@ -5069,6 +5706,8 @@ $root.documentation = (function() {
          * @property {string|null} [projectId] TaskWrapper projectId
          * @property {documentation.IInitializeTask|null} [initializeTask] TaskWrapper initializeTask
          * @property {documentation.IUpdateTask|null} [updateTask] TaskWrapper updateTask
+         * @property {documentation.IProjectInitTask|null} [projectInitTask] TaskWrapper projectInitTask
+         * @property {documentation.IMultiAgentTask|null} [multiAgentTask] TaskWrapper multiAgentTask
          * @property {number|null} [retryCount] TaskWrapper retryCount
          * @property {google.protobuf.ITimestamp|null} [firstAttemptAt] TaskWrapper firstAttemptAt
          * @property {string|null} [deadLetterReason] TaskWrapper deadLetterReason
@@ -5114,6 +5753,22 @@ $root.documentation = (function() {
         TaskWrapper.prototype.updateTask = null;
 
         /**
+         * TaskWrapper projectInitTask.
+         * @member {documentation.IProjectInitTask|null|undefined} projectInitTask
+         * @memberof documentation.TaskWrapper
+         * @instance
+         */
+        TaskWrapper.prototype.projectInitTask = null;
+
+        /**
+         * TaskWrapper multiAgentTask.
+         * @member {documentation.IMultiAgentTask|null|undefined} multiAgentTask
+         * @memberof documentation.TaskWrapper
+         * @instance
+         */
+        TaskWrapper.prototype.multiAgentTask = null;
+
+        /**
          * TaskWrapper retryCount.
          * @member {number} retryCount
          * @memberof documentation.TaskWrapper
@@ -5142,12 +5797,12 @@ $root.documentation = (function() {
 
         /**
          * TaskWrapper task.
-         * @member {"initializeTask"|"updateTask"|undefined} task
+         * @member {"initializeTask"|"updateTask"|"projectInitTask"|"multiAgentTask"|undefined} task
          * @memberof documentation.TaskWrapper
          * @instance
          */
         Object.defineProperty(TaskWrapper.prototype, "task", {
-            get: $util.oneOfGetter($oneOfFields = ["initializeTask", "updateTask"]),
+            get: $util.oneOfGetter($oneOfFields = ["initializeTask", "updateTask", "projectInitTask", "multiAgentTask"]),
             set: $util.oneOfSetter($oneOfFields)
         });
 
@@ -5181,12 +5836,16 @@ $root.documentation = (function() {
                 $root.documentation.InitializeTask.encode(message.initializeTask, writer.uint32(/* id 2, wireType 2 =*/18).fork()).ldelim();
             if (message.updateTask != null && Object.hasOwnProperty.call(message, "updateTask"))
                 $root.documentation.UpdateTask.encode(message.updateTask, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
+            if (message.projectInitTask != null && Object.hasOwnProperty.call(message, "projectInitTask"))
+                $root.documentation.ProjectInitTask.encode(message.projectInitTask, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+            if (message.multiAgentTask != null && Object.hasOwnProperty.call(message, "multiAgentTask"))
+                $root.documentation.MultiAgentTask.encode(message.multiAgentTask, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
             if (message.retryCount != null && Object.hasOwnProperty.call(message, "retryCount"))
-                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.retryCount);
+                writer.uint32(/* id 6, wireType 0 =*/48).int32(message.retryCount);
             if (message.firstAttemptAt != null && Object.hasOwnProperty.call(message, "firstAttemptAt"))
-                $root.google.protobuf.Timestamp.encode(message.firstAttemptAt, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+                $root.google.protobuf.Timestamp.encode(message.firstAttemptAt, writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
             if (message.deadLetterReason != null && Object.hasOwnProperty.call(message, "deadLetterReason"))
-                writer.uint32(/* id 6, wireType 2 =*/50).string(message.deadLetterReason);
+                writer.uint32(/* id 8, wireType 2 =*/66).string(message.deadLetterReason);
             return writer;
         };
 
@@ -5236,14 +5895,22 @@ $root.documentation = (function() {
                         break;
                     }
                 case 4: {
-                        message.retryCount = reader.int32();
+                        message.projectInitTask = $root.documentation.ProjectInitTask.decode(reader, reader.uint32());
                         break;
                     }
                 case 5: {
-                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.multiAgentTask = $root.documentation.MultiAgentTask.decode(reader, reader.uint32());
                         break;
                     }
                 case 6: {
+                        message.retryCount = reader.int32();
+                        break;
+                    }
+                case 7: {
+                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 8: {
                         message.deadLetterReason = reader.string();
                         break;
                     }
@@ -5304,6 +5971,26 @@ $root.documentation = (function() {
                         return "updateTask." + error;
                 }
             }
+            if (message.projectInitTask != null && message.hasOwnProperty("projectInitTask")) {
+                if (properties.task === 1)
+                    return "task: multiple values";
+                properties.task = 1;
+                {
+                    var error = $root.documentation.ProjectInitTask.verify(message.projectInitTask);
+                    if (error)
+                        return "projectInitTask." + error;
+                }
+            }
+            if (message.multiAgentTask != null && message.hasOwnProperty("multiAgentTask")) {
+                if (properties.task === 1)
+                    return "task: multiple values";
+                properties.task = 1;
+                {
+                    var error = $root.documentation.MultiAgentTask.verify(message.multiAgentTask);
+                    if (error)
+                        return "multiAgentTask." + error;
+                }
+            }
             if (message.retryCount != null && message.hasOwnProperty("retryCount"))
                 if (!$util.isInteger(message.retryCount))
                     return "retryCount: integer expected";
@@ -5341,6 +6028,16 @@ $root.documentation = (function() {
                 if (typeof object.updateTask !== "object")
                     throw TypeError(".documentation.TaskWrapper.updateTask: object expected");
                 message.updateTask = $root.documentation.UpdateTask.fromObject(object.updateTask);
+            }
+            if (object.projectInitTask != null) {
+                if (typeof object.projectInitTask !== "object")
+                    throw TypeError(".documentation.TaskWrapper.projectInitTask: object expected");
+                message.projectInitTask = $root.documentation.ProjectInitTask.fromObject(object.projectInitTask);
+            }
+            if (object.multiAgentTask != null) {
+                if (typeof object.multiAgentTask !== "object")
+                    throw TypeError(".documentation.TaskWrapper.multiAgentTask: object expected");
+                message.multiAgentTask = $root.documentation.MultiAgentTask.fromObject(object.multiAgentTask);
             }
             if (object.retryCount != null)
                 message.retryCount = object.retryCount | 0;
@@ -5384,6 +6081,16 @@ $root.documentation = (function() {
                 object.updateTask = $root.documentation.UpdateTask.toObject(message.updateTask, options);
                 if (options.oneofs)
                     object.task = "updateTask";
+            }
+            if (message.projectInitTask != null && message.hasOwnProperty("projectInitTask")) {
+                object.projectInitTask = $root.documentation.ProjectInitTask.toObject(message.projectInitTask, options);
+                if (options.oneofs)
+                    object.task = "projectInitTask";
+            }
+            if (message.multiAgentTask != null && message.hasOwnProperty("multiAgentTask")) {
+                object.multiAgentTask = $root.documentation.MultiAgentTask.toObject(message.multiAgentTask, options);
+                if (options.oneofs)
+                    object.task = "multiAgentTask";
             }
             if (message.retryCount != null && message.hasOwnProperty("retryCount"))
                 object.retryCount = message.retryCount;
@@ -7760,37 +8467,38 @@ $root.documentation = (function() {
         return Node;
     })();
 
-    documentation.TaskResult = (function() {
+    documentation.MultiAgentTask = (function() {
 
         /**
-         * Properties of a TaskResult.
+         * Properties of a MultiAgentTask.
          * @memberof documentation
-         * @interface ITaskResult
-         * @property {string|null} [taskId] TaskResult taskId
-         * @property {string|null} [projectId] TaskResult projectId
-         * @property {string|null} [repoId] TaskResult repoId
-         * @property {Array.<string>|null} [added] TaskResult added
-         * @property {Array.<documentation.INode>|null} [modified] TaskResult modified
-         * @property {Array.<documentation.INode>|null} [deleted] TaskResult deleted
-         * @property {documentation.TaskResult.TaskStatus|null} [status] TaskResult status
-         * @property {Array.<string>|null} [commitMessage] TaskResult commitMessage
-         * @property {Array.<string>|null} [commitSha] TaskResult commitSha
-         * @property {string|null} [pullRequestUrl] TaskResult pullRequestUrl
-         * @property {google.protobuf.ITimestamp|null} [startedAt] TaskResult startedAt
-         * @property {google.protobuf.ITimestamp|null} [completedAt] TaskResult completedAt
-         * @property {documentation.IRepository|null} [repository] TaskResult repository
-         * @property {Array.<documentation.IErrorDetail>|null} [errors] TaskResult errors
+         * @interface IMultiAgentTask
+         * @property {string|null} [taskId] MultiAgentTask taskId
+         * @property {string|null} [repoId] MultiAgentTask repoId
+         * @property {documentation.TaskType|null} [taskType] MultiAgentTask taskType
+         * @property {Array.<string>|null} [added] MultiAgentTask added
+         * @property {Array.<documentation.INode>|null} [modified] MultiAgentTask modified
+         * @property {Array.<documentation.INode>|null} [deleted] MultiAgentTask deleted
+         * @property {documentation.MultiAgentTask.TaskStatus|null} [status] MultiAgentTask status
+         * @property {Array.<string>|null} [commitMessage] MultiAgentTask commitMessage
+         * @property {Array.<string>|null} [commitSha] MultiAgentTask commitSha
+         * @property {string|null} [pullRequestUrl] MultiAgentTask pullRequestUrl
+         * @property {google.protobuf.ITimestamp|null} [startedAt] MultiAgentTask startedAt
+         * @property {google.protobuf.ITimestamp|null} [completedAt] MultiAgentTask completedAt
+         * @property {documentation.IRepository|null} [repository] MultiAgentTask repository
+         * @property {Array.<documentation.IErrorDetail>|null} [errors] MultiAgentTask errors
+         * @property {string|null} [installationId] MultiAgentTask installationId
          */
 
         /**
-         * Constructs a new TaskResult.
+         * Constructs a new MultiAgentTask.
          * @memberof documentation
-         * @classdesc Represents a TaskResult.
-         * @implements ITaskResult
+         * @classdesc Represents a MultiAgentTask.
+         * @implements IMultiAgentTask
          * @constructor
-         * @param {documentation.ITaskResult=} [properties] Properties to set
+         * @param {documentation.IMultiAgentTask=} [properties] Properties to set
          */
-        function TaskResult(properties) {
+        function MultiAgentTask(properties) {
             this.added = [];
             this.modified = [];
             this.deleted = [];
@@ -7804,162 +8512,164 @@ $root.documentation = (function() {
         }
 
         /**
-         * TaskResult taskId.
+         * MultiAgentTask taskId.
          * @member {string} taskId
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.taskId = "";
+        MultiAgentTask.prototype.taskId = "";
 
         /**
-         * TaskResult projectId.
-         * @member {string|null|undefined} projectId
-         * @memberof documentation.TaskResult
-         * @instance
-         */
-        TaskResult.prototype.projectId = null;
-
-        /**
-         * TaskResult repoId.
+         * MultiAgentTask repoId.
          * @member {string} repoId
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.repoId = "";
+        MultiAgentTask.prototype.repoId = "";
 
         /**
-         * TaskResult added.
+         * MultiAgentTask taskType.
+         * @member {documentation.TaskType} taskType
+         * @memberof documentation.MultiAgentTask
+         * @instance
+         */
+        MultiAgentTask.prototype.taskType = 0;
+
+        /**
+         * MultiAgentTask added.
          * @member {Array.<string>} added
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.added = $util.emptyArray;
+        MultiAgentTask.prototype.added = $util.emptyArray;
 
         /**
-         * TaskResult modified.
+         * MultiAgentTask modified.
          * @member {Array.<documentation.INode>} modified
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.modified = $util.emptyArray;
+        MultiAgentTask.prototype.modified = $util.emptyArray;
 
         /**
-         * TaskResult deleted.
+         * MultiAgentTask deleted.
          * @member {Array.<documentation.INode>} deleted
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.deleted = $util.emptyArray;
+        MultiAgentTask.prototype.deleted = $util.emptyArray;
 
         /**
-         * TaskResult status.
-         * @member {documentation.TaskResult.TaskStatus} status
-         * @memberof documentation.TaskResult
+         * MultiAgentTask status.
+         * @member {documentation.MultiAgentTask.TaskStatus} status
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.status = 0;
+        MultiAgentTask.prototype.status = 0;
 
         /**
-         * TaskResult commitMessage.
+         * MultiAgentTask commitMessage.
          * @member {Array.<string>} commitMessage
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.commitMessage = $util.emptyArray;
+        MultiAgentTask.prototype.commitMessage = $util.emptyArray;
 
         /**
-         * TaskResult commitSha.
+         * MultiAgentTask commitSha.
          * @member {Array.<string>} commitSha
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.commitSha = $util.emptyArray;
+        MultiAgentTask.prototype.commitSha = $util.emptyArray;
 
         /**
-         * TaskResult pullRequestUrl.
+         * MultiAgentTask pullRequestUrl.
          * @member {string|null|undefined} pullRequestUrl
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.pullRequestUrl = null;
+        MultiAgentTask.prototype.pullRequestUrl = null;
 
         /**
-         * TaskResult startedAt.
+         * MultiAgentTask startedAt.
          * @member {google.protobuf.ITimestamp|null|undefined} startedAt
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.startedAt = null;
+        MultiAgentTask.prototype.startedAt = null;
 
         /**
-         * TaskResult completedAt.
+         * MultiAgentTask completedAt.
          * @member {google.protobuf.ITimestamp|null|undefined} completedAt
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.completedAt = null;
+        MultiAgentTask.prototype.completedAt = null;
 
         /**
-         * TaskResult repository.
+         * MultiAgentTask repository.
          * @member {documentation.IRepository|null|undefined} repository
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.repository = null;
+        MultiAgentTask.prototype.repository = null;
 
         /**
-         * TaskResult errors.
+         * MultiAgentTask errors.
          * @member {Array.<documentation.IErrorDetail>} errors
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @instance
          */
-        TaskResult.prototype.errors = $util.emptyArray;
+        MultiAgentTask.prototype.errors = $util.emptyArray;
+
+        /**
+         * MultiAgentTask installationId.
+         * @member {string} installationId
+         * @memberof documentation.MultiAgentTask
+         * @instance
+         */
+        MultiAgentTask.prototype.installationId = "";
 
         // OneOf field names bound to virtual getters and setters
         var $oneOfFields;
 
         // Virtual OneOf for proto3 optional field
-        Object.defineProperty(TaskResult.prototype, "_projectId", {
-            get: $util.oneOfGetter($oneOfFields = ["projectId"]),
-            set: $util.oneOfSetter($oneOfFields)
-        });
-
-        // Virtual OneOf for proto3 optional field
-        Object.defineProperty(TaskResult.prototype, "_pullRequestUrl", {
+        Object.defineProperty(MultiAgentTask.prototype, "_pullRequestUrl", {
             get: $util.oneOfGetter($oneOfFields = ["pullRequestUrl"]),
             set: $util.oneOfSetter($oneOfFields)
         });
 
         /**
-         * Creates a new TaskResult instance using the specified properties.
+         * Creates a new MultiAgentTask instance using the specified properties.
          * @function create
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
-         * @param {documentation.ITaskResult=} [properties] Properties to set
-         * @returns {documentation.TaskResult} TaskResult instance
+         * @param {documentation.IMultiAgentTask=} [properties] Properties to set
+         * @returns {documentation.MultiAgentTask} MultiAgentTask instance
          */
-        TaskResult.create = function create(properties) {
-            return new TaskResult(properties);
+        MultiAgentTask.create = function create(properties) {
+            return new MultiAgentTask(properties);
         };
 
         /**
-         * Encodes the specified TaskResult message. Does not implicitly {@link documentation.TaskResult.verify|verify} messages.
+         * Encodes the specified MultiAgentTask message. Does not implicitly {@link documentation.MultiAgentTask.verify|verify} messages.
          * @function encode
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
-         * @param {documentation.ITaskResult} message TaskResult message or plain object to encode
+         * @param {documentation.IMultiAgentTask} message MultiAgentTask message or plain object to encode
          * @param {$protobuf.Writer} [writer] Writer to encode to
          * @returns {$protobuf.Writer} Writer
          */
-        TaskResult.encode = function encode(message, writer) {
+        MultiAgentTask.encode = function encode(message, writer) {
             if (!writer)
                 writer = $Writer.create();
             if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
                 writer.uint32(/* id 1, wireType 2 =*/10).string(message.taskId);
-            if (message.projectId != null && Object.hasOwnProperty.call(message, "projectId"))
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.projectId);
             if (message.repoId != null && Object.hasOwnProperty.call(message, "repoId"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.repoId);
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.repoId);
+            if (message.taskType != null && Object.hasOwnProperty.call(message, "taskType"))
+                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.taskType);
             if (message.added != null && message.added.length)
                 for (var i = 0; i < message.added.length; ++i)
                     writer.uint32(/* id 4, wireType 2 =*/34).string(message.added[i]);
@@ -7988,37 +8698,39 @@ $root.documentation = (function() {
             if (message.errors != null && message.errors.length)
                 for (var i = 0; i < message.errors.length; ++i)
                     $root.documentation.ErrorDetail.encode(message.errors[i], writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
+            if (message.installationId != null && Object.hasOwnProperty.call(message, "installationId"))
+                writer.uint32(/* id 15, wireType 2 =*/122).string(message.installationId);
             return writer;
         };
 
         /**
-         * Encodes the specified TaskResult message, length delimited. Does not implicitly {@link documentation.TaskResult.verify|verify} messages.
+         * Encodes the specified MultiAgentTask message, length delimited. Does not implicitly {@link documentation.MultiAgentTask.verify|verify} messages.
          * @function encodeDelimited
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
-         * @param {documentation.ITaskResult} message TaskResult message or plain object to encode
+         * @param {documentation.IMultiAgentTask} message MultiAgentTask message or plain object to encode
          * @param {$protobuf.Writer} [writer] Writer to encode to
          * @returns {$protobuf.Writer} Writer
          */
-        TaskResult.encodeDelimited = function encodeDelimited(message, writer) {
+        MultiAgentTask.encodeDelimited = function encodeDelimited(message, writer) {
             return this.encode(message, writer).ldelim();
         };
 
         /**
-         * Decodes a TaskResult message from the specified reader or buffer.
+         * Decodes a MultiAgentTask message from the specified reader or buffer.
          * @function decode
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
          * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
          * @param {number} [length] Message length if known beforehand
-         * @returns {documentation.TaskResult} TaskResult
+         * @returns {documentation.MultiAgentTask} MultiAgentTask
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskResult.decode = function decode(reader, length, error) {
+        MultiAgentTask.decode = function decode(reader, length, error) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
-            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskResult();
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.MultiAgentTask();
             while (reader.pos < end) {
                 var tag = reader.uint32();
                 if (tag === error)
@@ -8029,11 +8741,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 2: {
-                        message.projectId = reader.string();
+                        message.repoId = reader.string();
                         break;
                     }
                 case 3: {
-                        message.repoId = reader.string();
+                        message.taskType = reader.int32();
                         break;
                     }
                 case 4: {
@@ -8092,6 +8804,10 @@ $root.documentation = (function() {
                         message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32()));
                         break;
                     }
+                case 15: {
+                        message.installationId = reader.string();
+                        break;
+                    }
                 default:
                     reader.skipType(tag & 7);
                     break;
@@ -8101,44 +8817,50 @@ $root.documentation = (function() {
         };
 
         /**
-         * Decodes a TaskResult message from the specified reader or buffer, length delimited.
+         * Decodes a MultiAgentTask message from the specified reader or buffer, length delimited.
          * @function decodeDelimited
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
          * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {documentation.TaskResult} TaskResult
+         * @returns {documentation.MultiAgentTask} MultiAgentTask
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskResult.decodeDelimited = function decodeDelimited(reader) {
+        MultiAgentTask.decodeDelimited = function decodeDelimited(reader) {
             if (!(reader instanceof $Reader))
                 reader = new $Reader(reader);
             return this.decode(reader, reader.uint32());
         };
 
         /**
-         * Verifies a TaskResult message.
+         * Verifies a MultiAgentTask message.
          * @function verify
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        TaskResult.verify = function verify(message) {
+        MultiAgentTask.verify = function verify(message) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
             var properties = {};
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
-            if (message.projectId != null && message.hasOwnProperty("projectId")) {
-                properties._projectId = 1;
-                if (!$util.isString(message.projectId))
-                    return "projectId: string expected";
-            }
             if (message.repoId != null && message.hasOwnProperty("repoId"))
                 if (!$util.isString(message.repoId))
                     return "repoId: string expected";
+            if (message.taskType != null && message.hasOwnProperty("taskType"))
+                switch (message.taskType) {
+                default:
+                    return "taskType: enum value expected";
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                    break;
+                }
             if (message.added != null && message.hasOwnProperty("added")) {
                 if (!Array.isArray(message.added))
                     return "added: array expected";
@@ -8218,51 +8940,80 @@ $root.documentation = (function() {
                         return "errors." + error;
                 }
             }
+            if (message.installationId != null && message.hasOwnProperty("installationId"))
+                if (!$util.isString(message.installationId))
+                    return "installationId: string expected";
             return null;
         };
 
         /**
-         * Creates a TaskResult message from a plain object. Also converts values to their respective internal types.
+         * Creates a MultiAgentTask message from a plain object. Also converts values to their respective internal types.
          * @function fromObject
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
          * @param {Object.<string,*>} object Plain object
-         * @returns {documentation.TaskResult} TaskResult
+         * @returns {documentation.MultiAgentTask} MultiAgentTask
          */
-        TaskResult.fromObject = function fromObject(object) {
-            if (object instanceof $root.documentation.TaskResult)
+        MultiAgentTask.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.MultiAgentTask)
                 return object;
-            var message = new $root.documentation.TaskResult();
+            var message = new $root.documentation.MultiAgentTask();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
-            if (object.projectId != null)
-                message.projectId = String(object.projectId);
             if (object.repoId != null)
                 message.repoId = String(object.repoId);
+            switch (object.taskType) {
+            default:
+                if (typeof object.taskType === "number") {
+                    message.taskType = object.taskType;
+                    break;
+                }
+                break;
+            case "UNKNOWN_TASK":
+            case 0:
+                message.taskType = 0;
+                break;
+            case "INITIALIZE":
+            case 1:
+                message.taskType = 1;
+                break;
+            case "UPDATE":
+            case 2:
+                message.taskType = 2;
+                break;
+            case "REGENERATE":
+            case 3:
+                message.taskType = 3;
+                break;
+            case "VALIDATE":
+            case 4:
+                message.taskType = 4;
+                break;
+            }
             if (object.added) {
                 if (!Array.isArray(object.added))
-                    throw TypeError(".documentation.TaskResult.added: array expected");
+                    throw TypeError(".documentation.MultiAgentTask.added: array expected");
                 message.added = [];
                 for (var i = 0; i < object.added.length; ++i)
                     message.added[i] = String(object.added[i]);
             }
             if (object.modified) {
                 if (!Array.isArray(object.modified))
-                    throw TypeError(".documentation.TaskResult.modified: array expected");
+                    throw TypeError(".documentation.MultiAgentTask.modified: array expected");
                 message.modified = [];
                 for (var i = 0; i < object.modified.length; ++i) {
                     if (typeof object.modified[i] !== "object")
-                        throw TypeError(".documentation.TaskResult.modified: object expected");
+                        throw TypeError(".documentation.MultiAgentTask.modified: object expected");
                     message.modified[i] = $root.documentation.Node.fromObject(object.modified[i]);
                 }
             }
             if (object.deleted) {
                 if (!Array.isArray(object.deleted))
-                    throw TypeError(".documentation.TaskResult.deleted: array expected");
+                    throw TypeError(".documentation.MultiAgentTask.deleted: array expected");
                 message.deleted = [];
                 for (var i = 0; i < object.deleted.length; ++i) {
                     if (typeof object.deleted[i] !== "object")
-                        throw TypeError(".documentation.TaskResult.deleted: object expected");
+                        throw TypeError(".documentation.MultiAgentTask.deleted: object expected");
                     message.deleted[i] = $root.documentation.Node.fromObject(object.deleted[i]);
                 }
             }
@@ -8296,14 +9047,14 @@ $root.documentation = (function() {
             }
             if (object.commitMessage) {
                 if (!Array.isArray(object.commitMessage))
-                    throw TypeError(".documentation.TaskResult.commitMessage: array expected");
+                    throw TypeError(".documentation.MultiAgentTask.commitMessage: array expected");
                 message.commitMessage = [];
                 for (var i = 0; i < object.commitMessage.length; ++i)
                     message.commitMessage[i] = String(object.commitMessage[i]);
             }
             if (object.commitSha) {
                 if (!Array.isArray(object.commitSha))
-                    throw TypeError(".documentation.TaskResult.commitSha: array expected");
+                    throw TypeError(".documentation.MultiAgentTask.commitSha: array expected");
                 message.commitSha = [];
                 for (var i = 0; i < object.commitSha.length; ++i)
                     message.commitSha[i] = String(object.commitSha[i]);
@@ -8312,42 +9063,44 @@ $root.documentation = (function() {
                 message.pullRequestUrl = String(object.pullRequestUrl);
             if (object.startedAt != null) {
                 if (typeof object.startedAt !== "object")
-                    throw TypeError(".documentation.TaskResult.startedAt: object expected");
+                    throw TypeError(".documentation.MultiAgentTask.startedAt: object expected");
                 message.startedAt = $root.google.protobuf.Timestamp.fromObject(object.startedAt);
             }
             if (object.completedAt != null) {
                 if (typeof object.completedAt !== "object")
-                    throw TypeError(".documentation.TaskResult.completedAt: object expected");
+                    throw TypeError(".documentation.MultiAgentTask.completedAt: object expected");
                 message.completedAt = $root.google.protobuf.Timestamp.fromObject(object.completedAt);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
-                    throw TypeError(".documentation.TaskResult.repository: object expected");
+                    throw TypeError(".documentation.MultiAgentTask.repository: object expected");
                 message.repository = $root.documentation.Repository.fromObject(object.repository);
             }
             if (object.errors) {
                 if (!Array.isArray(object.errors))
-                    throw TypeError(".documentation.TaskResult.errors: array expected");
+                    throw TypeError(".documentation.MultiAgentTask.errors: array expected");
                 message.errors = [];
                 for (var i = 0; i < object.errors.length; ++i) {
                     if (typeof object.errors[i] !== "object")
-                        throw TypeError(".documentation.TaskResult.errors: object expected");
+                        throw TypeError(".documentation.MultiAgentTask.errors: object expected");
                     message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i]);
                 }
             }
+            if (object.installationId != null)
+                message.installationId = String(object.installationId);
             return message;
         };
 
         /**
-         * Creates a plain object from a TaskResult message. Also converts values to other types if specified.
+         * Creates a plain object from a MultiAgentTask message. Also converts values to other types if specified.
          * @function toObject
-         * @memberof documentation.TaskResult
+         * @memberof documentation.MultiAgentTask
          * @static
-         * @param {documentation.TaskResult} message TaskResult
+         * @param {documentation.MultiAgentTask} message MultiAgentTask
          * @param {$protobuf.IConversionOptions} [options] Conversion options
          * @returns {Object.<string,*>} Plain object
          */
-        TaskResult.toObject = function toObject(message, options) {
+        MultiAgentTask.toObject = function toObject(message, options) {
             if (!options)
                 options = {};
             var object = {};
@@ -8362,20 +9115,19 @@ $root.documentation = (function() {
             if (options.defaults) {
                 object.taskId = "";
                 object.repoId = "";
+                object.taskType = options.enums === String ? "UNKNOWN_TASK" : 0;
                 object.status = options.enums === String ? "SUCCESS" : 0;
                 object.startedAt = null;
                 object.completedAt = null;
                 object.repository = null;
+                object.installationId = "";
             }
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 object.taskId = message.taskId;
-            if (message.projectId != null && message.hasOwnProperty("projectId")) {
-                object.projectId = message.projectId;
-                if (options.oneofs)
-                    object._projectId = "projectId";
-            }
             if (message.repoId != null && message.hasOwnProperty("repoId"))
                 object.repoId = message.repoId;
+            if (message.taskType != null && message.hasOwnProperty("taskType"))
+                object.taskType = options.enums === String ? $root.documentation.TaskType[message.taskType] === undefined ? message.taskType : $root.documentation.TaskType[message.taskType] : message.taskType;
             if (message.added && message.added.length) {
                 object.added = [];
                 for (var j = 0; j < message.added.length; ++j)
@@ -8392,7 +9144,7 @@ $root.documentation = (function() {
                     object.deleted[j] = $root.documentation.Node.toObject(message.deleted[j], options);
             }
             if (message.status != null && message.hasOwnProperty("status"))
-                object.status = options.enums === String ? $root.documentation.TaskResult.TaskStatus[message.status] === undefined ? message.status : $root.documentation.TaskResult.TaskStatus[message.status] : message.status;
+                object.status = options.enums === String ? $root.documentation.MultiAgentTask.TaskStatus[message.status] === undefined ? message.status : $root.documentation.MultiAgentTask.TaskStatus[message.status] : message.status;
             if (message.commitMessage && message.commitMessage.length) {
                 object.commitMessage = [];
                 for (var j = 0; j < message.commitMessage.length; ++j)
@@ -8418,6 +9170,746 @@ $root.documentation = (function() {
                 object.errors = [];
                 for (var j = 0; j < message.errors.length; ++j)
                     object.errors[j] = $root.documentation.ErrorDetail.toObject(message.errors[j], options);
+            }
+            if (message.installationId != null && message.hasOwnProperty("installationId"))
+                object.installationId = message.installationId;
+            return object;
+        };
+
+        /**
+         * Converts this MultiAgentTask to JSON.
+         * @function toJSON
+         * @memberof documentation.MultiAgentTask
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        MultiAgentTask.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for MultiAgentTask
+         * @function getTypeUrl
+         * @memberof documentation.MultiAgentTask
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        MultiAgentTask.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.MultiAgentTask";
+        };
+
+        /**
+         * TaskStatus enum.
+         * @name documentation.MultiAgentTask.TaskStatus
+         * @enum {number}
+         * @property {number} SUCCESS=0 SUCCESS value
+         * @property {number} PARTIAL_SUCCESS=1 PARTIAL_SUCCESS value
+         * @property {number} FAILED=2 FAILED value
+         * @property {number} CANCELLED=3 CANCELLED value
+         * @property {number} TIMEOUT=4 TIMEOUT value
+         */
+        MultiAgentTask.TaskStatus = (function() {
+            var valuesById = {}, values = Object.create(valuesById);
+            values[valuesById[0] = "SUCCESS"] = 0;
+            values[valuesById[1] = "PARTIAL_SUCCESS"] = 1;
+            values[valuesById[2] = "FAILED"] = 2;
+            values[valuesById[3] = "CANCELLED"] = 3;
+            values[valuesById[4] = "TIMEOUT"] = 4;
+            return values;
+        })();
+
+        return MultiAgentTask;
+    })();
+
+    documentation.TaskResult = (function() {
+
+        /**
+         * Properties of a TaskResult.
+         * @memberof documentation
+         * @interface ITaskResult
+         * @property {string|null} [taskId] TaskResult taskId
+         * @property {string|null} [correlationId] TaskResult correlationId
+         * @property {string|null} [projectId] TaskResult projectId
+         * @property {string|null} [repoId] TaskResult repoId
+         * @property {documentation.TaskResult.TaskStatus|null} [status] TaskResult status
+         * @property {Array.<documentation.IDocumentationFile>|null} [generatedFiles] TaskResult generatedFiles
+         * @property {documentation.IGenerationStats|null} [stats] TaskResult stats
+         * @property {string|null} [commitMessage] TaskResult commitMessage
+         * @property {string|null} [commitSha] TaskResult commitSha
+         * @property {string|null} [pullRequestUrl] TaskResult pullRequestUrl
+         * @property {Array.<documentation.IErrorDetail>|null} [errors] TaskResult errors
+         * @property {Array.<string>|null} [warnings] TaskResult warnings
+         * @property {google.protobuf.ITimestamp|null} [startedAt] TaskResult startedAt
+         * @property {google.protobuf.ITimestamp|null} [completedAt] TaskResult completedAt
+         * @property {documentation.IRepository|null} [repository] TaskResult repository
+         * @property {string|null} [installationId] TaskResult installationId
+         * @property {documentation.ITaskWrapper|null} [originalTask] TaskResult originalTask
+         */
+
+        /**
+         * Constructs a new TaskResult.
+         * @memberof documentation
+         * @classdesc Represents a TaskResult.
+         * @implements ITaskResult
+         * @constructor
+         * @param {documentation.ITaskResult=} [properties] Properties to set
+         */
+        function TaskResult(properties) {
+            this.generatedFiles = [];
+            this.errors = [];
+            this.warnings = [];
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * TaskResult taskId.
+         * @member {string} taskId
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.taskId = "";
+
+        /**
+         * TaskResult correlationId.
+         * @member {string} correlationId
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.correlationId = "";
+
+        /**
+         * TaskResult projectId.
+         * @member {string|null|undefined} projectId
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.projectId = null;
+
+        /**
+         * TaskResult repoId.
+         * @member {string} repoId
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.repoId = "";
+
+        /**
+         * TaskResult status.
+         * @member {documentation.TaskResult.TaskStatus} status
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.status = 0;
+
+        /**
+         * TaskResult generatedFiles.
+         * @member {Array.<documentation.IDocumentationFile>} generatedFiles
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.generatedFiles = $util.emptyArray;
+
+        /**
+         * TaskResult stats.
+         * @member {documentation.IGenerationStats|null|undefined} stats
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.stats = null;
+
+        /**
+         * TaskResult commitMessage.
+         * @member {string} commitMessage
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.commitMessage = "";
+
+        /**
+         * TaskResult commitSha.
+         * @member {string} commitSha
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.commitSha = "";
+
+        /**
+         * TaskResult pullRequestUrl.
+         * @member {string} pullRequestUrl
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.pullRequestUrl = "";
+
+        /**
+         * TaskResult errors.
+         * @member {Array.<documentation.IErrorDetail>} errors
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.errors = $util.emptyArray;
+
+        /**
+         * TaskResult warnings.
+         * @member {Array.<string>} warnings
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.warnings = $util.emptyArray;
+
+        /**
+         * TaskResult startedAt.
+         * @member {google.protobuf.ITimestamp|null|undefined} startedAt
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.startedAt = null;
+
+        /**
+         * TaskResult completedAt.
+         * @member {google.protobuf.ITimestamp|null|undefined} completedAt
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.completedAt = null;
+
+        /**
+         * TaskResult repository.
+         * @member {documentation.IRepository|null|undefined} repository
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.repository = null;
+
+        /**
+         * TaskResult installationId.
+         * @member {string} installationId
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.installationId = "";
+
+        /**
+         * TaskResult originalTask.
+         * @member {documentation.ITaskWrapper|null|undefined} originalTask
+         * @memberof documentation.TaskResult
+         * @instance
+         */
+        TaskResult.prototype.originalTask = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(TaskResult.prototype, "_projectId", {
+            get: $util.oneOfGetter($oneOfFields = ["projectId"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(TaskResult.prototype, "_originalTask", {
+            get: $util.oneOfGetter($oneOfFields = ["originalTask"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new TaskResult instance using the specified properties.
+         * @function create
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {documentation.ITaskResult=} [properties] Properties to set
+         * @returns {documentation.TaskResult} TaskResult instance
+         */
+        TaskResult.create = function create(properties) {
+            return new TaskResult(properties);
+        };
+
+        /**
+         * Encodes the specified TaskResult message. Does not implicitly {@link documentation.TaskResult.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {documentation.ITaskResult} message TaskResult message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        TaskResult.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.taskId);
+            if (message.correlationId != null && Object.hasOwnProperty.call(message, "correlationId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.correlationId);
+            if (message.projectId != null && Object.hasOwnProperty.call(message, "projectId"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.projectId);
+            if (message.repoId != null && Object.hasOwnProperty.call(message, "repoId"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.repoId);
+            if (message.status != null && Object.hasOwnProperty.call(message, "status"))
+                writer.uint32(/* id 5, wireType 0 =*/40).int32(message.status);
+            if (message.generatedFiles != null && message.generatedFiles.length)
+                for (var i = 0; i < message.generatedFiles.length; ++i)
+                    $root.documentation.DocumentationFile.encode(message.generatedFiles[i], writer.uint32(/* id 6, wireType 2 =*/50).fork()).ldelim();
+            if (message.stats != null && Object.hasOwnProperty.call(message, "stats"))
+                $root.documentation.GenerationStats.encode(message.stats, writer.uint32(/* id 7, wireType 2 =*/58).fork()).ldelim();
+            if (message.commitMessage != null && Object.hasOwnProperty.call(message, "commitMessage"))
+                writer.uint32(/* id 8, wireType 2 =*/66).string(message.commitMessage);
+            if (message.commitSha != null && Object.hasOwnProperty.call(message, "commitSha"))
+                writer.uint32(/* id 9, wireType 2 =*/74).string(message.commitSha);
+            if (message.pullRequestUrl != null && Object.hasOwnProperty.call(message, "pullRequestUrl"))
+                writer.uint32(/* id 10, wireType 2 =*/82).string(message.pullRequestUrl);
+            if (message.errors != null && message.errors.length)
+                for (var i = 0; i < message.errors.length; ++i)
+                    $root.documentation.ErrorDetail.encode(message.errors[i], writer.uint32(/* id 11, wireType 2 =*/90).fork()).ldelim();
+            if (message.warnings != null && message.warnings.length)
+                for (var i = 0; i < message.warnings.length; ++i)
+                    writer.uint32(/* id 12, wireType 2 =*/98).string(message.warnings[i]);
+            if (message.startedAt != null && Object.hasOwnProperty.call(message, "startedAt"))
+                $root.google.protobuf.Timestamp.encode(message.startedAt, writer.uint32(/* id 13, wireType 2 =*/106).fork()).ldelim();
+            if (message.completedAt != null && Object.hasOwnProperty.call(message, "completedAt"))
+                $root.google.protobuf.Timestamp.encode(message.completedAt, writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
+            if (message.repository != null && Object.hasOwnProperty.call(message, "repository"))
+                $root.documentation.Repository.encode(message.repository, writer.uint32(/* id 15, wireType 2 =*/122).fork()).ldelim();
+            if (message.installationId != null && Object.hasOwnProperty.call(message, "installationId"))
+                writer.uint32(/* id 16, wireType 2 =*/130).string(message.installationId);
+            if (message.originalTask != null && Object.hasOwnProperty.call(message, "originalTask"))
+                $root.documentation.TaskWrapper.encode(message.originalTask, writer.uint32(/* id 17, wireType 2 =*/138).fork()).ldelim();
+            return writer;
+        };
+
+        /**
+         * Encodes the specified TaskResult message, length delimited. Does not implicitly {@link documentation.TaskResult.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {documentation.ITaskResult} message TaskResult message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        TaskResult.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a TaskResult message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.TaskResult} TaskResult
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        TaskResult.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskResult();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.taskId = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.correlationId = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.projectId = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.repoId = reader.string();
+                        break;
+                    }
+                case 5: {
+                        message.status = reader.int32();
+                        break;
+                    }
+                case 6: {
+                        if (!(message.generatedFiles && message.generatedFiles.length))
+                            message.generatedFiles = [];
+                        message.generatedFiles.push($root.documentation.DocumentationFile.decode(reader, reader.uint32()));
+                        break;
+                    }
+                case 7: {
+                        message.stats = $root.documentation.GenerationStats.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 8: {
+                        message.commitMessage = reader.string();
+                        break;
+                    }
+                case 9: {
+                        message.commitSha = reader.string();
+                        break;
+                    }
+                case 10: {
+                        message.pullRequestUrl = reader.string();
+                        break;
+                    }
+                case 11: {
+                        if (!(message.errors && message.errors.length))
+                            message.errors = [];
+                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32()));
+                        break;
+                    }
+                case 12: {
+                        if (!(message.warnings && message.warnings.length))
+                            message.warnings = [];
+                        message.warnings.push(reader.string());
+                        break;
+                    }
+                case 13: {
+                        message.startedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 14: {
+                        message.completedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 15: {
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 16: {
+                        message.installationId = reader.string();
+                        break;
+                    }
+                case 17: {
+                        message.originalTask = $root.documentation.TaskWrapper.decode(reader, reader.uint32());
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a TaskResult message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.TaskResult} TaskResult
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        TaskResult.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a TaskResult message.
+         * @function verify
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        TaskResult.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.taskId != null && message.hasOwnProperty("taskId"))
+                if (!$util.isString(message.taskId))
+                    return "taskId: string expected";
+            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
+                if (!$util.isString(message.correlationId))
+                    return "correlationId: string expected";
+            if (message.projectId != null && message.hasOwnProperty("projectId")) {
+                properties._projectId = 1;
+                if (!$util.isString(message.projectId))
+                    return "projectId: string expected";
+            }
+            if (message.repoId != null && message.hasOwnProperty("repoId"))
+                if (!$util.isString(message.repoId))
+                    return "repoId: string expected";
+            if (message.status != null && message.hasOwnProperty("status"))
+                switch (message.status) {
+                default:
+                    return "status: enum value expected";
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                case 4:
+                    break;
+                }
+            if (message.generatedFiles != null && message.hasOwnProperty("generatedFiles")) {
+                if (!Array.isArray(message.generatedFiles))
+                    return "generatedFiles: array expected";
+                for (var i = 0; i < message.generatedFiles.length; ++i) {
+                    var error = $root.documentation.DocumentationFile.verify(message.generatedFiles[i]);
+                    if (error)
+                        return "generatedFiles." + error;
+                }
+            }
+            if (message.stats != null && message.hasOwnProperty("stats")) {
+                var error = $root.documentation.GenerationStats.verify(message.stats);
+                if (error)
+                    return "stats." + error;
+            }
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
+                if (!$util.isString(message.commitMessage))
+                    return "commitMessage: string expected";
+            if (message.commitSha != null && message.hasOwnProperty("commitSha"))
+                if (!$util.isString(message.commitSha))
+                    return "commitSha: string expected";
+            if (message.pullRequestUrl != null && message.hasOwnProperty("pullRequestUrl"))
+                if (!$util.isString(message.pullRequestUrl))
+                    return "pullRequestUrl: string expected";
+            if (message.errors != null && message.hasOwnProperty("errors")) {
+                if (!Array.isArray(message.errors))
+                    return "errors: array expected";
+                for (var i = 0; i < message.errors.length; ++i) {
+                    var error = $root.documentation.ErrorDetail.verify(message.errors[i]);
+                    if (error)
+                        return "errors." + error;
+                }
+            }
+            if (message.warnings != null && message.hasOwnProperty("warnings")) {
+                if (!Array.isArray(message.warnings))
+                    return "warnings: array expected";
+                for (var i = 0; i < message.warnings.length; ++i)
+                    if (!$util.isString(message.warnings[i]))
+                        return "warnings: string[] expected";
+            }
+            if (message.startedAt != null && message.hasOwnProperty("startedAt")) {
+                var error = $root.google.protobuf.Timestamp.verify(message.startedAt);
+                if (error)
+                    return "startedAt." + error;
+            }
+            if (message.completedAt != null && message.hasOwnProperty("completedAt")) {
+                var error = $root.google.protobuf.Timestamp.verify(message.completedAt);
+                if (error)
+                    return "completedAt." + error;
+            }
+            if (message.repository != null && message.hasOwnProperty("repository")) {
+                var error = $root.documentation.Repository.verify(message.repository);
+                if (error)
+                    return "repository." + error;
+            }
+            if (message.installationId != null && message.hasOwnProperty("installationId"))
+                if (!$util.isString(message.installationId))
+                    return "installationId: string expected";
+            if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
+                properties._originalTask = 1;
+                {
+                    var error = $root.documentation.TaskWrapper.verify(message.originalTask);
+                    if (error)
+                        return "originalTask." + error;
+                }
+            }
+            return null;
+        };
+
+        /**
+         * Creates a TaskResult message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.TaskResult} TaskResult
+         */
+        TaskResult.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.TaskResult)
+                return object;
+            var message = new $root.documentation.TaskResult();
+            if (object.taskId != null)
+                message.taskId = String(object.taskId);
+            if (object.correlationId != null)
+                message.correlationId = String(object.correlationId);
+            if (object.projectId != null)
+                message.projectId = String(object.projectId);
+            if (object.repoId != null)
+                message.repoId = String(object.repoId);
+            switch (object.status) {
+            default:
+                if (typeof object.status === "number") {
+                    message.status = object.status;
+                    break;
+                }
+                break;
+            case "SUCCESS":
+            case 0:
+                message.status = 0;
+                break;
+            case "PARTIAL_SUCCESS":
+            case 1:
+                message.status = 1;
+                break;
+            case "FAILED":
+            case 2:
+                message.status = 2;
+                break;
+            case "CANCELLED":
+            case 3:
+                message.status = 3;
+                break;
+            case "TIMEOUT":
+            case 4:
+                message.status = 4;
+                break;
+            }
+            if (object.generatedFiles) {
+                if (!Array.isArray(object.generatedFiles))
+                    throw TypeError(".documentation.TaskResult.generatedFiles: array expected");
+                message.generatedFiles = [];
+                for (var i = 0; i < object.generatedFiles.length; ++i) {
+                    if (typeof object.generatedFiles[i] !== "object")
+                        throw TypeError(".documentation.TaskResult.generatedFiles: object expected");
+                    message.generatedFiles[i] = $root.documentation.DocumentationFile.fromObject(object.generatedFiles[i]);
+                }
+            }
+            if (object.stats != null) {
+                if (typeof object.stats !== "object")
+                    throw TypeError(".documentation.TaskResult.stats: object expected");
+                message.stats = $root.documentation.GenerationStats.fromObject(object.stats);
+            }
+            if (object.commitMessage != null)
+                message.commitMessage = String(object.commitMessage);
+            if (object.commitSha != null)
+                message.commitSha = String(object.commitSha);
+            if (object.pullRequestUrl != null)
+                message.pullRequestUrl = String(object.pullRequestUrl);
+            if (object.errors) {
+                if (!Array.isArray(object.errors))
+                    throw TypeError(".documentation.TaskResult.errors: array expected");
+                message.errors = [];
+                for (var i = 0; i < object.errors.length; ++i) {
+                    if (typeof object.errors[i] !== "object")
+                        throw TypeError(".documentation.TaskResult.errors: object expected");
+                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i]);
+                }
+            }
+            if (object.warnings) {
+                if (!Array.isArray(object.warnings))
+                    throw TypeError(".documentation.TaskResult.warnings: array expected");
+                message.warnings = [];
+                for (var i = 0; i < object.warnings.length; ++i)
+                    message.warnings[i] = String(object.warnings[i]);
+            }
+            if (object.startedAt != null) {
+                if (typeof object.startedAt !== "object")
+                    throw TypeError(".documentation.TaskResult.startedAt: object expected");
+                message.startedAt = $root.google.protobuf.Timestamp.fromObject(object.startedAt);
+            }
+            if (object.completedAt != null) {
+                if (typeof object.completedAt !== "object")
+                    throw TypeError(".documentation.TaskResult.completedAt: object expected");
+                message.completedAt = $root.google.protobuf.Timestamp.fromObject(object.completedAt);
+            }
+            if (object.repository != null) {
+                if (typeof object.repository !== "object")
+                    throw TypeError(".documentation.TaskResult.repository: object expected");
+                message.repository = $root.documentation.Repository.fromObject(object.repository);
+            }
+            if (object.installationId != null)
+                message.installationId = String(object.installationId);
+            if (object.originalTask != null) {
+                if (typeof object.originalTask !== "object")
+                    throw TypeError(".documentation.TaskResult.originalTask: object expected");
+                message.originalTask = $root.documentation.TaskWrapper.fromObject(object.originalTask);
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a TaskResult message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.TaskResult
+         * @static
+         * @param {documentation.TaskResult} message TaskResult
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        TaskResult.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.arrays || options.defaults) {
+                object.generatedFiles = [];
+                object.errors = [];
+                object.warnings = [];
+            }
+            if (options.defaults) {
+                object.taskId = "";
+                object.correlationId = "";
+                object.repoId = "";
+                object.status = options.enums === String ? "SUCCESS" : 0;
+                object.stats = null;
+                object.commitMessage = "";
+                object.commitSha = "";
+                object.pullRequestUrl = "";
+                object.startedAt = null;
+                object.completedAt = null;
+                object.repository = null;
+                object.installationId = "";
+            }
+            if (message.taskId != null && message.hasOwnProperty("taskId"))
+                object.taskId = message.taskId;
+            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
+                object.correlationId = message.correlationId;
+            if (message.projectId != null && message.hasOwnProperty("projectId")) {
+                object.projectId = message.projectId;
+                if (options.oneofs)
+                    object._projectId = "projectId";
+            }
+            if (message.repoId != null && message.hasOwnProperty("repoId"))
+                object.repoId = message.repoId;
+            if (message.status != null && message.hasOwnProperty("status"))
+                object.status = options.enums === String ? $root.documentation.TaskResult.TaskStatus[message.status] === undefined ? message.status : $root.documentation.TaskResult.TaskStatus[message.status] : message.status;
+            if (message.generatedFiles && message.generatedFiles.length) {
+                object.generatedFiles = [];
+                for (var j = 0; j < message.generatedFiles.length; ++j)
+                    object.generatedFiles[j] = $root.documentation.DocumentationFile.toObject(message.generatedFiles[j], options);
+            }
+            if (message.stats != null && message.hasOwnProperty("stats"))
+                object.stats = $root.documentation.GenerationStats.toObject(message.stats, options);
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
+                object.commitMessage = message.commitMessage;
+            if (message.commitSha != null && message.hasOwnProperty("commitSha"))
+                object.commitSha = message.commitSha;
+            if (message.pullRequestUrl != null && message.hasOwnProperty("pullRequestUrl"))
+                object.pullRequestUrl = message.pullRequestUrl;
+            if (message.errors && message.errors.length) {
+                object.errors = [];
+                for (var j = 0; j < message.errors.length; ++j)
+                    object.errors[j] = $root.documentation.ErrorDetail.toObject(message.errors[j], options);
+            }
+            if (message.warnings && message.warnings.length) {
+                object.warnings = [];
+                for (var j = 0; j < message.warnings.length; ++j)
+                    object.warnings[j] = message.warnings[j];
+            }
+            if (message.startedAt != null && message.hasOwnProperty("startedAt"))
+                object.startedAt = $root.google.protobuf.Timestamp.toObject(message.startedAt, options);
+            if (message.completedAt != null && message.hasOwnProperty("completedAt"))
+                object.completedAt = $root.google.protobuf.Timestamp.toObject(message.completedAt, options);
+            if (message.repository != null && message.hasOwnProperty("repository"))
+                object.repository = $root.documentation.Repository.toObject(message.repository, options);
+            if (message.installationId != null && message.hasOwnProperty("installationId"))
+                object.installationId = message.installationId;
+            if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
+                object.originalTask = $root.documentation.TaskWrapper.toObject(message.originalTask, options);
+                if (options.oneofs)
+                    object._originalTask = "originalTask";
             }
             return object;
         };
@@ -11579,6 +13071,2038 @@ $root.documentation = (function() {
         })();
 
         return InstallationEvent;
+    })();
+
+    documentation.FileToCommit = (function() {
+
+        /**
+         * Properties of a FileToCommit.
+         * @memberof documentation
+         * @interface IFileToCommit
+         * @property {string|null} [path] FileToCommit path
+         * @property {string|null} [content] FileToCommit content
+         * @property {string|null} [encoding] FileToCommit encoding
+         * @property {boolean|null} [createIfMissing] FileToCommit createIfMissing
+         * @property {string|null} [sha] FileToCommit sha
+         */
+
+        /**
+         * Constructs a new FileToCommit.
+         * @memberof documentation
+         * @classdesc Represents a FileToCommit.
+         * @implements IFileToCommit
+         * @constructor
+         * @param {documentation.IFileToCommit=} [properties] Properties to set
+         */
+        function FileToCommit(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * FileToCommit path.
+         * @member {string} path
+         * @memberof documentation.FileToCommit
+         * @instance
+         */
+        FileToCommit.prototype.path = "";
+
+        /**
+         * FileToCommit content.
+         * @member {string} content
+         * @memberof documentation.FileToCommit
+         * @instance
+         */
+        FileToCommit.prototype.content = "";
+
+        /**
+         * FileToCommit encoding.
+         * @member {string} encoding
+         * @memberof documentation.FileToCommit
+         * @instance
+         */
+        FileToCommit.prototype.encoding = "";
+
+        /**
+         * FileToCommit createIfMissing.
+         * @member {boolean} createIfMissing
+         * @memberof documentation.FileToCommit
+         * @instance
+         */
+        FileToCommit.prototype.createIfMissing = false;
+
+        /**
+         * FileToCommit sha.
+         * @member {string|null|undefined} sha
+         * @memberof documentation.FileToCommit
+         * @instance
+         */
+        FileToCommit.prototype.sha = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(FileToCommit.prototype, "_sha", {
+            get: $util.oneOfGetter($oneOfFields = ["sha"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new FileToCommit instance using the specified properties.
+         * @function create
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {documentation.IFileToCommit=} [properties] Properties to set
+         * @returns {documentation.FileToCommit} FileToCommit instance
+         */
+        FileToCommit.create = function create(properties) {
+            return new FileToCommit(properties);
+        };
+
+        /**
+         * Encodes the specified FileToCommit message. Does not implicitly {@link documentation.FileToCommit.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {documentation.IFileToCommit} message FileToCommit message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FileToCommit.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.path != null && Object.hasOwnProperty.call(message, "path"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.path);
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.content);
+            if (message.encoding != null && Object.hasOwnProperty.call(message, "encoding"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.encoding);
+            if (message.createIfMissing != null && Object.hasOwnProperty.call(message, "createIfMissing"))
+                writer.uint32(/* id 4, wireType 0 =*/32).bool(message.createIfMissing);
+            if (message.sha != null && Object.hasOwnProperty.call(message, "sha"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.sha);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified FileToCommit message, length delimited. Does not implicitly {@link documentation.FileToCommit.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {documentation.IFileToCommit} message FileToCommit message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FileToCommit.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a FileToCommit message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.FileToCommit} FileToCommit
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FileToCommit.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.FileToCommit();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.path = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.content = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.encoding = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.createIfMissing = reader.bool();
+                        break;
+                    }
+                case 5: {
+                        message.sha = reader.string();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a FileToCommit message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.FileToCommit} FileToCommit
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FileToCommit.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a FileToCommit message.
+         * @function verify
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        FileToCommit.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.path != null && message.hasOwnProperty("path"))
+                if (!$util.isString(message.path))
+                    return "path: string expected";
+            if (message.content != null && message.hasOwnProperty("content"))
+                if (!$util.isString(message.content))
+                    return "content: string expected";
+            if (message.encoding != null && message.hasOwnProperty("encoding"))
+                if (!$util.isString(message.encoding))
+                    return "encoding: string expected";
+            if (message.createIfMissing != null && message.hasOwnProperty("createIfMissing"))
+                if (typeof message.createIfMissing !== "boolean")
+                    return "createIfMissing: boolean expected";
+            if (message.sha != null && message.hasOwnProperty("sha")) {
+                properties._sha = 1;
+                if (!$util.isString(message.sha))
+                    return "sha: string expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a FileToCommit message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.FileToCommit} FileToCommit
+         */
+        FileToCommit.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.FileToCommit)
+                return object;
+            var message = new $root.documentation.FileToCommit();
+            if (object.path != null)
+                message.path = String(object.path);
+            if (object.content != null)
+                message.content = String(object.content);
+            if (object.encoding != null)
+                message.encoding = String(object.encoding);
+            if (object.createIfMissing != null)
+                message.createIfMissing = Boolean(object.createIfMissing);
+            if (object.sha != null)
+                message.sha = String(object.sha);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a FileToCommit message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {documentation.FileToCommit} message FileToCommit
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        FileToCommit.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.defaults) {
+                object.path = "";
+                object.content = "";
+                object.encoding = "";
+                object.createIfMissing = false;
+            }
+            if (message.path != null && message.hasOwnProperty("path"))
+                object.path = message.path;
+            if (message.content != null && message.hasOwnProperty("content"))
+                object.content = message.content;
+            if (message.encoding != null && message.hasOwnProperty("encoding"))
+                object.encoding = message.encoding;
+            if (message.createIfMissing != null && message.hasOwnProperty("createIfMissing"))
+                object.createIfMissing = message.createIfMissing;
+            if (message.sha != null && message.hasOwnProperty("sha")) {
+                object.sha = message.sha;
+                if (options.oneofs)
+                    object._sha = "sha";
+            }
+            return object;
+        };
+
+        /**
+         * Converts this FileToCommit to JSON.
+         * @function toJSON
+         * @memberof documentation.FileToCommit
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        FileToCommit.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for FileToCommit
+         * @function getTypeUrl
+         * @memberof documentation.FileToCommit
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        FileToCommit.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.FileToCommit";
+        };
+
+        return FileToCommit;
+    })();
+
+    documentation.CommitStrategy = (function() {
+
+        /**
+         * Properties of a CommitStrategy.
+         * @memberof documentation
+         * @interface ICommitStrategy
+         * @property {documentation.CommitStrategy.Mode|null} [mode] CommitStrategy mode
+         * @property {string|null} [prTitle] CommitStrategy prTitle
+         * @property {string|null} [prBody] CommitStrategy prBody
+         * @property {Array.<string>|null} [prLabels] CommitStrategy prLabels
+         * @property {string|null} [baseBranch] CommitStrategy baseBranch
+         * @property {string|null} [headBranch] CommitStrategy headBranch
+         */
+
+        /**
+         * Constructs a new CommitStrategy.
+         * @memberof documentation
+         * @classdesc Represents a CommitStrategy.
+         * @implements ICommitStrategy
+         * @constructor
+         * @param {documentation.ICommitStrategy=} [properties] Properties to set
+         */
+        function CommitStrategy(properties) {
+            this.prLabels = [];
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * CommitStrategy mode.
+         * @member {documentation.CommitStrategy.Mode} mode
+         * @memberof documentation.CommitStrategy
+         * @instance
+         */
+        CommitStrategy.prototype.mode = 0;
+
+        /**
+         * CommitStrategy prTitle.
+         * @member {string|null|undefined} prTitle
+         * @memberof documentation.CommitStrategy
+         * @instance
+         */
+        CommitStrategy.prototype.prTitle = null;
+
+        /**
+         * CommitStrategy prBody.
+         * @member {string|null|undefined} prBody
+         * @memberof documentation.CommitStrategy
+         * @instance
+         */
+        CommitStrategy.prototype.prBody = null;
+
+        /**
+         * CommitStrategy prLabels.
+         * @member {Array.<string>} prLabels
+         * @memberof documentation.CommitStrategy
+         * @instance
+         */
+        CommitStrategy.prototype.prLabels = $util.emptyArray;
+
+        /**
+         * CommitStrategy baseBranch.
+         * @member {string|null|undefined} baseBranch
+         * @memberof documentation.CommitStrategy
+         * @instance
+         */
+        CommitStrategy.prototype.baseBranch = null;
+
+        /**
+         * CommitStrategy headBranch.
+         * @member {string|null|undefined} headBranch
+         * @memberof documentation.CommitStrategy
+         * @instance
+         */
+        CommitStrategy.prototype.headBranch = null;
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(CommitStrategy.prototype, "_prTitle", {
+            get: $util.oneOfGetter($oneOfFields = ["prTitle"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(CommitStrategy.prototype, "_prBody", {
+            get: $util.oneOfGetter($oneOfFields = ["prBody"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(CommitStrategy.prototype, "_baseBranch", {
+            get: $util.oneOfGetter($oneOfFields = ["baseBranch"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(CommitStrategy.prototype, "_headBranch", {
+            get: $util.oneOfGetter($oneOfFields = ["headBranch"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new CommitStrategy instance using the specified properties.
+         * @function create
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {documentation.ICommitStrategy=} [properties] Properties to set
+         * @returns {documentation.CommitStrategy} CommitStrategy instance
+         */
+        CommitStrategy.create = function create(properties) {
+            return new CommitStrategy(properties);
+        };
+
+        /**
+         * Encodes the specified CommitStrategy message. Does not implicitly {@link documentation.CommitStrategy.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {documentation.ICommitStrategy} message CommitStrategy message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CommitStrategy.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.mode != null && Object.hasOwnProperty.call(message, "mode"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int32(message.mode);
+            if (message.prTitle != null && Object.hasOwnProperty.call(message, "prTitle"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.prTitle);
+            if (message.prBody != null && Object.hasOwnProperty.call(message, "prBody"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.prBody);
+            if (message.prLabels != null && message.prLabels.length)
+                for (var i = 0; i < message.prLabels.length; ++i)
+                    writer.uint32(/* id 4, wireType 2 =*/34).string(message.prLabels[i]);
+            if (message.baseBranch != null && Object.hasOwnProperty.call(message, "baseBranch"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.baseBranch);
+            if (message.headBranch != null && Object.hasOwnProperty.call(message, "headBranch"))
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.headBranch);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified CommitStrategy message, length delimited. Does not implicitly {@link documentation.CommitStrategy.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {documentation.ICommitStrategy} message CommitStrategy message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CommitStrategy.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a CommitStrategy message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.CommitStrategy} CommitStrategy
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CommitStrategy.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CommitStrategy();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.mode = reader.int32();
+                        break;
+                    }
+                case 2: {
+                        message.prTitle = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.prBody = reader.string();
+                        break;
+                    }
+                case 4: {
+                        if (!(message.prLabels && message.prLabels.length))
+                            message.prLabels = [];
+                        message.prLabels.push(reader.string());
+                        break;
+                    }
+                case 5: {
+                        message.baseBranch = reader.string();
+                        break;
+                    }
+                case 6: {
+                        message.headBranch = reader.string();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a CommitStrategy message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.CommitStrategy} CommitStrategy
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CommitStrategy.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a CommitStrategy message.
+         * @function verify
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        CommitStrategy.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.mode != null && message.hasOwnProperty("mode"))
+                switch (message.mode) {
+                default:
+                    return "mode: enum value expected";
+                case 0:
+                case 1:
+                    break;
+                }
+            if (message.prTitle != null && message.hasOwnProperty("prTitle")) {
+                properties._prTitle = 1;
+                if (!$util.isString(message.prTitle))
+                    return "prTitle: string expected";
+            }
+            if (message.prBody != null && message.hasOwnProperty("prBody")) {
+                properties._prBody = 1;
+                if (!$util.isString(message.prBody))
+                    return "prBody: string expected";
+            }
+            if (message.prLabels != null && message.hasOwnProperty("prLabels")) {
+                if (!Array.isArray(message.prLabels))
+                    return "prLabels: array expected";
+                for (var i = 0; i < message.prLabels.length; ++i)
+                    if (!$util.isString(message.prLabels[i]))
+                        return "prLabels: string[] expected";
+            }
+            if (message.baseBranch != null && message.hasOwnProperty("baseBranch")) {
+                properties._baseBranch = 1;
+                if (!$util.isString(message.baseBranch))
+                    return "baseBranch: string expected";
+            }
+            if (message.headBranch != null && message.hasOwnProperty("headBranch")) {
+                properties._headBranch = 1;
+                if (!$util.isString(message.headBranch))
+                    return "headBranch: string expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a CommitStrategy message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.CommitStrategy} CommitStrategy
+         */
+        CommitStrategy.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.CommitStrategy)
+                return object;
+            var message = new $root.documentation.CommitStrategy();
+            switch (object.mode) {
+            default:
+                if (typeof object.mode === "number") {
+                    message.mode = object.mode;
+                    break;
+                }
+                break;
+            case "DIRECT_PUSH":
+            case 0:
+                message.mode = 0;
+                break;
+            case "CREATE_PR":
+            case 1:
+                message.mode = 1;
+                break;
+            }
+            if (object.prTitle != null)
+                message.prTitle = String(object.prTitle);
+            if (object.prBody != null)
+                message.prBody = String(object.prBody);
+            if (object.prLabels) {
+                if (!Array.isArray(object.prLabels))
+                    throw TypeError(".documentation.CommitStrategy.prLabels: array expected");
+                message.prLabels = [];
+                for (var i = 0; i < object.prLabels.length; ++i)
+                    message.prLabels[i] = String(object.prLabels[i]);
+            }
+            if (object.baseBranch != null)
+                message.baseBranch = String(object.baseBranch);
+            if (object.headBranch != null)
+                message.headBranch = String(object.headBranch);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a CommitStrategy message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {documentation.CommitStrategy} message CommitStrategy
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        CommitStrategy.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.prLabels = [];
+            if (options.defaults)
+                object.mode = options.enums === String ? "DIRECT_PUSH" : 0;
+            if (message.mode != null && message.hasOwnProperty("mode"))
+                object.mode = options.enums === String ? $root.documentation.CommitStrategy.Mode[message.mode] === undefined ? message.mode : $root.documentation.CommitStrategy.Mode[message.mode] : message.mode;
+            if (message.prTitle != null && message.hasOwnProperty("prTitle")) {
+                object.prTitle = message.prTitle;
+                if (options.oneofs)
+                    object._prTitle = "prTitle";
+            }
+            if (message.prBody != null && message.hasOwnProperty("prBody")) {
+                object.prBody = message.prBody;
+                if (options.oneofs)
+                    object._prBody = "prBody";
+            }
+            if (message.prLabels && message.prLabels.length) {
+                object.prLabels = [];
+                for (var j = 0; j < message.prLabels.length; ++j)
+                    object.prLabels[j] = message.prLabels[j];
+            }
+            if (message.baseBranch != null && message.hasOwnProperty("baseBranch")) {
+                object.baseBranch = message.baseBranch;
+                if (options.oneofs)
+                    object._baseBranch = "baseBranch";
+            }
+            if (message.headBranch != null && message.hasOwnProperty("headBranch")) {
+                object.headBranch = message.headBranch;
+                if (options.oneofs)
+                    object._headBranch = "headBranch";
+            }
+            return object;
+        };
+
+        /**
+         * Converts this CommitStrategy to JSON.
+         * @function toJSON
+         * @memberof documentation.CommitStrategy
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        CommitStrategy.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for CommitStrategy
+         * @function getTypeUrl
+         * @memberof documentation.CommitStrategy
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        CommitStrategy.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.CommitStrategy";
+        };
+
+        /**
+         * Mode enum.
+         * @name documentation.CommitStrategy.Mode
+         * @enum {number}
+         * @property {number} DIRECT_PUSH=0 DIRECT_PUSH value
+         * @property {number} CREATE_PR=1 CREATE_PR value
+         */
+        CommitStrategy.Mode = (function() {
+            var valuesById = {}, values = Object.create(valuesById);
+            values[valuesById[0] = "DIRECT_PUSH"] = 0;
+            values[valuesById[1] = "CREATE_PR"] = 1;
+            return values;
+        })();
+
+        return CommitStrategy;
+    })();
+
+    documentation.DocumentationCommitRequest = (function() {
+
+        /**
+         * Properties of a DocumentationCommitRequest.
+         * @memberof documentation
+         * @interface IDocumentationCommitRequest
+         * @property {string|null} [taskId] DocumentationCommitRequest taskId
+         * @property {string|null} [correlationId] DocumentationCommitRequest correlationId
+         * @property {documentation.IInstallation|null} [installation] DocumentationCommitRequest installation
+         * @property {documentation.IRepository|null} [repository] DocumentationCommitRequest repository
+         * @property {documentation.ICommitStrategy|null} [strategy] DocumentationCommitRequest strategy
+         * @property {string|null} [commitMessage] DocumentationCommitRequest commitMessage
+         * @property {string|null} [idempotencyKey] DocumentationCommitRequest idempotencyKey
+         * @property {Array.<documentation.IFileToCommit>|null} [files] DocumentationCommitRequest files
+         * @property {Object.<string,string>|null} [labels] DocumentationCommitRequest labels
+         */
+
+        /**
+         * Constructs a new DocumentationCommitRequest.
+         * @memberof documentation
+         * @classdesc Represents a DocumentationCommitRequest.
+         * @implements IDocumentationCommitRequest
+         * @constructor
+         * @param {documentation.IDocumentationCommitRequest=} [properties] Properties to set
+         */
+        function DocumentationCommitRequest(properties) {
+            this.files = [];
+            this.labels = {};
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * DocumentationCommitRequest taskId.
+         * @member {string} taskId
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.taskId = "";
+
+        /**
+         * DocumentationCommitRequest correlationId.
+         * @member {string} correlationId
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.correlationId = "";
+
+        /**
+         * DocumentationCommitRequest installation.
+         * @member {documentation.IInstallation|null|undefined} installation
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.installation = null;
+
+        /**
+         * DocumentationCommitRequest repository.
+         * @member {documentation.IRepository|null|undefined} repository
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.repository = null;
+
+        /**
+         * DocumentationCommitRequest strategy.
+         * @member {documentation.ICommitStrategy|null|undefined} strategy
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.strategy = null;
+
+        /**
+         * DocumentationCommitRequest commitMessage.
+         * @member {string} commitMessage
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.commitMessage = "";
+
+        /**
+         * DocumentationCommitRequest idempotencyKey.
+         * @member {string} idempotencyKey
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.idempotencyKey = "";
+
+        /**
+         * DocumentationCommitRequest files.
+         * @member {Array.<documentation.IFileToCommit>} files
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.files = $util.emptyArray;
+
+        /**
+         * DocumentationCommitRequest labels.
+         * @member {Object.<string,string>} labels
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         */
+        DocumentationCommitRequest.prototype.labels = $util.emptyObject;
+
+        /**
+         * Creates a new DocumentationCommitRequest instance using the specified properties.
+         * @function create
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {documentation.IDocumentationCommitRequest=} [properties] Properties to set
+         * @returns {documentation.DocumentationCommitRequest} DocumentationCommitRequest instance
+         */
+        DocumentationCommitRequest.create = function create(properties) {
+            return new DocumentationCommitRequest(properties);
+        };
+
+        /**
+         * Encodes the specified DocumentationCommitRequest message. Does not implicitly {@link documentation.DocumentationCommitRequest.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {documentation.IDocumentationCommitRequest} message DocumentationCommitRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        DocumentationCommitRequest.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.taskId);
+            if (message.correlationId != null && Object.hasOwnProperty.call(message, "correlationId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.correlationId);
+            if (message.installation != null && Object.hasOwnProperty.call(message, "installation"))
+                $root.documentation.Installation.encode(message.installation, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
+            if (message.repository != null && Object.hasOwnProperty.call(message, "repository"))
+                $root.documentation.Repository.encode(message.repository, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+            if (message.strategy != null && Object.hasOwnProperty.call(message, "strategy"))
+                $root.documentation.CommitStrategy.encode(message.strategy, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+            if (message.commitMessage != null && Object.hasOwnProperty.call(message, "commitMessage"))
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.commitMessage);
+            if (message.idempotencyKey != null && Object.hasOwnProperty.call(message, "idempotencyKey"))
+                writer.uint32(/* id 7, wireType 2 =*/58).string(message.idempotencyKey);
+            if (message.files != null && message.files.length)
+                for (var i = 0; i < message.files.length; ++i)
+                    $root.documentation.FileToCommit.encode(message.files[i], writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+            if (message.labels != null && Object.hasOwnProperty.call(message, "labels"))
+                for (var keys = Object.keys(message.labels), i = 0; i < keys.length; ++i)
+                    writer.uint32(/* id 9, wireType 2 =*/74).fork().uint32(/* id 1, wireType 2 =*/10).string(keys[i]).uint32(/* id 2, wireType 2 =*/18).string(message.labels[keys[i]]).ldelim();
+            return writer;
+        };
+
+        /**
+         * Encodes the specified DocumentationCommitRequest message, length delimited. Does not implicitly {@link documentation.DocumentationCommitRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {documentation.IDocumentationCommitRequest} message DocumentationCommitRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        DocumentationCommitRequest.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a DocumentationCommitRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.DocumentationCommitRequest} DocumentationCommitRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        DocumentationCommitRequest.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.DocumentationCommitRequest(), key, value;
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.taskId = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.correlationId = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 4: {
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 5: {
+                        message.strategy = $root.documentation.CommitStrategy.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 6: {
+                        message.commitMessage = reader.string();
+                        break;
+                    }
+                case 7: {
+                        message.idempotencyKey = reader.string();
+                        break;
+                    }
+                case 8: {
+                        if (!(message.files && message.files.length))
+                            message.files = [];
+                        message.files.push($root.documentation.FileToCommit.decode(reader, reader.uint32()));
+                        break;
+                    }
+                case 9: {
+                        if (message.labels === $util.emptyObject)
+                            message.labels = {};
+                        var end2 = reader.uint32() + reader.pos;
+                        key = "";
+                        value = "";
+                        while (reader.pos < end2) {
+                            var tag2 = reader.uint32();
+                            switch (tag2 >>> 3) {
+                            case 1:
+                                key = reader.string();
+                                break;
+                            case 2:
+                                value = reader.string();
+                                break;
+                            default:
+                                reader.skipType(tag2 & 7);
+                                break;
+                            }
+                        }
+                        message.labels[key] = value;
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a DocumentationCommitRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.DocumentationCommitRequest} DocumentationCommitRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        DocumentationCommitRequest.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a DocumentationCommitRequest message.
+         * @function verify
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        DocumentationCommitRequest.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (message.taskId != null && message.hasOwnProperty("taskId"))
+                if (!$util.isString(message.taskId))
+                    return "taskId: string expected";
+            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
+                if (!$util.isString(message.correlationId))
+                    return "correlationId: string expected";
+            if (message.installation != null && message.hasOwnProperty("installation")) {
+                var error = $root.documentation.Installation.verify(message.installation);
+                if (error)
+                    return "installation." + error;
+            }
+            if (message.repository != null && message.hasOwnProperty("repository")) {
+                var error = $root.documentation.Repository.verify(message.repository);
+                if (error)
+                    return "repository." + error;
+            }
+            if (message.strategy != null && message.hasOwnProperty("strategy")) {
+                var error = $root.documentation.CommitStrategy.verify(message.strategy);
+                if (error)
+                    return "strategy." + error;
+            }
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
+                if (!$util.isString(message.commitMessage))
+                    return "commitMessage: string expected";
+            if (message.idempotencyKey != null && message.hasOwnProperty("idempotencyKey"))
+                if (!$util.isString(message.idempotencyKey))
+                    return "idempotencyKey: string expected";
+            if (message.files != null && message.hasOwnProperty("files")) {
+                if (!Array.isArray(message.files))
+                    return "files: array expected";
+                for (var i = 0; i < message.files.length; ++i) {
+                    var error = $root.documentation.FileToCommit.verify(message.files[i]);
+                    if (error)
+                        return "files." + error;
+                }
+            }
+            if (message.labels != null && message.hasOwnProperty("labels")) {
+                if (!$util.isObject(message.labels))
+                    return "labels: object expected";
+                var key = Object.keys(message.labels);
+                for (var i = 0; i < key.length; ++i)
+                    if (!$util.isString(message.labels[key[i]]))
+                        return "labels: string{k:string} expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a DocumentationCommitRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.DocumentationCommitRequest} DocumentationCommitRequest
+         */
+        DocumentationCommitRequest.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.DocumentationCommitRequest)
+                return object;
+            var message = new $root.documentation.DocumentationCommitRequest();
+            if (object.taskId != null)
+                message.taskId = String(object.taskId);
+            if (object.correlationId != null)
+                message.correlationId = String(object.correlationId);
+            if (object.installation != null) {
+                if (typeof object.installation !== "object")
+                    throw TypeError(".documentation.DocumentationCommitRequest.installation: object expected");
+                message.installation = $root.documentation.Installation.fromObject(object.installation);
+            }
+            if (object.repository != null) {
+                if (typeof object.repository !== "object")
+                    throw TypeError(".documentation.DocumentationCommitRequest.repository: object expected");
+                message.repository = $root.documentation.Repository.fromObject(object.repository);
+            }
+            if (object.strategy != null) {
+                if (typeof object.strategy !== "object")
+                    throw TypeError(".documentation.DocumentationCommitRequest.strategy: object expected");
+                message.strategy = $root.documentation.CommitStrategy.fromObject(object.strategy);
+            }
+            if (object.commitMessage != null)
+                message.commitMessage = String(object.commitMessage);
+            if (object.idempotencyKey != null)
+                message.idempotencyKey = String(object.idempotencyKey);
+            if (object.files) {
+                if (!Array.isArray(object.files))
+                    throw TypeError(".documentation.DocumentationCommitRequest.files: array expected");
+                message.files = [];
+                for (var i = 0; i < object.files.length; ++i) {
+                    if (typeof object.files[i] !== "object")
+                        throw TypeError(".documentation.DocumentationCommitRequest.files: object expected");
+                    message.files[i] = $root.documentation.FileToCommit.fromObject(object.files[i]);
+                }
+            }
+            if (object.labels) {
+                if (typeof object.labels !== "object")
+                    throw TypeError(".documentation.DocumentationCommitRequest.labels: object expected");
+                message.labels = {};
+                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i)
+                    message.labels[keys[i]] = String(object.labels[keys[i]]);
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a DocumentationCommitRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {documentation.DocumentationCommitRequest} message DocumentationCommitRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        DocumentationCommitRequest.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.arrays || options.defaults)
+                object.files = [];
+            if (options.objects || options.defaults)
+                object.labels = {};
+            if (options.defaults) {
+                object.taskId = "";
+                object.correlationId = "";
+                object.installation = null;
+                object.repository = null;
+                object.strategy = null;
+                object.commitMessage = "";
+                object.idempotencyKey = "";
+            }
+            if (message.taskId != null && message.hasOwnProperty("taskId"))
+                object.taskId = message.taskId;
+            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
+                object.correlationId = message.correlationId;
+            if (message.installation != null && message.hasOwnProperty("installation"))
+                object.installation = $root.documentation.Installation.toObject(message.installation, options);
+            if (message.repository != null && message.hasOwnProperty("repository"))
+                object.repository = $root.documentation.Repository.toObject(message.repository, options);
+            if (message.strategy != null && message.hasOwnProperty("strategy"))
+                object.strategy = $root.documentation.CommitStrategy.toObject(message.strategy, options);
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
+                object.commitMessage = message.commitMessage;
+            if (message.idempotencyKey != null && message.hasOwnProperty("idempotencyKey"))
+                object.idempotencyKey = message.idempotencyKey;
+            if (message.files && message.files.length) {
+                object.files = [];
+                for (var j = 0; j < message.files.length; ++j)
+                    object.files[j] = $root.documentation.FileToCommit.toObject(message.files[j], options);
+            }
+            var keys2;
+            if (message.labels && (keys2 = Object.keys(message.labels)).length) {
+                object.labels = {};
+                for (var j = 0; j < keys2.length; ++j)
+                    object.labels[keys2[j]] = message.labels[keys2[j]];
+            }
+            return object;
+        };
+
+        /**
+         * Converts this DocumentationCommitRequest to JSON.
+         * @function toJSON
+         * @memberof documentation.DocumentationCommitRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        DocumentationCommitRequest.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for DocumentationCommitRequest
+         * @function getTypeUrl
+         * @memberof documentation.DocumentationCommitRequest
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        DocumentationCommitRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.DocumentationCommitRequest";
+        };
+
+        return DocumentationCommitRequest;
+    })();
+
+    documentation.CodeCommitRequest = (function() {
+
+        /**
+         * Properties of a CodeCommitRequest.
+         * @memberof documentation
+         * @interface ICodeCommitRequest
+         * @property {string|null} [taskId] CodeCommitRequest taskId
+         * @property {string|null} [correlationId] CodeCommitRequest correlationId
+         * @property {documentation.IInstallation|null} [installation] CodeCommitRequest installation
+         * @property {documentation.IRepository|null} [repository] CodeCommitRequest repository
+         * @property {documentation.ICommitStrategy|null} [strategy] CodeCommitRequest strategy
+         * @property {string|null} [commitMessage] CodeCommitRequest commitMessage
+         * @property {string|null} [idempotencyKey] CodeCommitRequest idempotencyKey
+         * @property {Array.<documentation.IFileToCommit>|null} [files] CodeCommitRequest files
+         * @property {Object.<string,string>|null} [labels] CodeCommitRequest labels
+         * @property {Array.<string>|null} [modifiedNodeUris] CodeCommitRequest modifiedNodeUris
+         */
+
+        /**
+         * Constructs a new CodeCommitRequest.
+         * @memberof documentation
+         * @classdesc Represents a CodeCommitRequest.
+         * @implements ICodeCommitRequest
+         * @constructor
+         * @param {documentation.ICodeCommitRequest=} [properties] Properties to set
+         */
+        function CodeCommitRequest(properties) {
+            this.files = [];
+            this.labels = {};
+            this.modifiedNodeUris = [];
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * CodeCommitRequest taskId.
+         * @member {string} taskId
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.taskId = "";
+
+        /**
+         * CodeCommitRequest correlationId.
+         * @member {string} correlationId
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.correlationId = "";
+
+        /**
+         * CodeCommitRequest installation.
+         * @member {documentation.IInstallation|null|undefined} installation
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.installation = null;
+
+        /**
+         * CodeCommitRequest repository.
+         * @member {documentation.IRepository|null|undefined} repository
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.repository = null;
+
+        /**
+         * CodeCommitRequest strategy.
+         * @member {documentation.ICommitStrategy|null|undefined} strategy
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.strategy = null;
+
+        /**
+         * CodeCommitRequest commitMessage.
+         * @member {string} commitMessage
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.commitMessage = "";
+
+        /**
+         * CodeCommitRequest idempotencyKey.
+         * @member {string} idempotencyKey
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.idempotencyKey = "";
+
+        /**
+         * CodeCommitRequest files.
+         * @member {Array.<documentation.IFileToCommit>} files
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.files = $util.emptyArray;
+
+        /**
+         * CodeCommitRequest labels.
+         * @member {Object.<string,string>} labels
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.labels = $util.emptyObject;
+
+        /**
+         * CodeCommitRequest modifiedNodeUris.
+         * @member {Array.<string>} modifiedNodeUris
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         */
+        CodeCommitRequest.prototype.modifiedNodeUris = $util.emptyArray;
+
+        /**
+         * Creates a new CodeCommitRequest instance using the specified properties.
+         * @function create
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {documentation.ICodeCommitRequest=} [properties] Properties to set
+         * @returns {documentation.CodeCommitRequest} CodeCommitRequest instance
+         */
+        CodeCommitRequest.create = function create(properties) {
+            return new CodeCommitRequest(properties);
+        };
+
+        /**
+         * Encodes the specified CodeCommitRequest message. Does not implicitly {@link documentation.CodeCommitRequest.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {documentation.ICodeCommitRequest} message CodeCommitRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CodeCommitRequest.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.taskId != null && Object.hasOwnProperty.call(message, "taskId"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.taskId);
+            if (message.correlationId != null && Object.hasOwnProperty.call(message, "correlationId"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.correlationId);
+            if (message.installation != null && Object.hasOwnProperty.call(message, "installation"))
+                $root.documentation.Installation.encode(message.installation, writer.uint32(/* id 3, wireType 2 =*/26).fork()).ldelim();
+            if (message.repository != null && Object.hasOwnProperty.call(message, "repository"))
+                $root.documentation.Repository.encode(message.repository, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+            if (message.strategy != null && Object.hasOwnProperty.call(message, "strategy"))
+                $root.documentation.CommitStrategy.encode(message.strategy, writer.uint32(/* id 5, wireType 2 =*/42).fork()).ldelim();
+            if (message.commitMessage != null && Object.hasOwnProperty.call(message, "commitMessage"))
+                writer.uint32(/* id 6, wireType 2 =*/50).string(message.commitMessage);
+            if (message.idempotencyKey != null && Object.hasOwnProperty.call(message, "idempotencyKey"))
+                writer.uint32(/* id 7, wireType 2 =*/58).string(message.idempotencyKey);
+            if (message.files != null && message.files.length)
+                for (var i = 0; i < message.files.length; ++i)
+                    $root.documentation.FileToCommit.encode(message.files[i], writer.uint32(/* id 8, wireType 2 =*/66).fork()).ldelim();
+            if (message.labels != null && Object.hasOwnProperty.call(message, "labels"))
+                for (var keys = Object.keys(message.labels), i = 0; i < keys.length; ++i)
+                    writer.uint32(/* id 9, wireType 2 =*/74).fork().uint32(/* id 1, wireType 2 =*/10).string(keys[i]).uint32(/* id 2, wireType 2 =*/18).string(message.labels[keys[i]]).ldelim();
+            if (message.modifiedNodeUris != null && message.modifiedNodeUris.length)
+                for (var i = 0; i < message.modifiedNodeUris.length; ++i)
+                    writer.uint32(/* id 10, wireType 2 =*/82).string(message.modifiedNodeUris[i]);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified CodeCommitRequest message, length delimited. Does not implicitly {@link documentation.CodeCommitRequest.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {documentation.ICodeCommitRequest} message CodeCommitRequest message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CodeCommitRequest.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a CodeCommitRequest message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.CodeCommitRequest} CodeCommitRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CodeCommitRequest.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CodeCommitRequest(), key, value;
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.taskId = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.correlationId = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 4: {
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 5: {
+                        message.strategy = $root.documentation.CommitStrategy.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 6: {
+                        message.commitMessage = reader.string();
+                        break;
+                    }
+                case 7: {
+                        message.idempotencyKey = reader.string();
+                        break;
+                    }
+                case 8: {
+                        if (!(message.files && message.files.length))
+                            message.files = [];
+                        message.files.push($root.documentation.FileToCommit.decode(reader, reader.uint32()));
+                        break;
+                    }
+                case 9: {
+                        if (message.labels === $util.emptyObject)
+                            message.labels = {};
+                        var end2 = reader.uint32() + reader.pos;
+                        key = "";
+                        value = "";
+                        while (reader.pos < end2) {
+                            var tag2 = reader.uint32();
+                            switch (tag2 >>> 3) {
+                            case 1:
+                                key = reader.string();
+                                break;
+                            case 2:
+                                value = reader.string();
+                                break;
+                            default:
+                                reader.skipType(tag2 & 7);
+                                break;
+                            }
+                        }
+                        message.labels[key] = value;
+                        break;
+                    }
+                case 10: {
+                        if (!(message.modifiedNodeUris && message.modifiedNodeUris.length))
+                            message.modifiedNodeUris = [];
+                        message.modifiedNodeUris.push(reader.string());
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a CodeCommitRequest message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.CodeCommitRequest} CodeCommitRequest
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CodeCommitRequest.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a CodeCommitRequest message.
+         * @function verify
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        CodeCommitRequest.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (message.taskId != null && message.hasOwnProperty("taskId"))
+                if (!$util.isString(message.taskId))
+                    return "taskId: string expected";
+            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
+                if (!$util.isString(message.correlationId))
+                    return "correlationId: string expected";
+            if (message.installation != null && message.hasOwnProperty("installation")) {
+                var error = $root.documentation.Installation.verify(message.installation);
+                if (error)
+                    return "installation." + error;
+            }
+            if (message.repository != null && message.hasOwnProperty("repository")) {
+                var error = $root.documentation.Repository.verify(message.repository);
+                if (error)
+                    return "repository." + error;
+            }
+            if (message.strategy != null && message.hasOwnProperty("strategy")) {
+                var error = $root.documentation.CommitStrategy.verify(message.strategy);
+                if (error)
+                    return "strategy." + error;
+            }
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
+                if (!$util.isString(message.commitMessage))
+                    return "commitMessage: string expected";
+            if (message.idempotencyKey != null && message.hasOwnProperty("idempotencyKey"))
+                if (!$util.isString(message.idempotencyKey))
+                    return "idempotencyKey: string expected";
+            if (message.files != null && message.hasOwnProperty("files")) {
+                if (!Array.isArray(message.files))
+                    return "files: array expected";
+                for (var i = 0; i < message.files.length; ++i) {
+                    var error = $root.documentation.FileToCommit.verify(message.files[i]);
+                    if (error)
+                        return "files." + error;
+                }
+            }
+            if (message.labels != null && message.hasOwnProperty("labels")) {
+                if (!$util.isObject(message.labels))
+                    return "labels: object expected";
+                var key = Object.keys(message.labels);
+                for (var i = 0; i < key.length; ++i)
+                    if (!$util.isString(message.labels[key[i]]))
+                        return "labels: string{k:string} expected";
+            }
+            if (message.modifiedNodeUris != null && message.hasOwnProperty("modifiedNodeUris")) {
+                if (!Array.isArray(message.modifiedNodeUris))
+                    return "modifiedNodeUris: array expected";
+                for (var i = 0; i < message.modifiedNodeUris.length; ++i)
+                    if (!$util.isString(message.modifiedNodeUris[i]))
+                        return "modifiedNodeUris: string[] expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a CodeCommitRequest message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.CodeCommitRequest} CodeCommitRequest
+         */
+        CodeCommitRequest.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.CodeCommitRequest)
+                return object;
+            var message = new $root.documentation.CodeCommitRequest();
+            if (object.taskId != null)
+                message.taskId = String(object.taskId);
+            if (object.correlationId != null)
+                message.correlationId = String(object.correlationId);
+            if (object.installation != null) {
+                if (typeof object.installation !== "object")
+                    throw TypeError(".documentation.CodeCommitRequest.installation: object expected");
+                message.installation = $root.documentation.Installation.fromObject(object.installation);
+            }
+            if (object.repository != null) {
+                if (typeof object.repository !== "object")
+                    throw TypeError(".documentation.CodeCommitRequest.repository: object expected");
+                message.repository = $root.documentation.Repository.fromObject(object.repository);
+            }
+            if (object.strategy != null) {
+                if (typeof object.strategy !== "object")
+                    throw TypeError(".documentation.CodeCommitRequest.strategy: object expected");
+                message.strategy = $root.documentation.CommitStrategy.fromObject(object.strategy);
+            }
+            if (object.commitMessage != null)
+                message.commitMessage = String(object.commitMessage);
+            if (object.idempotencyKey != null)
+                message.idempotencyKey = String(object.idempotencyKey);
+            if (object.files) {
+                if (!Array.isArray(object.files))
+                    throw TypeError(".documentation.CodeCommitRequest.files: array expected");
+                message.files = [];
+                for (var i = 0; i < object.files.length; ++i) {
+                    if (typeof object.files[i] !== "object")
+                        throw TypeError(".documentation.CodeCommitRequest.files: object expected");
+                    message.files[i] = $root.documentation.FileToCommit.fromObject(object.files[i]);
+                }
+            }
+            if (object.labels) {
+                if (typeof object.labels !== "object")
+                    throw TypeError(".documentation.CodeCommitRequest.labels: object expected");
+                message.labels = {};
+                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i)
+                    message.labels[keys[i]] = String(object.labels[keys[i]]);
+            }
+            if (object.modifiedNodeUris) {
+                if (!Array.isArray(object.modifiedNodeUris))
+                    throw TypeError(".documentation.CodeCommitRequest.modifiedNodeUris: array expected");
+                message.modifiedNodeUris = [];
+                for (var i = 0; i < object.modifiedNodeUris.length; ++i)
+                    message.modifiedNodeUris[i] = String(object.modifiedNodeUris[i]);
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a CodeCommitRequest message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {documentation.CodeCommitRequest} message CodeCommitRequest
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        CodeCommitRequest.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.arrays || options.defaults) {
+                object.files = [];
+                object.modifiedNodeUris = [];
+            }
+            if (options.objects || options.defaults)
+                object.labels = {};
+            if (options.defaults) {
+                object.taskId = "";
+                object.correlationId = "";
+                object.installation = null;
+                object.repository = null;
+                object.strategy = null;
+                object.commitMessage = "";
+                object.idempotencyKey = "";
+            }
+            if (message.taskId != null && message.hasOwnProperty("taskId"))
+                object.taskId = message.taskId;
+            if (message.correlationId != null && message.hasOwnProperty("correlationId"))
+                object.correlationId = message.correlationId;
+            if (message.installation != null && message.hasOwnProperty("installation"))
+                object.installation = $root.documentation.Installation.toObject(message.installation, options);
+            if (message.repository != null && message.hasOwnProperty("repository"))
+                object.repository = $root.documentation.Repository.toObject(message.repository, options);
+            if (message.strategy != null && message.hasOwnProperty("strategy"))
+                object.strategy = $root.documentation.CommitStrategy.toObject(message.strategy, options);
+            if (message.commitMessage != null && message.hasOwnProperty("commitMessage"))
+                object.commitMessage = message.commitMessage;
+            if (message.idempotencyKey != null && message.hasOwnProperty("idempotencyKey"))
+                object.idempotencyKey = message.idempotencyKey;
+            if (message.files && message.files.length) {
+                object.files = [];
+                for (var j = 0; j < message.files.length; ++j)
+                    object.files[j] = $root.documentation.FileToCommit.toObject(message.files[j], options);
+            }
+            var keys2;
+            if (message.labels && (keys2 = Object.keys(message.labels)).length) {
+                object.labels = {};
+                for (var j = 0; j < keys2.length; ++j)
+                    object.labels[keys2[j]] = message.labels[keys2[j]];
+            }
+            if (message.modifiedNodeUris && message.modifiedNodeUris.length) {
+                object.modifiedNodeUris = [];
+                for (var j = 0; j < message.modifiedNodeUris.length; ++j)
+                    object.modifiedNodeUris[j] = message.modifiedNodeUris[j];
+            }
+            return object;
+        };
+
+        /**
+         * Converts this CodeCommitRequest to JSON.
+         * @function toJSON
+         * @memberof documentation.CodeCommitRequest
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        CodeCommitRequest.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for CodeCommitRequest
+         * @function getTypeUrl
+         * @memberof documentation.CodeCommitRequest
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        CodeCommitRequest.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.CodeCommitRequest";
+        };
+
+        return CodeCommitRequest;
+    })();
+
+    documentation.CommitWrapper = (function() {
+
+        /**
+         * Properties of a CommitWrapper.
+         * @memberof documentation
+         * @interface ICommitWrapper
+         * @property {documentation.IDocumentationCommitRequest|null} [documentationCommit] CommitWrapper documentationCommit
+         * @property {documentation.ICodeCommitRequest|null} [codeCommit] CommitWrapper codeCommit
+         * @property {number|null} [retryCount] CommitWrapper retryCount
+         * @property {google.protobuf.ITimestamp|null} [firstAttemptAt] CommitWrapper firstAttemptAt
+         * @property {string|null} [deadLetterReason] CommitWrapper deadLetterReason
+         */
+
+        /**
+         * Constructs a new CommitWrapper.
+         * @memberof documentation
+         * @classdesc Represents a CommitWrapper.
+         * @implements ICommitWrapper
+         * @constructor
+         * @param {documentation.ICommitWrapper=} [properties] Properties to set
+         */
+        function CommitWrapper(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * CommitWrapper documentationCommit.
+         * @member {documentation.IDocumentationCommitRequest|null|undefined} documentationCommit
+         * @memberof documentation.CommitWrapper
+         * @instance
+         */
+        CommitWrapper.prototype.documentationCommit = null;
+
+        /**
+         * CommitWrapper codeCommit.
+         * @member {documentation.ICodeCommitRequest|null|undefined} codeCommit
+         * @memberof documentation.CommitWrapper
+         * @instance
+         */
+        CommitWrapper.prototype.codeCommit = null;
+
+        /**
+         * CommitWrapper retryCount.
+         * @member {number} retryCount
+         * @memberof documentation.CommitWrapper
+         * @instance
+         */
+        CommitWrapper.prototype.retryCount = 0;
+
+        /**
+         * CommitWrapper firstAttemptAt.
+         * @member {google.protobuf.ITimestamp|null|undefined} firstAttemptAt
+         * @memberof documentation.CommitWrapper
+         * @instance
+         */
+        CommitWrapper.prototype.firstAttemptAt = null;
+
+        /**
+         * CommitWrapper deadLetterReason.
+         * @member {string} deadLetterReason
+         * @memberof documentation.CommitWrapper
+         * @instance
+         */
+        CommitWrapper.prototype.deadLetterReason = "";
+
+        // OneOf field names bound to virtual getters and setters
+        var $oneOfFields;
+
+        /**
+         * CommitWrapper commit.
+         * @member {"documentationCommit"|"codeCommit"|undefined} commit
+         * @memberof documentation.CommitWrapper
+         * @instance
+         */
+        Object.defineProperty(CommitWrapper.prototype, "commit", {
+            get: $util.oneOfGetter($oneOfFields = ["documentationCommit", "codeCommit"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        /**
+         * Creates a new CommitWrapper instance using the specified properties.
+         * @function create
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {documentation.ICommitWrapper=} [properties] Properties to set
+         * @returns {documentation.CommitWrapper} CommitWrapper instance
+         */
+        CommitWrapper.create = function create(properties) {
+            return new CommitWrapper(properties);
+        };
+
+        /**
+         * Encodes the specified CommitWrapper message. Does not implicitly {@link documentation.CommitWrapper.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {documentation.ICommitWrapper} message CommitWrapper message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CommitWrapper.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.documentationCommit != null && Object.hasOwnProperty.call(message, "documentationCommit"))
+                $root.documentation.DocumentationCommitRequest.encode(message.documentationCommit, writer.uint32(/* id 1, wireType 2 =*/10).fork()).ldelim();
+            if (message.codeCommit != null && Object.hasOwnProperty.call(message, "codeCommit"))
+                $root.documentation.CodeCommitRequest.encode(message.codeCommit, writer.uint32(/* id 2, wireType 2 =*/18).fork()).ldelim();
+            if (message.retryCount != null && Object.hasOwnProperty.call(message, "retryCount"))
+                writer.uint32(/* id 3, wireType 0 =*/24).int32(message.retryCount);
+            if (message.firstAttemptAt != null && Object.hasOwnProperty.call(message, "firstAttemptAt"))
+                $root.google.protobuf.Timestamp.encode(message.firstAttemptAt, writer.uint32(/* id 4, wireType 2 =*/34).fork()).ldelim();
+            if (message.deadLetterReason != null && Object.hasOwnProperty.call(message, "deadLetterReason"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.deadLetterReason);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified CommitWrapper message, length delimited. Does not implicitly {@link documentation.CommitWrapper.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {documentation.ICommitWrapper} message CommitWrapper message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CommitWrapper.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a CommitWrapper message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.CommitWrapper} CommitWrapper
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CommitWrapper.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CommitWrapper();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.documentationCommit = $root.documentation.DocumentationCommitRequest.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 2: {
+                        message.codeCommit = $root.documentation.CodeCommitRequest.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 3: {
+                        message.retryCount = reader.int32();
+                        break;
+                    }
+                case 4: {
+                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 5: {
+                        message.deadLetterReason = reader.string();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a CommitWrapper message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.CommitWrapper} CommitWrapper
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CommitWrapper.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a CommitWrapper message.
+         * @function verify
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        CommitWrapper.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            var properties = {};
+            if (message.documentationCommit != null && message.hasOwnProperty("documentationCommit")) {
+                properties.commit = 1;
+                {
+                    var error = $root.documentation.DocumentationCommitRequest.verify(message.documentationCommit);
+                    if (error)
+                        return "documentationCommit." + error;
+                }
+            }
+            if (message.codeCommit != null && message.hasOwnProperty("codeCommit")) {
+                if (properties.commit === 1)
+                    return "commit: multiple values";
+                properties.commit = 1;
+                {
+                    var error = $root.documentation.CodeCommitRequest.verify(message.codeCommit);
+                    if (error)
+                        return "codeCommit." + error;
+                }
+            }
+            if (message.retryCount != null && message.hasOwnProperty("retryCount"))
+                if (!$util.isInteger(message.retryCount))
+                    return "retryCount: integer expected";
+            if (message.firstAttemptAt != null && message.hasOwnProperty("firstAttemptAt")) {
+                var error = $root.google.protobuf.Timestamp.verify(message.firstAttemptAt);
+                if (error)
+                    return "firstAttemptAt." + error;
+            }
+            if (message.deadLetterReason != null && message.hasOwnProperty("deadLetterReason"))
+                if (!$util.isString(message.deadLetterReason))
+                    return "deadLetterReason: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a CommitWrapper message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.CommitWrapper} CommitWrapper
+         */
+        CommitWrapper.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.CommitWrapper)
+                return object;
+            var message = new $root.documentation.CommitWrapper();
+            if (object.documentationCommit != null) {
+                if (typeof object.documentationCommit !== "object")
+                    throw TypeError(".documentation.CommitWrapper.documentationCommit: object expected");
+                message.documentationCommit = $root.documentation.DocumentationCommitRequest.fromObject(object.documentationCommit);
+            }
+            if (object.codeCommit != null) {
+                if (typeof object.codeCommit !== "object")
+                    throw TypeError(".documentation.CommitWrapper.codeCommit: object expected");
+                message.codeCommit = $root.documentation.CodeCommitRequest.fromObject(object.codeCommit);
+            }
+            if (object.retryCount != null)
+                message.retryCount = object.retryCount | 0;
+            if (object.firstAttemptAt != null) {
+                if (typeof object.firstAttemptAt !== "object")
+                    throw TypeError(".documentation.CommitWrapper.firstAttemptAt: object expected");
+                message.firstAttemptAt = $root.google.protobuf.Timestamp.fromObject(object.firstAttemptAt);
+            }
+            if (object.deadLetterReason != null)
+                message.deadLetterReason = String(object.deadLetterReason);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a CommitWrapper message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {documentation.CommitWrapper} message CommitWrapper
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        CommitWrapper.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.defaults) {
+                object.retryCount = 0;
+                object.firstAttemptAt = null;
+                object.deadLetterReason = "";
+            }
+            if (message.documentationCommit != null && message.hasOwnProperty("documentationCommit")) {
+                object.documentationCommit = $root.documentation.DocumentationCommitRequest.toObject(message.documentationCommit, options);
+                if (options.oneofs)
+                    object.commit = "documentationCommit";
+            }
+            if (message.codeCommit != null && message.hasOwnProperty("codeCommit")) {
+                object.codeCommit = $root.documentation.CodeCommitRequest.toObject(message.codeCommit, options);
+                if (options.oneofs)
+                    object.commit = "codeCommit";
+            }
+            if (message.retryCount != null && message.hasOwnProperty("retryCount"))
+                object.retryCount = message.retryCount;
+            if (message.firstAttemptAt != null && message.hasOwnProperty("firstAttemptAt"))
+                object.firstAttemptAt = $root.google.protobuf.Timestamp.toObject(message.firstAttemptAt, options);
+            if (message.deadLetterReason != null && message.hasOwnProperty("deadLetterReason"))
+                object.deadLetterReason = message.deadLetterReason;
+            return object;
+        };
+
+        /**
+         * Converts this CommitWrapper to JSON.
+         * @function toJSON
+         * @memberof documentation.CommitWrapper
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        CommitWrapper.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for CommitWrapper
+         * @function getTypeUrl
+         * @memberof documentation.CommitWrapper
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        CommitWrapper.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.CommitWrapper";
+        };
+
+        return CommitWrapper;
     })();
 
     return documentation;

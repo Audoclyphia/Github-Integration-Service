@@ -383,12 +383,16 @@ class ResultHandlerService {
     }
 
     try {
+      Logger.info(`Task Result: ${taskResult}`);
       // Get authenticated Octokit instance
+      Logger.info("Before octokit!");
       const octokit = await this.githubService.getOctokit(installationId);
+      Logger.info("After octokit!");
 
       // Convert protobuf files to GitHub format
+      Logger.info("Before githubfiles");
       const githubFiles = this.convertFilesToGitHubFormat(files);
-
+      Logger.info("After githubfiles");
       // Get commit message
       const commitMessage = taskResult.commitMessage || DEFAULT_COMMIT_MESSAGE;
 
@@ -408,10 +412,10 @@ class ResultHandlerService {
           throw new Error(`Cannot determine default branch for ${repoFullName}`);
         }
       }
-
+      Logger.info("Line 414");
       // Build PR description with file list and task info
       const prBody = this.buildPullRequestBody(taskResult, githubFiles);
-
+      Logger.info("Line 417");
       // Commit to docs branch and create PR
       const result = await this.githubService.commitDocumentationFiles(
         octokit,
