@@ -1,0 +1,44 @@
+# ---------------------------------------------------------
+# Default Docker ignore file 
+# ---------------------------------------------------------
+
+node_modules
+npm-debug.log
+yarn-error.log
+yarn-debug.log
+.pnp
+.pnp.js
+
+# Output and temp files
+coverage/
+.nyc_output
+logs/
+*.log
+
+# Git
+.git
+.github
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+project&repoConfig.json
+
+# IDE and OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.suo
+
+# Docker
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# Testing
+test/
+tests/
+__tests__/
+jest.config.js
