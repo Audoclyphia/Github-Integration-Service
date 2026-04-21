@@ -29,6 +29,14 @@ class GitHubService {
   }
 
   async getRepositoryData(octokit, repo) {
+    // Installation payload repos are thin: { id, node_id, name, full_name, private }
+    // Fetch full repo data if owner is missing
+    if (!repo.owner?.login) {
+      const [owner, repoName] = repo.full_name.split('/');
+      const { data: fullRepo } = await octokit.rest.repos.get({ owner, repo: repoName });
+      repo = fullRepo;
+    }
+
     const owner = repo.owner.login;
     const repoName = repo.name;
     

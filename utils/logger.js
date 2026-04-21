@@ -25,7 +25,8 @@ class Logger {
   }
 
   static error(message, ...args) {
-    pinoLogger.error({ args }, `❌ ${message}`);
+    const err = args.find(a => a instanceof Error);
+    pinoLogger.error({ args, err }, `❌ ${message}`);
   }
 
   static webhook(eventType, deliveryId) {

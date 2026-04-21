@@ -1659,6 +1659,24 @@ $root.documentation = (function() {
         return Commit;
     })();
 
+    /**
+     * ChangeStatus enum.
+     * @name documentation.ChangeStatus
+     * @enum {number}
+     * @property {number} ADDED=0 ADDED value
+     * @property {number} MODIFIED=1 MODIFIED value
+     * @property {number} DELETED=2 DELETED value
+     * @property {number} RENAMED=3 RENAMED value
+     */
+    documentation.ChangeStatus = (function() {
+        var valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "ADDED"] = 0;
+        values[valuesById[1] = "MODIFIED"] = 1;
+        values[valuesById[2] = "DELETED"] = 2;
+        values[valuesById[3] = "RENAMED"] = 3;
+        return values;
+    })();
+
     documentation.FileChange = (function() {
 
         /**
@@ -8467,6 +8485,310 @@ $root.documentation = (function() {
         return Node;
     })();
 
+    documentation.CodeFile = (function() {
+
+        /**
+         * Properties of a CodeFile.
+         * @memberof documentation
+         * @interface ICodeFile
+         * @property {string|null} [path] CodeFile path
+         * @property {string|null} [content] CodeFile content
+         * @property {string|null} [language] CodeFile language
+         * @property {documentation.ChangeStatus|null} [state] CodeFile state
+         */
+
+        /**
+         * Constructs a new CodeFile.
+         * @memberof documentation
+         * @classdesc Represents a CodeFile.
+         * @implements ICodeFile
+         * @constructor
+         * @param {documentation.ICodeFile=} [properties] Properties to set
+         */
+        function CodeFile(properties) {
+            if (properties)
+                for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null)
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * CodeFile path.
+         * @member {string} path
+         * @memberof documentation.CodeFile
+         * @instance
+         */
+        CodeFile.prototype.path = "";
+
+        /**
+         * CodeFile content.
+         * @member {string} content
+         * @memberof documentation.CodeFile
+         * @instance
+         */
+        CodeFile.prototype.content = "";
+
+        /**
+         * CodeFile language.
+         * @member {string} language
+         * @memberof documentation.CodeFile
+         * @instance
+         */
+        CodeFile.prototype.language = "";
+
+        /**
+         * CodeFile state.
+         * @member {documentation.ChangeStatus} state
+         * @memberof documentation.CodeFile
+         * @instance
+         */
+        CodeFile.prototype.state = 0;
+
+        /**
+         * Creates a new CodeFile instance using the specified properties.
+         * @function create
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {documentation.ICodeFile=} [properties] Properties to set
+         * @returns {documentation.CodeFile} CodeFile instance
+         */
+        CodeFile.create = function create(properties) {
+            return new CodeFile(properties);
+        };
+
+        /**
+         * Encodes the specified CodeFile message. Does not implicitly {@link documentation.CodeFile.verify|verify} messages.
+         * @function encode
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {documentation.ICodeFile} message CodeFile message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CodeFile.encode = function encode(message, writer) {
+            if (!writer)
+                writer = $Writer.create();
+            if (message.path != null && Object.hasOwnProperty.call(message, "path"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.path);
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.content);
+            if (message.language != null && Object.hasOwnProperty.call(message, "language"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.language);
+            if (message.state != null && Object.hasOwnProperty.call(message, "state"))
+                writer.uint32(/* id 4, wireType 0 =*/32).int32(message.state);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified CodeFile message, length delimited. Does not implicitly {@link documentation.CodeFile.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {documentation.ICodeFile} message CodeFile message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        CodeFile.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer).ldelim();
+        };
+
+        /**
+         * Decodes a CodeFile message from the specified reader or buffer.
+         * @function decode
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {documentation.CodeFile} CodeFile
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CodeFile.decode = function decode(reader, length, error) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CodeFile();
+            while (reader.pos < end) {
+                var tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.path = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.content = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.language = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.state = reader.int32();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7);
+                    break;
+                }
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a CodeFile message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {documentation.CodeFile} CodeFile
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        CodeFile.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a CodeFile message.
+         * @function verify
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        CodeFile.verify = function verify(message) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (message.path != null && message.hasOwnProperty("path"))
+                if (!$util.isString(message.path))
+                    return "path: string expected";
+            if (message.content != null && message.hasOwnProperty("content"))
+                if (!$util.isString(message.content))
+                    return "content: string expected";
+            if (message.language != null && message.hasOwnProperty("language"))
+                if (!$util.isString(message.language))
+                    return "language: string expected";
+            if (message.state != null && message.hasOwnProperty("state"))
+                switch (message.state) {
+                default:
+                    return "state: enum value expected";
+                case 0:
+                case 1:
+                case 2:
+                case 3:
+                    break;
+                }
+            return null;
+        };
+
+        /**
+         * Creates a CodeFile message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {documentation.CodeFile} CodeFile
+         */
+        CodeFile.fromObject = function fromObject(object) {
+            if (object instanceof $root.documentation.CodeFile)
+                return object;
+            var message = new $root.documentation.CodeFile();
+            if (object.path != null)
+                message.path = String(object.path);
+            if (object.content != null)
+                message.content = String(object.content);
+            if (object.language != null)
+                message.language = String(object.language);
+            switch (object.state) {
+            default:
+                if (typeof object.state === "number") {
+                    message.state = object.state;
+                    break;
+                }
+                break;
+            case "ADDED":
+            case 0:
+                message.state = 0;
+                break;
+            case "MODIFIED":
+            case 1:
+                message.state = 1;
+                break;
+            case "DELETED":
+            case 2:
+                message.state = 2;
+                break;
+            case "RENAMED":
+            case 3:
+                message.state = 3;
+                break;
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a CodeFile message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {documentation.CodeFile} message CodeFile
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        CodeFile.toObject = function toObject(message, options) {
+            if (!options)
+                options = {};
+            var object = {};
+            if (options.defaults) {
+                object.path = "";
+                object.content = "";
+                object.language = "";
+                object.state = options.enums === String ? "ADDED" : 0;
+            }
+            if (message.path != null && message.hasOwnProperty("path"))
+                object.path = message.path;
+            if (message.content != null && message.hasOwnProperty("content"))
+                object.content = message.content;
+            if (message.language != null && message.hasOwnProperty("language"))
+                object.language = message.language;
+            if (message.state != null && message.hasOwnProperty("state"))
+                object.state = options.enums === String ? $root.documentation.ChangeStatus[message.state] === undefined ? message.state : $root.documentation.ChangeStatus[message.state] : message.state;
+            return object;
+        };
+
+        /**
+         * Converts this CodeFile to JSON.
+         * @function toJSON
+         * @memberof documentation.CodeFile
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        CodeFile.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for CodeFile
+         * @function getTypeUrl
+         * @memberof documentation.CodeFile
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        CodeFile.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/documentation.CodeFile";
+        };
+
+        return CodeFile;
+    })();
+
     documentation.MultiAgentTask = (function() {
 
         /**
@@ -8488,6 +8810,7 @@ $root.documentation = (function() {
          * @property {documentation.IRepository|null} [repository] MultiAgentTask repository
          * @property {Array.<documentation.IErrorDetail>|null} [errors] MultiAgentTask errors
          * @property {string|null} [installationId] MultiAgentTask installationId
+         * @property {Array.<documentation.ICodeFile>|null} [files] MultiAgentTask files
          */
 
         /**
@@ -8505,6 +8828,7 @@ $root.documentation = (function() {
             this.commitMessage = [];
             this.commitSha = [];
             this.errors = [];
+            this.files = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
                     if (properties[keys[i]] != null)
@@ -8631,6 +8955,14 @@ $root.documentation = (function() {
          */
         MultiAgentTask.prototype.installationId = "";
 
+        /**
+         * MultiAgentTask files.
+         * @member {Array.<documentation.ICodeFile>} files
+         * @memberof documentation.MultiAgentTask
+         * @instance
+         */
+        MultiAgentTask.prototype.files = $util.emptyArray;
+
         // OneOf field names bound to virtual getters and setters
         var $oneOfFields;
 
@@ -8700,6 +9032,9 @@ $root.documentation = (function() {
                     $root.documentation.ErrorDetail.encode(message.errors[i], writer.uint32(/* id 14, wireType 2 =*/114).fork()).ldelim();
             if (message.installationId != null && Object.hasOwnProperty.call(message, "installationId"))
                 writer.uint32(/* id 15, wireType 2 =*/122).string(message.installationId);
+            if (message.files != null && message.files.length)
+                for (var i = 0; i < message.files.length; ++i)
+                    $root.documentation.CodeFile.encode(message.files[i], writer.uint32(/* id 16, wireType 2 =*/130).fork()).ldelim();
             return writer;
         };
 
@@ -8806,6 +9141,12 @@ $root.documentation = (function() {
                     }
                 case 15: {
                         message.installationId = reader.string();
+                        break;
+                    }
+                case 16: {
+                        if (!(message.files && message.files.length))
+                            message.files = [];
+                        message.files.push($root.documentation.CodeFile.decode(reader, reader.uint32()));
                         break;
                     }
                 default:
@@ -8943,6 +9284,15 @@ $root.documentation = (function() {
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
                     return "installationId: string expected";
+            if (message.files != null && message.hasOwnProperty("files")) {
+                if (!Array.isArray(message.files))
+                    return "files: array expected";
+                for (var i = 0; i < message.files.length; ++i) {
+                    var error = $root.documentation.CodeFile.verify(message.files[i]);
+                    if (error)
+                        return "files." + error;
+                }
+            }
             return null;
         };
 
@@ -9088,6 +9438,16 @@ $root.documentation = (function() {
             }
             if (object.installationId != null)
                 message.installationId = String(object.installationId);
+            if (object.files) {
+                if (!Array.isArray(object.files))
+                    throw TypeError(".documentation.MultiAgentTask.files: array expected");
+                message.files = [];
+                for (var i = 0; i < object.files.length; ++i) {
+                    if (typeof object.files[i] !== "object")
+                        throw TypeError(".documentation.MultiAgentTask.files: object expected");
+                    message.files[i] = $root.documentation.CodeFile.fromObject(object.files[i]);
+                }
+            }
             return message;
         };
 
@@ -9111,6 +9471,7 @@ $root.documentation = (function() {
                 object.commitMessage = [];
                 object.commitSha = [];
                 object.errors = [];
+                object.files = [];
             }
             if (options.defaults) {
                 object.taskId = "";
@@ -9173,6 +9534,11 @@ $root.documentation = (function() {
             }
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 object.installationId = message.installationId;
+            if (message.files && message.files.length) {
+                object.files = [];
+                for (var j = 0; j < message.files.length; ++j)
+                    object.files[j] = $root.documentation.CodeFile.toObject(message.files[j], options);
+            }
             return object;
         };
 

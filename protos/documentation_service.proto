@@ -54,14 +54,21 @@ message Commit {
   repeated string parents = 7;
 }
 
+enum ChangeStatus {
+  ADDED = 0;
+  MODIFIED = 1;
+  DELETED = 2;
+  RENAMED = 3;
+}
+
 message FileChange {
-  string filename = 1;
   enum ChangeStatus {
     ADDED = 0;
     MODIFIED = 1;
     DELETED = 2;
     RENAMED = 3;
   }
+  string filename = 1;
   ChangeStatus status = 2;
   optional string previous_filename = 3;
   int32 additions = 4;
@@ -309,6 +316,13 @@ message Node {
   optional SemanticSummary semantic_summary = 9;
 }
 
+message CodeFile {
+  string path = 1;
+  string content = 2;
+  string language = 3;
+  ChangeStatus state = 4;
+}
+
 message MultiAgentTask {
   string task_id = 1;
   string repo_id = 2;
@@ -342,6 +356,9 @@ message MultiAgentTask {
 
   repeated ErrorDetail errors = 14;
   string installation_id = 15;
+  
+  // Full Code Files
+  repeated CodeFile files = 16;
 }
 
 message TaskResult {

@@ -3,6 +3,10 @@ import { documentationService } from '../services/documentationServices/index.js
 import platformSyncService from '../services/platformSyncService.js';
 import Logger from '../utils/logger.js';
 
+// Set to true to use platform sync (waits for project assignment),
+// false to directly queue an InitializeTask to RabbitMQ.
+const USE_PLATFORM_SYNC = false;
+
 export async function handleInstallationEvent(payload, { deliveryId } = {}) {
   Logger.info('Processing installation event');
   
@@ -18,16 +22,23 @@ export async function handleInstallationEvent(payload, { deliveryId } = {}) {
       return;
     }
 
-    await platformSyncService.syncRepositories({
-      installationId: payload.installation.id,
-      repositories,
-      deliveryId: deliveryId || payload.delivery_id,
-      userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id
-    });
-
-    Logger.success(
-      `Installation repositories synced successfully (${repositories.length} repos). Waiting for project assignment tasks.`
-    );
+    if (USE_PLATFORM_SYNC) {
+      await platformSyncService.syncRepositories({
+        installationId: payload.installation.id,
+        repositories,
+        deliveryId: deliveryId || payload.delivery_id,
+        userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id
+      });
+      Logger.success(`Installation repositories synced successfully (${repositories.length} repos). Waiting for project assignment tasks.`);
+    } else {
+      const octokit = await githubService.getOctokit(payload.installation.id);
+      await Promise.all(
+        repositories.map((repo) =>
+          documentationService.initializeProject(octokit, repo, payload.installation.id)
+        )
+      );
+      Logger.success(`Queued InitializeTask for ${repositories.length} repo(s).`);
+    }
   } catch (error) {
     Logger.error('Error in installation handler:', error);
     throw error;
