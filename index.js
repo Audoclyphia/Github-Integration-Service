@@ -53,7 +53,7 @@ app.post('/webhook', middlewares, async (req, res) => {
         await handlePushEvent(req.body);
         break;
       case 'installation':
-        await handleInstallationEvent(req.body);
+        await handleInstallationEvent(req.body, { deliveryId });
         break;
       case 'pull_request':
         await handlePullRequestEvent(req.body);

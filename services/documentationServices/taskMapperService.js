@@ -11,13 +11,15 @@ import crypto from 'crypto';
 
 // Use createRequire for CommonJS modules
 const require = createRequire(import.meta.url);
-const protobuf = require('../../generated/documentation_service_pb.cjs');
+const protobuf = require('../../generated/documentation_service.pb.cjs');
 
 // Extract classes from the protobuf namespace
 const { documentation, google } = protobuf;
 const {
   InitializeTask,
   UpdateTask,
+  ProjectInitTask,
+  InitRepository,
   TaskWrapper,
   TaskMetadata,
   Repository,
@@ -92,7 +94,7 @@ class TaskMapperService {
     const metadata = TaskMetadata.create({
       taskId,
       correlationId,
-      taskType: TASK_TYPE_MAP[taskType] || TaskType.UPDATE,
+      taskType: TASK_TYPE_MAP[taskType] || TaskType.UNKNOWN_TASK,
       sourceService: 'documentation-service',
       createdAt: createTimestamp(new Date()),
       priority
@@ -437,8 +439,12 @@ class TaskMapperService {
 
     if (taskType === 'initialize') {
       wrapperData.initializeTask = task;
-    } else {
+    } else if (taskType === 'project_init') {
+      wrapperData.projectInitTask = task;
+    } else if (taskType === 'update') {
       wrapperData.updateTask = task;
+    } else {
+      throw new Error(`Unsupported task type for wrapping: ${taskType}`);
     }
 
     return TaskWrapper.create(wrapperData);

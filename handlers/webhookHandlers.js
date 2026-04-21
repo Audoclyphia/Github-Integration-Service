@@ -1,8 +1,9 @@
 import githubService from '../services/githubService.js';
 import { documentationService } from '../services/documentationServices/index.js';
+import platformSyncService from '../services/platformSyncService.js';
 import Logger from '../utils/logger.js';
 
-export async function handleInstallationEvent(payload) {
+export async function handleInstallationEvent(payload, { deliveryId } = {}) {
   Logger.info('Processing installation event');
   
   if (payload.action !== 'created') return;
@@ -10,22 +11,26 @@ export async function handleInstallationEvent(payload) {
   Logger.success(`App installed by: ${payload.installation.account.login}`);
   
   try {
-    const octokit = await githubService.getOctokit(payload.installation.id);
     const repositories = payload.repositories || [];
-    
-    // Process asynchronously to avoid webhook timeout; use allSettled to track individual failures
-    Promise.allSettled(repositories.map(repo =>
-      initializeRepository(octokit, repo, payload.installation.id)
-    )).then(results => {
-      const failed = results.filter(r => r.status === 'rejected');
-      const succeeded = results.filter(r => r.status === 'fulfilled');
-      Logger.info(`Installation processing complete: ${succeeded.length} succeeded, ${failed.length} failed`);
-      failed.forEach((result, index) => {
-        Logger.error(`Failed to initialize ${repositories[index]?.full_name}:`, result.reason);
-      });
+
+    if (repositories.length === 0) {
+      Logger.info('No repositories received in installation payload; skipping sync');
+      return;
+    }
+
+    await platformSyncService.syncRepositories({
+      installationId: payload.installation.id,
+      repositories,
+      deliveryId: deliveryId || payload.delivery_id,
+      userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id
     });
+
+    Logger.success(
+      `Installation repositories synced successfully (${repositories.length} repos). Waiting for project assignment tasks.`
+    );
   } catch (error) {
     Logger.error('Error in installation handler:', error);
+    throw error;
   }
 }
 
@@ -172,28 +177,4 @@ export async function handleIssueCommentEvent(payload) {
     // Future: Parse command and take action
   }
 }
-
-async function initializeRepository(octokit, repoInfo, installationId) {
-  try {
-    const { data: repo } = await octokit.rest.repos.get({
-      owner: repoInfo.full_name.split('/')[0],
-      repo: repoInfo.name,
-    });
-
-    // Skip repositories with no default branch (truly uninitialized)
-    if (!repo.default_branch) {
-      Logger.warning(`Skipping repository ${repo.full_name}: no default branch`);
-      return;
-    }
-    
-    const result = await documentationService.initializeProject(octokit, repo, installationId);
-    
-    // Check if repository has analyzable content
-    if (result === false) {
-      Logger.warning(`Repository ${repo.full_name} has no analyzable content`);
-      return;
-    }
-  } catch (error) {
-    Logger.error(`Error initializing repository ${repoInfo.full_name}:`, error);
-  }
-}
+ 

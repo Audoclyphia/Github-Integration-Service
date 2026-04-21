@@ -1,0 +1,96 @@
+import { jest } from '@jest/globals';
+
+// Mocks must be defined before dynamic imports in ESM tests
+jest.unstable_mockModule('../../utils/logger.js', () => ({
+  default: {
+    info: jest.fn(),
+    error: jest.fn(),
+    success: jest.fn(),
+    warning: jest.fn(),
+    processing: jest.fn()
+  }
+}));
+
+jest.unstable_mockModule('../mqService.js', () => ({
+  default: {
+    publishTask: jest.fn().mockResolvedValue()
+  }
+}));
+
+const { PlatformSyncService } = await import('../platformSyncService.js');
+const mqService = (await import('../mqService.js')).default;
+const { config } = await import('../../utils/config.js');
+const Logger = (await import('../../utils/logger.js')).default;
+
+describe('PlatformSyncService', () => {
+  let platformSyncService;
+
+  beforeEach(() => {
+    platformSyncService = new PlatformSyncService();
+    jest.clearAllMocks();
+  });
+
+  describe('syncRepositories', () => {
+    it('should ignore empty repositories payload', async () => {
+      const result = await platformSyncService.syncRepositories({
+        installationId: 'inst-1',
+        repositories: [],
+        deliveryId: 'delilv-1'
+      });
+
+      expect(result).toEqual({ success: true, skipped: true });
+      expect(mqService.publishTask).not.toHaveBeenCalled();
+    });
+
+    it('should filter out invalid repos and skip if none valid', async () => {
+      const result = await platformSyncService.syncRepositories({
+        installationId: 'inst-1',
+        repositories: [{ id: 1 }], // missing node_id and full_name
+        deliveryId: 'del-1'
+      });
+
+      expect(result).toEqual({ success: true, skipped: true });
+      expect(mqService.publishTask).not.toHaveBeenCalled();
+    });
+
+    it('should encode and publish a valid payload to rabbitmq', async () => {
+      const result = await platformSyncService.syncRepositories({
+        installationId: 'inst-123',
+        repositories: [
+          { node_id: 'node-234', id: 234, full_name: 'test/repo', default_branch: 'master' }
+        ],
+        deliveryId: 'del-id-567',
+        userId: 'user-001'
+      });
+
+      expect(result).toEqual({ success: true });
+      expect(mqService.publishTask).toHaveBeenCalledTimes(1);
+      
+      const publishArgs = mqService.publishTask.mock.calls[0];
+      expect(publishArgs[0]).toBe(config.queues.platformSync);
+      expect(publishArgs[1]).toBeInstanceOf(Uint8Array); // Protobuf encoded
+      expect(publishArgs[2]).toMatchObject({
+        contentType: 'application/x-protobuf',
+        headers: expect.objectContaining({
+          'x-idempotency-key': 'github-delivery:del-id-567',
+          'x-internal-service': 'audoc-github-service'
+        })
+      });
+      expect(Logger.success).toHaveBeenCalledWith(expect.stringContaining('Published 1 repositories'));
+    });
+
+    it('should generate idempotency key based on hash when deliveryId is missing', async () => {
+      await platformSyncService.syncRepositories({
+        installationId: 'inst-hash',
+        repositories: [
+          { node_id: 'node-A', id: 1, full_name: 'test/repo-A' },
+          { node_id: 'node-B', id: 2, full_name: 'test/repo-B' }
+        ]
+      });
+
+      expect(mqService.publishTask).toHaveBeenCalledTimes(1);
+      const headers = mqService.publishTask.mock.calls[0][2].headers;
+      expect(headers['x-idempotency-key']).toMatch(/^installation:inst-hash:[a-f0-9]{24}$/);
+    });
+  });
+});

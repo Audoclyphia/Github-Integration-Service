@@ -11,7 +11,7 @@ import Logger from '../../utils/logger.js';
 
 // Use createRequire for CommonJS modules
 const require = createRequire(import.meta.url);
-const protobuf = require('../../generated/documentation_service_pb.cjs');
+const protobuf = require('../../generated/documentation_service.pb.cjs');
 
 // Extract classes from the protobuf namespace
 const { TaskResult, TaskWrapper } = protobuf.documentation;

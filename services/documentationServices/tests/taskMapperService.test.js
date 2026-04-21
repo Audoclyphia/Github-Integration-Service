@@ -3,7 +3,7 @@ import taskMapperService from '../taskMapperService.js';
 import { createRequire } from 'module';
 
 const require = createRequire(import.meta.url);
-const protobuf = require('../../../generated/documentation_service_pb.cjs');
+const protobuf = require('../../../generated/documentation_service.pb.cjs');
 const { TaskType } = protobuf.documentation;
 
 describe('TaskMapperService', () => {
@@ -58,9 +58,9 @@ describe('TaskMapperService', () => {
       expect(metadata.taskType).toBe(TaskType.REGENERATE);
     });
 
-    it('should default unknown types to UPDATE', () => {
+    it('should default unknown types to UNKNOWN_TASK', () => {
       const { metadata } = taskMapperService.createTaskMetadata('something-else', 'repo-1');
-      expect(metadata.taskType).toBe(TaskType.UPDATE);
+      expect(metadata.taskType).toBe(TaskType.UNKNOWN_TASK);
     });
 
     it('should generate unique taskId and correlationId', () => {

@@ -12,7 +12,7 @@ import { config } from '../../utils/config.js';
 
 // Use createRequire for CommonJS modules
 const require = createRequire(import.meta.url);
-const protobuf = require('../../generated/documentation_service_pb.cjs');
+const protobuf = require('../../generated/documentation_service.pb.cjs');
 
 // Extract TaskWrapper class for serialization
 const { TaskWrapper } = protobuf.documentation;

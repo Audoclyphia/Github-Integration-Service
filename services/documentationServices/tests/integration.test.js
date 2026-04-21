@@ -24,7 +24,7 @@ const { DocumentationService } = await import('../documentationService.js');
 
 // Load protobuf for decoding
 const require = createRequire(import.meta.url);
-const protobuf = require('../../../generated/documentation_service_pb.cjs');
+const protobuf = require('../../../generated/documentation_service.pb.cjs');
 const { TaskWrapper, TaskType } = protobuf.documentation;
 
 // ============================================================
@@ -158,6 +158,7 @@ describe('Integration: Feedback/Regeneration Workflow', () => {
       // Verify the oneof resolved to updateTask
       expect(decoded.updateTask).toBeDefined();
       expect(decoded.initializeTask).toBeNull();
+      expect(decoded.projectInitTask).toBeNull();
 
       // Verify metadata
       const meta = decoded.updateTask.metadata;
@@ -233,6 +234,7 @@ describe('Integration: Feedback/Regeneration Workflow', () => {
       // Verify it's an initializeTask
       expect(decoded.initializeTask).toBeDefined();
       expect(decoded.updateTask).toBeNull();
+      expect(decoded.projectInitTask).toBeNull();
 
       const initTask = decoded.initializeTask;
       expect(initTask.metadata.taskId).toBe(taskId);

@@ -24,9 +24,11 @@ class RabbitMQService {
           this.channel = await this.connection.createChannel();
           
           // Assert all queues exist
+          await this.channel.assertQueue(config.queues.platformSync, { durable: true });
           await this.channel.assertQueue(config.queues.indexing, { durable: true });
           await this.channel.assertQueue(config.queues.generation, { durable: true });
           await this.channel.assertQueue(config.queues.results, { durable: true });
+          await this.channel.assertQueue(config.queues.integration, { durable: true });
           await this.channel.assertQueue(config.queues.deadLetter, { durable: true });
 
           const currentConnection = this.connection;
@@ -102,8 +104,8 @@ class RabbitMQService {
       try {
         await this.connect();
         // Re-register consumers
-        for (const { handler } of this.consumers) {
-          await this._setupConsumer(handler);
+        for (const consumerRegistration of this.consumers) {
+          await this._setupConsumer(consumerRegistration);
         }
         break;
       } catch (error) {
@@ -204,24 +206,61 @@ class RabbitMQService {
    * @param {Function} handler - Handler function (content, retryCount)
    */
   async consumeResults(handler) {
-    this.consumers.push({ handler });
-    await this._setupConsumer(handler);
+    await this.subscribe(config.queues.results, handler, {
+      label: 'completed task'
+    });
   }
 
-  async _setupConsumer(handler) {
+  /**
+   * CONSUMER: Listen for project initialization tasks from integration backend
+   * @param {Function} handler - Handler function (content, retryCount)
+   */
+  async consumeIntegration(handler) {
+    await this.subscribe(config.queues.integration, handler, {
+      label: 'project initialization task'
+    });
+  }
+
+  /**
+   * CONSUMER: Generic queue subscription
+   * @param {string} queue - Queue name
+   * @param {Function} handler - Handler function (content, retryCount)
+   * @param {Object} options - Subscription options
+   */
+  async subscribe(queue, handler, options = {}) {
+    const existing = this.consumers.find(
+      (consumer) => consumer.queue === queue && consumer.handler === handler
+    );
+    if (existing) {
+      Logger.warning(`[MQ Consumer] Duplicate subscription ignored for queue ${queue}`);
+      return;
+    }
+
+    const registration = {
+      queue,
+      handler,
+      label: options.label || 'task',
+      prefetch: Number(options.prefetch) || 5
+    };
+    this.consumers.push(registration);
+    await this._setupConsumer(registration);
+  }
+
+  async _setupConsumer({ queue, handler, label, prefetch }) {
     if (!this.channel) await this.connect();
 
-    Logger.info(`[MQ Consumer] Waiting for messages in ${config.queues.results}...`);
+    Logger.info(`[MQ Consumer] Waiting for messages in ${queue}...`);
 
-    await this.channel.prefetch(5);
+    await this.channel.prefetch(prefetch || 5);
+    await this.channel.assertQueue(queue, { durable: true });
 
-    await this.channel.consume(config.queues.results, async (msg) => {
+    await this.channel.consume(queue, async (msg) => {
       if (msg !== null) {
         try {
           const content = msg.content;
           const retryCount = msg.properties.headers?.['x-retry-count'] || 0;
           
-          Logger.info(`[MQ Consumer] Received completed task (retry: ${retryCount})`);
+          Logger.info(`[MQ Consumer] Received ${label} (retry: ${retryCount})`);
           
           await handler(content, retryCount);
 

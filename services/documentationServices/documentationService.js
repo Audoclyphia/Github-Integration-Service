@@ -48,13 +48,16 @@ class DocumentationService {
   // ----------------------------------------------------------
 
   /**
+   * Currently Not used at all (deprecated I think...) instead the ProjectSyncService 
+   * and Sending syncing repos to the other backend
    * Initializes documentation for a newly installed repository
    * @param {Object} octokit - Authenticated Octokit instance
    * @param {Object} repo - Repository data
    * @param {string|number} installationId - GitHub App installation ID
+    * @param {string} [projectId] - Optional project ID for grouped initialization
    * @returns {Promise<{ taskId: string, correlationId: string, estimatedTime: string } | false>}
    */
-  async initializeProject(octokit, repo, installationId) {
+    async initializeProject(octokit, repo, installationId, projectId) {
     Logger.processing(`Preparing initialization data for ${repo.full_name}`);
 
     try {
@@ -75,7 +78,7 @@ class DocumentationService {
       });
 
       // 4. Wrap the task
-      const wrapper = this.taskMapper.wrapTask(task, 'initialize');
+      const wrapper = this.taskMapper.wrapTask(task, 'initialize', projectId);
 
       // 5. Publish to queue (delegated to TaskPublisher)
       await this.taskPublisher.publishInitializeTask(wrapper, {

@@ -2,7 +2,10 @@
  * Queue Handlers - Process messages from RabbitMQ
  */
 
-import { documentationService } from '../services/documentationServices/index.js';
+import {
+  documentationService,
+  projectInitHandlerService
+} from '../services/documentationServices/index.js';
 import Logger from '../utils/logger.js';
 
 /**
@@ -27,6 +30,22 @@ export async function handleTaskResult(content, retryCount = 0) {
   }
 }
 
+export async function handleProjectInitTask(content, retryCount = 0){
+  try {
+    Logger.processing(`Processing project initialization task (attempt ${retryCount + 1})`);
+
+    const success = await projectInitHandlerService.handleProjectInitTask(content, retryCount);
+    if (success) {
+      Logger.success('Project initialization task processed successfully');
+    }
+    return success;
+
+  } catch (error) {
+    Logger.error('Failed to handle project init task:', error);
+    throw error;
+  }
+}
+
 /**
  * Initialize queue consumers
  * @param {Object} mqService - Message queue service
@@ -35,6 +54,7 @@ export async function initializeConsumers(mqService) {
   Logger.info('Initializing queue consumers...');
   
   await mqService.consumeResults(handleTaskResult);
+  await mqService.consumeIntegration(handleProjectInitTask);
   
   Logger.success('Queue consumers initialized');
 }

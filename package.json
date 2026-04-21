@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest"
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest",
+    "proto:compile": "pbjs -t static-module -w commonjs -p node_modules/protobufjs -o generated/documentation_service.pb.cjs protos/documentation_service.proto"
   },
   "keywords": [],
   "author": "",

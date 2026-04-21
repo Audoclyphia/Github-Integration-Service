@@ -11,15 +11,20 @@ export const config = {
   rabbitMQUrl: process.env.CLOUDAMQP_URL || 'amqp://localhost',
   queues: {
     // Outbound queues (this service publishes)
+    platformSync: 'audoc_platform_sync', // -> Platform Backend sync tasks to save the initialized repo (node.js)
     indexing: 'audoc_indexing',      // -> Indexing Pipeline (Python)
     generation: 'audoc_generation',   // -> Multi-Agent System (Python AI)
     
     // Inbound queues (this service consumes)
     results: 'audoc_results',         // <- AI results come back here
+    integration: 'audoc_integration', // <- platform backend project init tasks
     
     // Dead letter queue for permanent failures
     deadLetter: 'audoc_dead_letter'
-  }
+  },
+  // platformBackendUrl: process.env.PLATFORM_BACKEND_URL || 'http://localhost:3000',
+  // platformSyncPath: process.env.PLATFORM_SYNC_PATH || '/api/repository/internal/sync',
+  // internalToken: process.env.INTERNAL_SERVICE_TOKEN,
 };
 
 export const validateConfig = () => {
