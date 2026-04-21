@@ -216,6 +216,21 @@ message ProjectInitTask {
   optional string name = 4;
   repeated InitRepository repos = 5;
 }
+message InitRepository{
+  string repository_id = 1;
+  string installation_id = 2;
+  string github_repo_id = 3;
+  string full_name = 4;
+  string default_branch = 5;
+}
+
+message ProjectInitTask {
+  TaskMetadata metadata = 1;
+  string project_id = 2;
+  string owner_id = 3;
+  optional string name = 4;
+  repeated InitRepository repos = 5;
+}
 
 // ============================================================
 //  Task Wrapper  (serialised into RabbitMQ message body)
@@ -310,7 +325,12 @@ message Node {
 }
 
 message MultiAgentTask {
+message MultiAgentTask {
   string task_id = 1;
+  string repo_id = 2;
+
+  TaskType task_type = 3;
+
   string repo_id = 2;
 
   TaskType task_type = 3;
