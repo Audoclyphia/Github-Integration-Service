@@ -89,6 +89,7 @@ class TaskMapperService {
       'init': TaskType.INITIALIZE,
       'update': TaskType.UPDATE,
       'regenerate': TaskType.REGENERATE,
+      'reparse': TaskType.REPARSE,
     };
 
     const metadata = TaskMetadata.create({
@@ -409,6 +410,37 @@ class TaskMapperService {
 
     const task = UpdateTask.create(taskData);
 
+    return { task, taskId, correlationId };
+  }
+
+  /**
+   * Builds a reparse task that carries code files only.
+   * @param {Object} params
+   * @param {Object} params.repository - GitHub repository object
+   * @param {string|number} params.installationId
+   * @param {Object} params.fileContents - Map of path -> content
+   * @returns {{ task: UpdateTask, taskId: string, correlationId: string }}
+   */
+  buildReparseTask({ repository, installationId, fileContents }) {
+    const { metadata, taskId, correlationId } = this.createTaskMetadata(
+      'reparse',
+      repository.id
+    );
+
+    const taskData = {
+      metadata,
+      repository: this.createRepository(repository),
+      installation: this.createInstallation(installationId)
+    };
+
+    if (fileContents && Object.keys(fileContents).length > 0) {
+      taskData.fileContents = {};
+      for (const [path, content] of Object.entries(fileContents)) {
+        taskData.fileContents[path] = this.createFileContent({ path, content });
+      }
+    }
+
+    const task = UpdateTask.create(taskData);
     return { task, taskId, correlationId };
   }
 

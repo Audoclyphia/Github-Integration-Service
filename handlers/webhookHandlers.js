@@ -100,7 +100,7 @@ export async function handlePullRequestEvent(payload) {
     case 'closed':
       if (payload.pull_request.merged) {
         Logger.success(`Audoclyphia PR #${prNumber} was merged! 🎉`);
-        // Future: Could track successful merges
+        await documentationService.reparseDocumentationAfterMerge(octokit, payload);
       } else {
         // Check if the PR received any comments or reviews before being closed
         const hasFeedback = payload.pull_request.comments > 0 || payload.pull_request.review_comments > 0;

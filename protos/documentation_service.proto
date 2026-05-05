@@ -161,6 +161,7 @@ enum TaskType {
   UPDATE = 2;
   REGENERATE = 3;
   VALIDATE = 4;
+  REPARSE = 5;
 }
 
 message TaskMetadata {

@@ -96,6 +96,25 @@ class TaskPublisherService {
   }
 
   /**
+   * Publishes a reparse task to the queue
+   * @param {TaskWrapper} wrapper - The wrapped task
+   * @param {Object} metadata - Task metadata for headers
+   * @param {string} metadata.correlationId
+   * @param {string} metadata.repoFullName
+   * @param {string} metadata.taskId
+   * @returns {Promise<void>}
+   */
+  async publishReparseTask(wrapper, { correlationId, repoFullName, taskId }) {
+    await this.publish(wrapper, {
+      taskType: 'REPARSE',
+      repository: repoFullName,
+      correlationId
+    });
+
+    Logger.success(`Reparse task queued for ${repoFullName} [${taskId}]`);
+  }
+
+  /**
    * Publishes a feedback/regeneration task to the queue
    * @param {TaskWrapper} wrapper - The wrapped task
    * @param {Object} metadata - Task metadata for headers
