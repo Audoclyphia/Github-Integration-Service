@@ -10,6 +10,7 @@
 
 import githubService from '../githubService.js';
 import mqService from '../mqService.js';
+import supabaseService from '../supabaseService.js';
 import Logger from '../../utils/logger.js';
 
 // Import sub-services
@@ -33,6 +34,7 @@ class DocumentationService {
     // Allow dependency injection for testing
     this.githubService = dependencies.githubService || githubService;
     this.mqService = dependencies.mqService || mqService;
+    this.supabaseService = dependencies.supabaseService || supabaseService;
     this.taskMapper = dependencies.taskMapper || taskMapperService;
     this.taskPublisher = dependencies.taskPublisher || taskPublisherService;
     this.resultHandler = dependencies.resultHandler || resultHandlerService;
@@ -57,7 +59,7 @@ class DocumentationService {
     * @param {string} [projectId] - Optional project ID for grouped initialization
    * @returns {Promise<{ taskId: string, correlationId: string, estimatedTime: string } | false>}
    */
-    async initializeProject(octokit, repo, installationId, projectId) {
+  async initializeProject(octokit, repo, installationId, projectId) {
     Logger.processing(`Preparing initialization data for ${repo.full_name}`);
 
     try {
@@ -151,12 +153,12 @@ class DocumentationService {
     }
   }
 
-  async retryGenerationFromPR(octokit, payload){
+  async retryGenerationFromPR(octokit, payload) {
     const repoFullName = payload.repository.full_name;
     const owner = payload.repository.owner.login;
     const repo = payload.repository.name;
     const prNumber = payload.pull_request.number;
-    
+
     // --- Dedup / rate-limit ------------------------------------------------
     const cooldownKey = `${repoFullName}#${prNumber}`;
     const lastQueued = this.#regenCooldowns.get(cooldownKey);
@@ -205,7 +207,7 @@ class DocumentationService {
 
       // 4. Handle "Silent Rejection" (Closed with no comments)
       const isClosedWithoutMerge = payload.action === 'closed' && !payload.pull_request.merged;
-      
+
       if (!finalFeedbackString) {
         if (isClosedWithoutMerge) {
           finalFeedbackString = "User closed the PR without merging or leaving any specific feedback. Treat as a general rejection of the generated documentation.";
@@ -251,7 +253,7 @@ class DocumentationService {
         correlationId
       };
 
-    }catch(err){
+    } catch (err) {
       Logger.error(`Failed to queue retry generation for ${repoFullName} from PR #${prNumber}:`, err);
       throw err;
     }
@@ -263,7 +265,9 @@ class DocumentationService {
   // ----------------------------------------------------------
 
   /**
-   * Queues a reparse task that includes code files only.
+   * Called when the user accepts (merges) a documentation PR.
+   * 1. Fetches the documentation files that were in the PR and stores them in the DB.
+   * 2. Fetches code files from the PR and queues a reparse task (code-only).
    * @param {Object} octokit - Authenticated Octokit instance
    * @param {Object} payload - GitHub PR event payload
    * @returns {Promise<{ taskId: string, correlationId: string } | false>}
@@ -274,11 +278,24 @@ class DocumentationService {
     Logger.processing(`Preparing reparse data for ${repoFullName}`);
 
     try {
-      const codeFiles = await this.githubService.getPullRequestCodeFiles(
-        octokit,
-        payload
-      );
+      // 1. Fetch code files and documentation files from the merged PR concurrently
+      const [codeFiles, documentationFiles] = await Promise.all([
+        this.githubService.getPullRequestCodeFiles(octokit, payload),
+        this.githubService.getPullRequestDocumentationFiles(octokit, {
+          owner: payload.repository.owner.login,
+          repo: payload.repository.name,
+          prNumber: payload.pull_request.number
+        })
+      ]);
 
+      // 2. Store documentation files in the database
+      if (documentationFiles && documentationFiles.length > 0) {
+        await this.storeDocumentationFiles(documentationFiles, payload);
+      } else {
+        Logger.info(`No documentation files found in merged PR #${payload.pull_request.number} for ${repoFullName}; skipping DB storage`);
+      }
+
+      // 3. Queue reparse task with code files only
       if (!codeFiles || Object.keys(codeFiles).length === 0) {
         Logger.warning(`No code files found for ${repoFullName}; skipping reparse`);
         return false;
@@ -306,6 +323,65 @@ class DocumentationService {
   }
 
   // ----------------------------------------------------------
+  // HELPER: Store Documentation Files in Database
+  // ----------------------------------------------------------
+
+  /**
+   * Classifies and inserts documentation files from a merged PR into the database.
+   *
+   * Classification rules:
+   *   - Any .md file named CHANGELOG.md (case-insensitive) → doc_type = 'changelog'
+   *   - Any other .md file                                 → doc_type = 'readme'
+   *   - Any .yaml / .yml file                              → doc_type = 'api',  output_format = 'yaml'
+   *
+   * @param {Array<{path: string, content: string}>} files - Documentation files from the PR
+   * @param {Object} payload - GitHub PR event payload
+   */
+  async storeDocumentationFiles(files, payload) {
+    if (!this.supabaseService) {
+      Logger.warning('Supabase service not available; skipping documentation storage');
+      return;
+    }
+
+    const repoFullName = payload.repository.full_name;
+    const commitSha = payload.pull_request.merge_commit_sha || null;
+    const prNumber = payload.pull_request.number;
+
+    const documents = files.map((file) => {
+      const normalizedPath = file.path || '';
+      const lowerPath = normalizedPath.toLowerCase();
+      const fileName = lowerPath.split('/').pop(); // basename only
+
+      let docType = 'readme';
+      let outputFormat = 'markdown';
+
+      if (fileName === 'changelog.md') {
+        docType = 'changelog';
+      } else if (lowerPath.endsWith('.yml') || lowerPath.endsWith('.yaml')) {
+        docType = 'api';
+        outputFormat = 'yaml';
+      }
+      // .md files that are not CHANGELOG default to doc_type = 'readme'
+
+      return {
+        repositoryFullName: repoFullName,
+        path: normalizedPath,
+        content: file.content,
+        docType,
+        outputFormat,
+        commitSha,
+        metadata: {
+          pullRequestNumber: String(prNumber),
+          repositoryFullName: repoFullName
+        }
+      };
+    });
+
+    await this.supabaseService.insertDocumentationFiles(documents);
+    Logger.success(`Stored ${documents.length} documentation file(s) in DB for ${repoFullName}`);
+  }
+
+  // ----------------------------------------------------------
   // CONSUMER: Handle Results from AI Worker
   // ----------------------------------------------------------
 
@@ -315,10 +391,11 @@ class DocumentationService {
    * @param {number} retryCount - current retry count
    * @returns {Promise<boolean>}
    */
-  async handleTaskResult(serializedResult, retryCount=0) {
+  async handleTaskResult(serializedResult, retryCount = 0) {
     return this.resultHandler.handleTaskResult(serializedResult, retryCount);
   }
 }
+
 
 // ============================================================
 // Export

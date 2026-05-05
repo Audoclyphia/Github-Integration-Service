@@ -102,6 +102,89 @@ class GitHubService {
     }
   }
 
+  async getPullRequestDocumentationFiles(octokit, { owner, repo, prNumber }, options = {}) {
+    const maxFileSize = Number(options.maxFileSize) || 100000;
+    const maxFiles = Number.isFinite(options.maxFiles) ? Number(options.maxFiles) : null;
+
+    const fileContents = [];
+
+    try {
+      const { data: pr } = await octokit.rest.pulls.get({
+        owner,
+        repo,
+        pull_number: prNumber
+      });
+
+      const ref = pr.head?.sha || pr.merge_commit_sha || pr.base?.sha;
+      const files = [];
+      let page = 1;
+
+      while (true) {
+        const { data } = await octokit.rest.pulls.listFiles({
+          owner,
+          repo,
+          pull_number: prNumber,
+          per_page: 100,
+          page
+        });
+
+        if (!data || data.length === 0) {
+          break;
+        }
+
+        files.push(...data);
+        page += 1;
+      }
+
+      const candidates = files.filter((file) => {
+        if (file.status === 'removed') return false;
+        if ((file.size || 0) >= maxFileSize) return false;
+
+        const filename = file.filename || '';
+        if (/\.md$/i.test(filename)) return true;
+        if (/\.(yml|yaml)$/i.test(filename)) return true;
+        return false;
+      });
+
+      const limitedCandidates = maxFiles ? candidates.slice(0, maxFiles) : candidates;
+
+      if (maxFiles && candidates.length > maxFiles) {
+        Logger.warning(
+          `PR documentation file scan for ${owner}/${repo} capped at ${maxFiles}/${candidates.length} files`
+        );
+      }
+
+      const fetchTasks = limitedCandidates.map((file) => async () => {
+        try {
+          const { data: contentData } = await octokit.rest.repos.getContent({
+            owner,
+            repo,
+            path: file.filename,
+            ref
+          });
+
+          fileContents.push({
+            path: file.filename,
+            content: Buffer.from(contentData.content, 'base64').toString('utf8')
+          });
+        } catch (error) {
+          Logger.warning(`Could not read PR documentation file ${file.filename}`);
+        }
+      });
+
+      const concurrencyLimit = 10;
+      for (let i = 0; i < fetchTasks.length; i += concurrencyLimit) {
+        const batch = fetchTasks.slice(i, i + concurrencyLimit);
+        await Promise.all(batch.map((task) => task()));
+      }
+
+      return fileContents;
+    } catch (error) {
+      Logger.error('Error getting PR documentation files:', error);
+      return [];
+    }
+  }
+
   async getOctokit(installationId) {
     const { token } = await this.auth({
       type: 'installation',

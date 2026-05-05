@@ -1,6 +1,7 @@
 import githubService from '../services/githubService.js';
 import { documentationService } from '../services/documentationServices/index.js';
 import platformSyncService from '../services/platformSyncService.js';
+import supabaseService from '../services/supabaseService.js';
 import Logger from '../utils/logger.js';
 
 // Set to true to use platform sync (waits for project assignment),
@@ -31,6 +32,16 @@ export async function handleInstallationEvent(payload, { deliveryId } = {}) {
       });
       Logger.success(`Installation repositories synced successfully (${repositories.length} repos). Waiting for project assignment tasks.`);
     } else {
+      await supabaseService.insertGithubInstallation({
+        installationId: payload.installation.id,
+        accountLogin: payload.installation?.account?.login,
+        accountType: 'User',
+        accountAvatarUrl: payload.installation?.account?.avatar_url
+      });
+      await supabaseService.insertRepositories({
+        repositories,
+        installationId: payload.installation.id
+      });
       const octokit = await githubService.getOctokit(payload.installation.id);
       await Promise.all(
         repositories.map((repo) =>

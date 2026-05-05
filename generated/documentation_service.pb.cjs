@@ -53,7 +53,7 @@ $root.documentation = (function() {
             this.topics = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -274,9 +274,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        Repository.decode = function decode(reader, length, error) {
+        Repository.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.Repository();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -346,7 +350,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -377,9 +381,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        Repository.verify = function verify(message) {
+        Repository.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.name != null && message.hasOwnProperty("name"))
                 if (!$util.isString(message.name))
@@ -445,9 +453,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.Repository} Repository
          */
-        Repository.fromObject = function fromObject(object) {
+        Repository.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.Repository)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.Repository();
             if (object.name != null)
                 message.name = String(object.name);
@@ -628,7 +640,7 @@ $root.documentation = (function() {
             this.events = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -745,9 +757,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        Installation.decode = function decode(reader, length, error) {
+        Installation.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.Installation();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -779,11 +795,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 6: {
-                        message.createdAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.createdAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -814,9 +830,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        Installation.verify = function verify(message) {
+        Installation.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.id != null && message.hasOwnProperty("id"))
                 if (!$util.isString(message.id))
                     return "id: string expected";
@@ -841,7 +861,7 @@ $root.documentation = (function() {
                         return "events: string[] expected";
             }
             if (message.createdAt != null && message.hasOwnProperty("createdAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.createdAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.createdAt, long + 1);
                 if (error)
                     return "createdAt." + error;
             }
@@ -856,9 +876,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.Installation} Installation
          */
-        Installation.fromObject = function fromObject(object) {
+        Installation.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.Installation)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.Installation();
             if (object.id != null)
                 message.id = String(object.id);
@@ -883,7 +907,7 @@ $root.documentation = (function() {
             if (object.createdAt != null) {
                 if (typeof object.createdAt !== "object")
                     throw TypeError(".documentation.Installation.createdAt: object expected");
-                message.createdAt = $root.google.protobuf.Timestamp.fromObject(object.createdAt);
+                message.createdAt = $root.google.protobuf.Timestamp.fromObject(object.createdAt, long + 1);
             }
             return message;
         };
@@ -985,7 +1009,7 @@ $root.documentation = (function() {
         function User(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -1105,9 +1129,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        User.decode = function decode(reader, length, error) {
+        User.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.User();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -1135,7 +1163,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -1166,9 +1194,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        User.verify = function verify(message) {
+        User.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.login != null && message.hasOwnProperty("login"))
                 if (!$util.isString(message.login))
@@ -1200,9 +1232,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.User} User
          */
-        User.fromObject = function fromObject(object) {
+        User.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.User)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.User();
             if (object.login != null)
                 message.login = String(object.login);
@@ -1310,7 +1346,7 @@ $root.documentation = (function() {
             this.parents = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -1436,9 +1472,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        Commit.decode = function decode(reader, length, error) {
+        Commit.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.Commit();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -1454,15 +1494,15 @@ $root.documentation = (function() {
                         break;
                     }
                 case 3: {
-                        message.author = $root.documentation.User.decode(reader, reader.uint32());
+                        message.author = $root.documentation.User.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
-                        message.committer = $root.documentation.User.decode(reader, reader.uint32());
+                        message.committer = $root.documentation.User.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 5: {
-                        message.timestamp = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.timestamp = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
@@ -1476,7 +1516,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -1507,9 +1547,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        Commit.verify = function verify(message) {
+        Commit.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.sha != null && message.hasOwnProperty("sha"))
                 if (!$util.isString(message.sha))
                     return "sha: string expected";
@@ -1517,17 +1561,17 @@ $root.documentation = (function() {
                 if (!$util.isString(message.message))
                     return "message: string expected";
             if (message.author != null && message.hasOwnProperty("author")) {
-                var error = $root.documentation.User.verify(message.author);
+                var error = $root.documentation.User.verify(message.author, long + 1);
                 if (error)
                     return "author." + error;
             }
             if (message.committer != null && message.hasOwnProperty("committer")) {
-                var error = $root.documentation.User.verify(message.committer);
+                var error = $root.documentation.User.verify(message.committer, long + 1);
                 if (error)
                     return "committer." + error;
             }
             if (message.timestamp != null && message.hasOwnProperty("timestamp")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.timestamp);
+                var error = $root.google.protobuf.Timestamp.verify(message.timestamp, long + 1);
                 if (error)
                     return "timestamp." + error;
             }
@@ -1552,9 +1596,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.Commit} Commit
          */
-        Commit.fromObject = function fromObject(object) {
+        Commit.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.Commit)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.Commit();
             if (object.sha != null)
                 message.sha = String(object.sha);
@@ -1563,17 +1611,17 @@ $root.documentation = (function() {
             if (object.author != null) {
                 if (typeof object.author !== "object")
                     throw TypeError(".documentation.Commit.author: object expected");
-                message.author = $root.documentation.User.fromObject(object.author);
+                message.author = $root.documentation.User.fromObject(object.author, long + 1);
             }
             if (object.committer != null) {
                 if (typeof object.committer !== "object")
                     throw TypeError(".documentation.Commit.committer: object expected");
-                message.committer = $root.documentation.User.fromObject(object.committer);
+                message.committer = $root.documentation.User.fromObject(object.committer, long + 1);
             }
             if (object.timestamp != null) {
                 if (typeof object.timestamp !== "object")
                     throw TypeError(".documentation.Commit.timestamp: object expected");
-                message.timestamp = $root.google.protobuf.Timestamp.fromObject(object.timestamp);
+                message.timestamp = $root.google.protobuf.Timestamp.fromObject(object.timestamp, long + 1);
             }
             if (object.url != null)
                 message.url = String(object.url);
@@ -1702,7 +1750,7 @@ $root.documentation = (function() {
         function FileChange(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -1826,9 +1874,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        FileChange.decode = function decode(reader, length, error) {
+        FileChange.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.FileChange();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -1860,7 +1912,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -1891,9 +1943,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        FileChange.verify = function verify(message) {
+        FileChange.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.filename != null && message.hasOwnProperty("filename"))
                 if (!$util.isString(message.filename))
@@ -1933,9 +1989,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.FileChange} FileChange
          */
-        FileChange.fromObject = function fromObject(object) {
+        FileChange.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.FileChange)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.FileChange();
             if (object.filename != null)
                 message.filename = String(object.filename);
@@ -2084,7 +2144,7 @@ $root.documentation = (function() {
         function FileContent(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -2199,9 +2259,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        FileContent.decode = function decode(reader, length, error) {
+        FileContent.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.FileContent();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -2233,7 +2297,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -2264,9 +2328,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        FileContent.verify = function verify(message) {
+        FileContent.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
                     return "path: string expected";
@@ -2296,9 +2364,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.FileContent} FileContent
          */
-        FileContent.fromObject = function fromObject(object) {
+        FileContent.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.FileContent)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.FileContent();
             if (object.path != null)
                 message.path = String(object.path);
@@ -2417,7 +2489,7 @@ $root.documentation = (function() {
         function ReadmeFile(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -2512,9 +2584,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        ReadmeFile.decode = function decode(reader, length, error) {
+        ReadmeFile.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.ReadmeFile();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -2538,7 +2614,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -2569,9 +2645,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        ReadmeFile.verify = function verify(message) {
+        ReadmeFile.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
                     return "path: string expected";
@@ -2595,9 +2675,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.ReadmeFile} ReadmeFile
          */
-        ReadmeFile.fromObject = function fromObject(object) {
+        ReadmeFile.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.ReadmeFile)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.ReadmeFile();
             if (object.path != null)
                 message.path = String(object.path);
@@ -2701,7 +2785,7 @@ $root.documentation = (function() {
             this.keywords = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -2850,9 +2934,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        PackageInfo.decode = function decode(reader, length, error) {
+        PackageInfo.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.PackageInfo(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -2875,10 +2963,12 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.dependencies, key);
                         message.dependencies[key] = value;
                         break;
                     }
@@ -2898,10 +2988,12 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.devDependencies, key);
                         message.devDependencies[key] = value;
                         break;
                     }
@@ -2938,7 +3030,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -2969,9 +3061,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        PackageInfo.verify = function verify(message) {
+        PackageInfo.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.dependencies != null && message.hasOwnProperty("dependencies")) {
                 if (!$util.isObject(message.dependencies))
                     return "dependencies: object expected";
@@ -3028,23 +3124,33 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.PackageInfo} PackageInfo
          */
-        PackageInfo.fromObject = function fromObject(object) {
+        PackageInfo.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.PackageInfo)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.PackageInfo();
             if (object.dependencies) {
                 if (typeof object.dependencies !== "object")
                     throw TypeError(".documentation.PackageInfo.dependencies: object expected");
                 message.dependencies = {};
-                for (var keys = Object.keys(object.dependencies), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.dependencies), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.dependencies, keys[i]);
                     message.dependencies[keys[i]] = String(object.dependencies[keys[i]]);
+                }
             }
             if (object.devDependencies) {
                 if (typeof object.devDependencies !== "object")
                     throw TypeError(".documentation.PackageInfo.devDependencies: object expected");
                 message.devDependencies = {};
-                for (var keys = Object.keys(object.devDependencies), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.devDependencies), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.devDependencies, keys[i]);
                     message.devDependencies[keys[i]] = String(object.devDependencies[keys[i]]);
+                }
             }
             if (object.scripts) {
                 if (!Array.isArray(object.scripts))
@@ -3104,13 +3210,19 @@ $root.documentation = (function() {
             var keys2;
             if (message.dependencies && (keys2 = Object.keys(message.dependencies)).length) {
                 object.dependencies = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.dependencies, keys2[j]);
                     object.dependencies[keys2[j]] = message.dependencies[keys2[j]];
+                }
             }
             if (message.devDependencies && (keys2 = Object.keys(message.devDependencies)).length) {
                 object.devDependencies = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.devDependencies, keys2[j]);
                     object.devDependencies[keys2[j]] = message.devDependencies[keys2[j]];
+                }
             }
             if (message.scripts && message.scripts.length) {
                 object.scripts = [];
@@ -3190,7 +3302,7 @@ $root.documentation = (function() {
             this.children = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -3327,9 +3439,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        FileStructure.decode = function decode(reader, length, error) {
+        FileStructure.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.FileStructure();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -3359,11 +3475,11 @@ $root.documentation = (function() {
                 case 6: {
                         if (!(message.children && message.children.length))
                             message.children = [];
-                        message.children.push($root.documentation.FileStructure.decode(reader, reader.uint32()));
+                        message.children.push($root.documentation.FileStructure.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -3394,9 +3510,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        FileStructure.verify = function verify(message) {
+        FileStructure.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
@@ -3429,7 +3549,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.children))
                     return "children: array expected";
                 for (var i = 0; i < message.children.length; ++i) {
-                    var error = $root.documentation.FileStructure.verify(message.children[i]);
+                    var error = $root.documentation.FileStructure.verify(message.children[i], long + 1);
                     if (error)
                         return "children." + error;
                 }
@@ -3445,9 +3565,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.FileStructure} FileStructure
          */
-        FileStructure.fromObject = function fromObject(object) {
+        FileStructure.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.FileStructure)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.FileStructure();
             if (object.path != null)
                 message.path = String(object.path);
@@ -3491,7 +3615,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.children.length; ++i) {
                     if (typeof object.children[i] !== "object")
                         throw TypeError(".documentation.FileStructure.children: object expected");
-                    message.children[i] = $root.documentation.FileStructure.fromObject(object.children[i]);
+                    message.children[i] = $root.documentation.FileStructure.fromObject(object.children[i], long + 1);
                 }
             }
             return message;
@@ -3600,6 +3724,10 @@ $root.documentation = (function() {
      * @property {number} RESTRUCTURED_TEXT=2 RESTRUCTURED_TEXT value
      * @property {number} HTML=3 HTML value
      * @property {number} PDF=4 PDF value
+     * @property {number} MERMAID=5 MERMAID value
+     * @property {number} PLANTUML=6 PLANTUML value
+     * @property {number} YAML=7 YAML value
+     * @property {number} CODE=8 CODE value
      */
     documentation.OutputFormat = (function() {
         var valuesById = {}, values = Object.create(valuesById);
@@ -3608,6 +3736,10 @@ $root.documentation = (function() {
         values[valuesById[2] = "RESTRUCTURED_TEXT"] = 2;
         values[valuesById[3] = "HTML"] = 3;
         values[valuesById[4] = "PDF"] = 4;
+        values[valuesById[5] = "MERMAID"] = 5;
+        values[valuesById[6] = "PLANTUML"] = 6;
+        values[valuesById[7] = "YAML"] = 7;
+        values[valuesById[8] = "CODE"] = 8;
         return values;
     })();
 
@@ -3617,27 +3749,17 @@ $root.documentation = (function() {
      * @enum {number}
      * @property {number} README=0 README value
      * @property {number} API_REFERENCE=1 API_REFERENCE value
-     * @property {number} ARCHITECTURE=2 ARCHITECTURE value
-     * @property {number} GETTING_STARTED=3 GETTING_STARTED value
-     * @property {number} CONTRIBUTING_GUIDE=4 CONTRIBUTING_GUIDE value
-     * @property {number} CODE_OF_CONDUCT=5 CODE_OF_CONDUCT value
-     * @property {number} CHANGELOG=6 CHANGELOG value
-     * @property {number} DEPLOYMENT_GUIDE=7 DEPLOYMENT_GUIDE value
-     * @property {number} TROUBLESHOOTING=8 TROUBLESHOOTING value
-     * @property {number} FAQ=9 FAQ value
+     * @property {number} DIAGRAM=2 DIAGRAM value
+     * @property {number} CHANGELOG=3 CHANGELOG value
+     * @property {number} CODE_FILE=4 CODE_FILE value
      */
     documentation.DocumentationType = (function() {
         var valuesById = {}, values = Object.create(valuesById);
         values[valuesById[0] = "README"] = 0;
         values[valuesById[1] = "API_REFERENCE"] = 1;
-        values[valuesById[2] = "ARCHITECTURE"] = 2;
-        values[valuesById[3] = "GETTING_STARTED"] = 3;
-        values[valuesById[4] = "CONTRIBUTING_GUIDE"] = 4;
-        values[valuesById[5] = "CODE_OF_CONDUCT"] = 5;
-        values[valuesById[6] = "CHANGELOG"] = 6;
-        values[valuesById[7] = "DEPLOYMENT_GUIDE"] = 7;
-        values[valuesById[8] = "TROUBLESHOOTING"] = 8;
-        values[valuesById[9] = "FAQ"] = 9;
+        values[valuesById[2] = "DIAGRAM"] = 2;
+        values[valuesById[3] = "CHANGELOG"] = 3;
+        values[valuesById[4] = "CODE_FILE"] = 4;
         return values;
     })();
 
@@ -3691,7 +3813,7 @@ $root.documentation = (function() {
             this.labels = {};
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -3827,9 +3949,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskMetadata.decode = function decode(reader, length, error) {
+        TaskMetadata.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskMetadata(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -3853,11 +3979,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 5: {
-                        message.createdAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.createdAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
-                        message.scheduledFor = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.scheduledFor = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 7: {
@@ -3880,15 +4006,17 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.labels, key);
                         message.labels[key] = value;
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -3919,9 +4047,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        TaskMetadata.verify = function verify(message) {
+        TaskMetadata.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -3944,12 +4076,12 @@ $root.documentation = (function() {
                 if (!$util.isString(message.sourceService))
                     return "sourceService: string expected";
             if (message.createdAt != null && message.hasOwnProperty("createdAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.createdAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.createdAt, long + 1);
                 if (error)
                     return "createdAt." + error;
             }
             if (message.scheduledFor != null && message.hasOwnProperty("scheduledFor")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.scheduledFor);
+                var error = $root.google.protobuf.Timestamp.verify(message.scheduledFor, long + 1);
                 if (error)
                     return "scheduledFor." + error;
             }
@@ -3975,9 +4107,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.TaskMetadata} TaskMetadata
          */
-        TaskMetadata.fromObject = function fromObject(object) {
+        TaskMetadata.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.TaskMetadata)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.TaskMetadata();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -4020,12 +4156,12 @@ $root.documentation = (function() {
             if (object.createdAt != null) {
                 if (typeof object.createdAt !== "object")
                     throw TypeError(".documentation.TaskMetadata.createdAt: object expected");
-                message.createdAt = $root.google.protobuf.Timestamp.fromObject(object.createdAt);
+                message.createdAt = $root.google.protobuf.Timestamp.fromObject(object.createdAt, long + 1);
             }
             if (object.scheduledFor != null) {
                 if (typeof object.scheduledFor !== "object")
                     throw TypeError(".documentation.TaskMetadata.scheduledFor: object expected");
-                message.scheduledFor = $root.google.protobuf.Timestamp.fromObject(object.scheduledFor);
+                message.scheduledFor = $root.google.protobuf.Timestamp.fromObject(object.scheduledFor, long + 1);
             }
             if (object.priority != null)
                 message.priority = object.priority | 0;
@@ -4033,8 +4169,11 @@ $root.documentation = (function() {
                 if (typeof object.labels !== "object")
                     throw TypeError(".documentation.TaskMetadata.labels: object expected");
                 message.labels = {};
-                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.labels, keys[i]);
                     message.labels[keys[i]] = String(object.labels[keys[i]]);
+                }
             }
             return message;
         };
@@ -4080,8 +4219,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.labels && (keys2 = Object.keys(message.labels)).length) {
                 object.labels = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.labels, keys2[j]);
                     object.labels[keys2[j]] = message.labels[keys2[j]];
+                }
             }
             return object;
         };
@@ -4145,7 +4287,7 @@ $root.documentation = (function() {
             this.sampleFiles = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -4292,9 +4434,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        InitializeTask.decode = function decode(reader, length, error) {
+        InitializeTask.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitializeTask();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -4302,37 +4448,37 @@ $root.documentation = (function() {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32());
+                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
-                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 3: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
                         if (!(message.structure && message.structure.length))
                             message.structure = [];
-                        message.structure.push($root.documentation.FileStructure.decode(reader, reader.uint32()));
+                        message.structure.push($root.documentation.FileStructure.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 5: {
                         if (!(message.keyFiles && message.keyFiles.length))
                             message.keyFiles = [];
-                        message.keyFiles.push($root.documentation.FileContent.decode(reader, reader.uint32()));
+                        message.keyFiles.push($root.documentation.FileContent.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 6: {
                         if (!(message.sampleFiles && message.sampleFiles.length))
                             message.sampleFiles = [];
-                        message.sampleFiles.push($root.documentation.FileContent.decode(reader, reader.uint32()));
+                        message.sampleFiles.push($root.documentation.FileContent.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 7: {
-                        message.packageInfo = $root.documentation.PackageInfo.decode(reader, reader.uint32());
+                        message.packageInfo = $root.documentation.PackageInfo.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 8: {
@@ -4340,7 +4486,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -4371,22 +4517,26 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        InitializeTask.verify = function verify(message) {
+        InitializeTask.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.metadata != null && message.hasOwnProperty("metadata")) {
-                var error = $root.documentation.TaskMetadata.verify(message.metadata);
+                var error = $root.documentation.TaskMetadata.verify(message.metadata, long + 1);
                 if (error)
                     return "metadata." + error;
             }
             if (message.installation != null && message.hasOwnProperty("installation")) {
-                var error = $root.documentation.Installation.verify(message.installation);
+                var error = $root.documentation.Installation.verify(message.installation, long + 1);
                 if (error)
                     return "installation." + error;
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
@@ -4394,7 +4544,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.structure))
                     return "structure: array expected";
                 for (var i = 0; i < message.structure.length; ++i) {
-                    var error = $root.documentation.FileStructure.verify(message.structure[i]);
+                    var error = $root.documentation.FileStructure.verify(message.structure[i], long + 1);
                     if (error)
                         return "structure." + error;
                 }
@@ -4403,7 +4553,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.keyFiles))
                     return "keyFiles: array expected";
                 for (var i = 0; i < message.keyFiles.length; ++i) {
-                    var error = $root.documentation.FileContent.verify(message.keyFiles[i]);
+                    var error = $root.documentation.FileContent.verify(message.keyFiles[i], long + 1);
                     if (error)
                         return "keyFiles." + error;
                 }
@@ -4412,13 +4562,13 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.sampleFiles))
                     return "sampleFiles: array expected";
                 for (var i = 0; i < message.sampleFiles.length; ++i) {
-                    var error = $root.documentation.FileContent.verify(message.sampleFiles[i]);
+                    var error = $root.documentation.FileContent.verify(message.sampleFiles[i], long + 1);
                     if (error)
                         return "sampleFiles." + error;
                 }
             }
             if (message.packageInfo != null && message.hasOwnProperty("packageInfo")) {
-                var error = $root.documentation.PackageInfo.verify(message.packageInfo);
+                var error = $root.documentation.PackageInfo.verify(message.packageInfo, long + 1);
                 if (error)
                     return "packageInfo." + error;
             }
@@ -4438,24 +4588,28 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.InitializeTask} InitializeTask
          */
-        InitializeTask.fromObject = function fromObject(object) {
+        InitializeTask.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.InitializeTask)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.InitializeTask();
             if (object.metadata != null) {
                 if (typeof object.metadata !== "object")
                     throw TypeError(".documentation.InitializeTask.metadata: object expected");
-                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata);
+                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata, long + 1);
             }
             if (object.installation != null) {
                 if (typeof object.installation !== "object")
                     throw TypeError(".documentation.InitializeTask.installation: object expected");
-                message.installation = $root.documentation.Installation.fromObject(object.installation);
+                message.installation = $root.documentation.Installation.fromObject(object.installation, long + 1);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.InitializeTask.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.structure) {
                 if (!Array.isArray(object.structure))
@@ -4464,7 +4618,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.structure.length; ++i) {
                     if (typeof object.structure[i] !== "object")
                         throw TypeError(".documentation.InitializeTask.structure: object expected");
-                    message.structure[i] = $root.documentation.FileStructure.fromObject(object.structure[i]);
+                    message.structure[i] = $root.documentation.FileStructure.fromObject(object.structure[i], long + 1);
                 }
             }
             if (object.keyFiles) {
@@ -4474,7 +4628,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.keyFiles.length; ++i) {
                     if (typeof object.keyFiles[i] !== "object")
                         throw TypeError(".documentation.InitializeTask.keyFiles: object expected");
-                    message.keyFiles[i] = $root.documentation.FileContent.fromObject(object.keyFiles[i]);
+                    message.keyFiles[i] = $root.documentation.FileContent.fromObject(object.keyFiles[i], long + 1);
                 }
             }
             if (object.sampleFiles) {
@@ -4484,13 +4638,13 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.sampleFiles.length; ++i) {
                     if (typeof object.sampleFiles[i] !== "object")
                         throw TypeError(".documentation.InitializeTask.sampleFiles: object expected");
-                    message.sampleFiles[i] = $root.documentation.FileContent.fromObject(object.sampleFiles[i]);
+                    message.sampleFiles[i] = $root.documentation.FileContent.fromObject(object.sampleFiles[i], long + 1);
                 }
             }
             if (object.packageInfo != null) {
                 if (typeof object.packageInfo !== "object")
                     throw TypeError(".documentation.InitializeTask.packageInfo: object expected");
-                message.packageInfo = $root.documentation.PackageInfo.fromObject(object.packageInfo);
+                message.packageInfo = $root.documentation.PackageInfo.fromObject(object.packageInfo, long + 1);
             }
             if (object.configId != null)
                 message.configId = String(object.configId);
@@ -4612,7 +4766,7 @@ $root.documentation = (function() {
             this.currentReadmeFiles = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -4762,9 +4916,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UpdateTask.decode = function decode(reader, length, error) {
+        UpdateTask.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.UpdateTask(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -4772,27 +4930,27 @@ $root.documentation = (function() {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32());
+                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
-                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 3: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
                         if (!(message.commits && message.commits.length))
                             message.commits = [];
-                        message.commits.push($root.documentation.Commit.decode(reader, reader.uint32()));
+                        message.commits.push($root.documentation.Commit.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 5: {
                         if (!(message.changedFiles && message.changedFiles.length))
                             message.changedFiles = [];
-                        message.changedFiles.push($root.documentation.FileChange.decode(reader, reader.uint32()));
+                        message.changedFiles.push($root.documentation.FileChange.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 6: {
@@ -4808,20 +4966,22 @@ $root.documentation = (function() {
                                 key = reader.string();
                                 break;
                             case 2:
-                                value = $root.documentation.FileContent.decode(reader, reader.uint32());
+                                value = $root.documentation.FileContent.decode(reader, reader.uint32(), undefined, long + 1);
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.fileContents, key);
                         message.fileContents[key] = value;
                         break;
                     }
                 case 7: {
                         if (!(message.currentReadmeFiles && message.currentReadmeFiles.length))
                             message.currentReadmeFiles = [];
-                        message.currentReadmeFiles.push($root.documentation.ReadmeFile.decode(reader, reader.uint32()));
+                        message.currentReadmeFiles.push($root.documentation.ReadmeFile.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 8: {
@@ -4829,7 +4989,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -4860,22 +5020,26 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        UpdateTask.verify = function verify(message) {
+        UpdateTask.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.metadata != null && message.hasOwnProperty("metadata")) {
-                var error = $root.documentation.TaskMetadata.verify(message.metadata);
+                var error = $root.documentation.TaskMetadata.verify(message.metadata, long + 1);
                 if (error)
                     return "metadata." + error;
             }
             if (message.installation != null && message.hasOwnProperty("installation")) {
-                var error = $root.documentation.Installation.verify(message.installation);
+                var error = $root.documentation.Installation.verify(message.installation, long + 1);
                 if (error)
                     return "installation." + error;
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
@@ -4883,7 +5047,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.commits))
                     return "commits: array expected";
                 for (var i = 0; i < message.commits.length; ++i) {
-                    var error = $root.documentation.Commit.verify(message.commits[i]);
+                    var error = $root.documentation.Commit.verify(message.commits[i], long + 1);
                     if (error)
                         return "commits." + error;
                 }
@@ -4892,7 +5056,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.changedFiles))
                     return "changedFiles: array expected";
                 for (var i = 0; i < message.changedFiles.length; ++i) {
-                    var error = $root.documentation.FileChange.verify(message.changedFiles[i]);
+                    var error = $root.documentation.FileChange.verify(message.changedFiles[i], long + 1);
                     if (error)
                         return "changedFiles." + error;
                 }
@@ -4902,7 +5066,7 @@ $root.documentation = (function() {
                     return "fileContents: object expected";
                 var key = Object.keys(message.fileContents);
                 for (var i = 0; i < key.length; ++i) {
-                    var error = $root.documentation.FileContent.verify(message.fileContents[key[i]]);
+                    var error = $root.documentation.FileContent.verify(message.fileContents[key[i]], long + 1);
                     if (error)
                         return "fileContents." + error;
                 }
@@ -4911,7 +5075,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.currentReadmeFiles))
                     return "currentReadmeFiles: array expected";
                 for (var i = 0; i < message.currentReadmeFiles.length; ++i) {
-                    var error = $root.documentation.ReadmeFile.verify(message.currentReadmeFiles[i]);
+                    var error = $root.documentation.ReadmeFile.verify(message.currentReadmeFiles[i], long + 1);
                     if (error)
                         return "currentReadmeFiles." + error;
                 }
@@ -4932,24 +5096,28 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.UpdateTask} UpdateTask
          */
-        UpdateTask.fromObject = function fromObject(object) {
+        UpdateTask.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.UpdateTask)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.UpdateTask();
             if (object.metadata != null) {
                 if (typeof object.metadata !== "object")
                     throw TypeError(".documentation.UpdateTask.metadata: object expected");
-                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata);
+                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata, long + 1);
             }
             if (object.installation != null) {
                 if (typeof object.installation !== "object")
                     throw TypeError(".documentation.UpdateTask.installation: object expected");
-                message.installation = $root.documentation.Installation.fromObject(object.installation);
+                message.installation = $root.documentation.Installation.fromObject(object.installation, long + 1);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.UpdateTask.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.commits) {
                 if (!Array.isArray(object.commits))
@@ -4958,7 +5126,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.commits.length; ++i) {
                     if (typeof object.commits[i] !== "object")
                         throw TypeError(".documentation.UpdateTask.commits: object expected");
-                    message.commits[i] = $root.documentation.Commit.fromObject(object.commits[i]);
+                    message.commits[i] = $root.documentation.Commit.fromObject(object.commits[i], long + 1);
                 }
             }
             if (object.changedFiles) {
@@ -4968,7 +5136,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.changedFiles.length; ++i) {
                     if (typeof object.changedFiles[i] !== "object")
                         throw TypeError(".documentation.UpdateTask.changedFiles: object expected");
-                    message.changedFiles[i] = $root.documentation.FileChange.fromObject(object.changedFiles[i]);
+                    message.changedFiles[i] = $root.documentation.FileChange.fromObject(object.changedFiles[i], long + 1);
                 }
             }
             if (object.fileContents) {
@@ -4976,9 +5144,11 @@ $root.documentation = (function() {
                     throw TypeError(".documentation.UpdateTask.fileContents: object expected");
                 message.fileContents = {};
                 for (var keys = Object.keys(object.fileContents), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.fileContents, keys[i]);
                     if (typeof object.fileContents[keys[i]] !== "object")
                         throw TypeError(".documentation.UpdateTask.fileContents: object expected");
-                    message.fileContents[keys[i]] = $root.documentation.FileContent.fromObject(object.fileContents[keys[i]]);
+                    message.fileContents[keys[i]] = $root.documentation.FileContent.fromObject(object.fileContents[keys[i]], long + 1);
                 }
             }
             if (object.currentReadmeFiles) {
@@ -4988,7 +5158,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.currentReadmeFiles.length; ++i) {
                     if (typeof object.currentReadmeFiles[i] !== "object")
                         throw TypeError(".documentation.UpdateTask.currentReadmeFiles: object expected");
-                    message.currentReadmeFiles[i] = $root.documentation.ReadmeFile.fromObject(object.currentReadmeFiles[i]);
+                    message.currentReadmeFiles[i] = $root.documentation.ReadmeFile.fromObject(object.currentReadmeFiles[i], long + 1);
                 }
             }
             if (object.configId != null)
@@ -5040,8 +5210,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.fileContents && (keys2 = Object.keys(message.fileContents)).length) {
                 object.fileContents = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.fileContents, keys2[j]);
                     object.fileContents[keys2[j]] = $root.documentation.FileContent.toObject(message.fileContents[keys2[j]], options);
+                }
             }
             if (message.currentReadmeFiles && message.currentReadmeFiles.length) {
                 object.currentReadmeFiles = [];
@@ -5109,7 +5282,7 @@ $root.documentation = (function() {
         function InitRepository(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -5214,9 +5387,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        InitRepository.decode = function decode(reader, length, error) {
+        InitRepository.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitRepository();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -5244,7 +5421,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -5275,9 +5452,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        InitRepository.verify = function verify(message) {
+        InitRepository.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.repositoryId != null && message.hasOwnProperty("repositoryId"))
                 if (!$util.isString(message.repositoryId))
                     return "repositoryId: string expected";
@@ -5304,9 +5485,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.InitRepository} InitRepository
          */
-        InitRepository.fromObject = function fromObject(object) {
+        InitRepository.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.InitRepository)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.InitRepository();
             if (object.repositoryId != null)
                 message.repositoryId = String(object.repositoryId);
@@ -5408,7 +5593,7 @@ $root.documentation = (function() {
             this.repos = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -5523,9 +5708,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        ProjectInitTask.decode = function decode(reader, length, error) {
+        ProjectInitTask.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.ProjectInitTask();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -5533,7 +5722,7 @@ $root.documentation = (function() {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32());
+                        message.metadata = $root.documentation.TaskMetadata.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
@@ -5551,11 +5740,11 @@ $root.documentation = (function() {
                 case 5: {
                         if (!(message.repos && message.repos.length))
                             message.repos = [];
-                        message.repos.push($root.documentation.InitRepository.decode(reader, reader.uint32()));
+                        message.repos.push($root.documentation.InitRepository.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -5586,12 +5775,16 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        ProjectInitTask.verify = function verify(message) {
+        ProjectInitTask.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.metadata != null && message.hasOwnProperty("metadata")) {
-                var error = $root.documentation.TaskMetadata.verify(message.metadata);
+                var error = $root.documentation.TaskMetadata.verify(message.metadata, long + 1);
                 if (error)
                     return "metadata." + error;
             }
@@ -5610,7 +5803,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.repos))
                     return "repos: array expected";
                 for (var i = 0; i < message.repos.length; ++i) {
-                    var error = $root.documentation.InitRepository.verify(message.repos[i]);
+                    var error = $root.documentation.InitRepository.verify(message.repos[i], long + 1);
                     if (error)
                         return "repos." + error;
                 }
@@ -5626,14 +5819,18 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.ProjectInitTask} ProjectInitTask
          */
-        ProjectInitTask.fromObject = function fromObject(object) {
+        ProjectInitTask.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.ProjectInitTask)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.ProjectInitTask();
             if (object.metadata != null) {
                 if (typeof object.metadata !== "object")
                     throw TypeError(".documentation.ProjectInitTask.metadata: object expected");
-                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata);
+                message.metadata = $root.documentation.TaskMetadata.fromObject(object.metadata, long + 1);
             }
             if (object.projectId != null)
                 message.projectId = String(object.projectId);
@@ -5648,7 +5845,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.repos.length; ++i) {
                     if (typeof object.repos[i] !== "object")
                         throw TypeError(".documentation.ProjectInitTask.repos: object expected");
-                    message.repos[i] = $root.documentation.InitRepository.fromObject(object.repos[i]);
+                    message.repos[i] = $root.documentation.InitRepository.fromObject(object.repos[i], long + 1);
                 }
             }
             return message;
@@ -5749,7 +5946,7 @@ $root.documentation = (function() {
         function TaskWrapper(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -5898,9 +6095,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskWrapper.decode = function decode(reader, length, error) {
+        TaskWrapper.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskWrapper();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -5908,19 +6109,19 @@ $root.documentation = (function() {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.initializeTask = $root.documentation.InitializeTask.decode(reader, reader.uint32());
+                        message.initializeTask = $root.documentation.InitializeTask.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
-                        message.updateTask = $root.documentation.UpdateTask.decode(reader, reader.uint32());
+                        message.updateTask = $root.documentation.UpdateTask.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
-                        message.projectInitTask = $root.documentation.ProjectInitTask.decode(reader, reader.uint32());
+                        message.projectInitTask = $root.documentation.ProjectInitTask.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 7: {
-                        message.multiAgentTask = $root.documentation.MultiAgentTask.decode(reader, reader.uint32());
+                        message.multiAgentTask = $root.documentation.MultiAgentTask.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 3: {
@@ -5928,7 +6129,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 4: {
-                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 5: {
@@ -5940,7 +6141,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -5971,14 +6172,18 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        TaskWrapper.verify = function verify(message) {
+        TaskWrapper.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.initializeTask != null && message.hasOwnProperty("initializeTask")) {
                 properties.task = 1;
                 {
-                    var error = $root.documentation.InitializeTask.verify(message.initializeTask);
+                    var error = $root.documentation.InitializeTask.verify(message.initializeTask, long + 1);
                     if (error)
                         return "initializeTask." + error;
                 }
@@ -5988,7 +6193,7 @@ $root.documentation = (function() {
                     return "task: multiple values";
                 properties.task = 1;
                 {
-                    var error = $root.documentation.UpdateTask.verify(message.updateTask);
+                    var error = $root.documentation.UpdateTask.verify(message.updateTask, long + 1);
                     if (error)
                         return "updateTask." + error;
                 }
@@ -5998,7 +6203,7 @@ $root.documentation = (function() {
                     return "task: multiple values";
                 properties.task = 1;
                 {
-                    var error = $root.documentation.ProjectInitTask.verify(message.projectInitTask);
+                    var error = $root.documentation.ProjectInitTask.verify(message.projectInitTask, long + 1);
                     if (error)
                         return "projectInitTask." + error;
                 }
@@ -6008,7 +6213,7 @@ $root.documentation = (function() {
                     return "task: multiple values";
                 properties.task = 1;
                 {
-                    var error = $root.documentation.MultiAgentTask.verify(message.multiAgentTask);
+                    var error = $root.documentation.MultiAgentTask.verify(message.multiAgentTask, long + 1);
                     if (error)
                         return "multiAgentTask." + error;
                 }
@@ -6017,7 +6222,7 @@ $root.documentation = (function() {
                 if (!$util.isInteger(message.retryCount))
                     return "retryCount: integer expected";
             if (message.firstAttemptAt != null && message.hasOwnProperty("firstAttemptAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.firstAttemptAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.firstAttemptAt, long + 1);
                 if (error)
                     return "firstAttemptAt." + error;
             }
@@ -6038,36 +6243,40 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.TaskWrapper} TaskWrapper
          */
-        TaskWrapper.fromObject = function fromObject(object) {
+        TaskWrapper.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.TaskWrapper)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.TaskWrapper();
             if (object.initializeTask != null) {
                 if (typeof object.initializeTask !== "object")
                     throw TypeError(".documentation.TaskWrapper.initializeTask: object expected");
-                message.initializeTask = $root.documentation.InitializeTask.fromObject(object.initializeTask);
+                message.initializeTask = $root.documentation.InitializeTask.fromObject(object.initializeTask, long + 1);
             }
             if (object.updateTask != null) {
                 if (typeof object.updateTask !== "object")
                     throw TypeError(".documentation.TaskWrapper.updateTask: object expected");
-                message.updateTask = $root.documentation.UpdateTask.fromObject(object.updateTask);
+                message.updateTask = $root.documentation.UpdateTask.fromObject(object.updateTask, long + 1);
             }
             if (object.projectInitTask != null) {
                 if (typeof object.projectInitTask !== "object")
                     throw TypeError(".documentation.TaskWrapper.projectInitTask: object expected");
-                message.projectInitTask = $root.documentation.ProjectInitTask.fromObject(object.projectInitTask);
+                message.projectInitTask = $root.documentation.ProjectInitTask.fromObject(object.projectInitTask, long + 1);
             }
             if (object.multiAgentTask != null) {
                 if (typeof object.multiAgentTask !== "object")
                     throw TypeError(".documentation.TaskWrapper.multiAgentTask: object expected");
-                message.multiAgentTask = $root.documentation.MultiAgentTask.fromObject(object.multiAgentTask);
+                message.multiAgentTask = $root.documentation.MultiAgentTask.fromObject(object.multiAgentTask, long + 1);
             }
             if (object.retryCount != null)
                 message.retryCount = object.retryCount | 0;
             if (object.firstAttemptAt != null) {
                 if (typeof object.firstAttemptAt !== "object")
                     throw TypeError(".documentation.TaskWrapper.firstAttemptAt: object expected");
-                message.firstAttemptAt = $root.google.protobuf.Timestamp.fromObject(object.firstAttemptAt);
+                message.firstAttemptAt = $root.google.protobuf.Timestamp.fromObject(object.firstAttemptAt, long + 1);
             }
             if (object.deadLetterReason != null)
                 message.deadLetterReason = String(object.deadLetterReason);
@@ -6178,7 +6387,7 @@ $root.documentation = (function() {
         function ValidationFeedback(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -6273,9 +6482,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        ValidationFeedback.decode = function decode(reader, length, error) {
+        ValidationFeedback.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.ValidationFeedback();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -6299,7 +6512,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -6330,9 +6543,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        ValidationFeedback.verify = function verify(message) {
+        ValidationFeedback.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.rubricName != null && message.hasOwnProperty("rubricName"))
                 if (!$util.isString(message.rubricName))
                     return "rubricName: string expected";
@@ -6356,9 +6573,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.ValidationFeedback} ValidationFeedback
          */
-        ValidationFeedback.fromObject = function fromObject(object) {
+        ValidationFeedback.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.ValidationFeedback)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.ValidationFeedback();
             if (object.rubricName != null)
                 message.rubricName = String(object.rubricName);
@@ -6460,7 +6681,7 @@ $root.documentation = (function() {
             this.warnings = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -6598,9 +6819,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        DocumentationFile.decode = function decode(reader, length, error) {
+        DocumentationFile.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.DocumentationFile(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -6643,17 +6868,19 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.metadata, key);
                         message.metadata[key] = value;
                         break;
                     }
                 case 7: {
                         if (!(message.validationResults && message.validationResults.length))
                             message.validationResults = [];
-                        message.validationResults.push($root.documentation.ValidationFeedback.decode(reader, reader.uint32()));
+                        message.validationResults.push($root.documentation.ValidationFeedback.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 8: {
@@ -6663,7 +6890,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -6694,9 +6921,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        DocumentationFile.verify = function verify(message) {
+        DocumentationFile.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
                     return "path: string expected";
@@ -6712,6 +6943,10 @@ $root.documentation = (function() {
                 case 2:
                 case 3:
                 case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
                     break;
                 }
             if (message.docType != null && message.hasOwnProperty("docType"))
@@ -6723,11 +6958,6 @@ $root.documentation = (function() {
                 case 2:
                 case 3:
                 case 4:
-                case 5:
-                case 6:
-                case 7:
-                case 8:
-                case 9:
                     break;
                 }
             if (message.isMainReadme != null && message.hasOwnProperty("isMainReadme"))
@@ -6745,7 +6975,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.validationResults))
                     return "validationResults: array expected";
                 for (var i = 0; i < message.validationResults.length; ++i) {
-                    var error = $root.documentation.ValidationFeedback.verify(message.validationResults[i]);
+                    var error = $root.documentation.ValidationFeedback.verify(message.validationResults[i], long + 1);
                     if (error)
                         return "validationResults." + error;
                 }
@@ -6768,9 +6998,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.DocumentationFile} DocumentationFile
          */
-        DocumentationFile.fromObject = function fromObject(object) {
+        DocumentationFile.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.DocumentationFile)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.DocumentationFile();
             if (object.path != null)
                 message.path = String(object.path);
@@ -6803,6 +7037,22 @@ $root.documentation = (function() {
             case 4:
                 message.format = 4;
                 break;
+            case "MERMAID":
+            case 5:
+                message.format = 5;
+                break;
+            case "PLANTUML":
+            case 6:
+                message.format = 6;
+                break;
+            case "YAML":
+            case 7:
+                message.format = 7;
+                break;
+            case "CODE":
+            case 8:
+                message.format = 8;
+                break;
             }
             switch (object.docType) {
             default:
@@ -6819,37 +7069,17 @@ $root.documentation = (function() {
             case 1:
                 message.docType = 1;
                 break;
-            case "ARCHITECTURE":
+            case "DIAGRAM":
             case 2:
                 message.docType = 2;
                 break;
-            case "GETTING_STARTED":
+            case "CHANGELOG":
             case 3:
                 message.docType = 3;
                 break;
-            case "CONTRIBUTING_GUIDE":
+            case "CODE_FILE":
             case 4:
                 message.docType = 4;
-                break;
-            case "CODE_OF_CONDUCT":
-            case 5:
-                message.docType = 5;
-                break;
-            case "CHANGELOG":
-            case 6:
-                message.docType = 6;
-                break;
-            case "DEPLOYMENT_GUIDE":
-            case 7:
-                message.docType = 7;
-                break;
-            case "TROUBLESHOOTING":
-            case 8:
-                message.docType = 8;
-                break;
-            case "FAQ":
-            case 9:
-                message.docType = 9;
                 break;
             }
             if (object.isMainReadme != null)
@@ -6858,8 +7088,11 @@ $root.documentation = (function() {
                 if (typeof object.metadata !== "object")
                     throw TypeError(".documentation.DocumentationFile.metadata: object expected");
                 message.metadata = {};
-                for (var keys = Object.keys(object.metadata), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.metadata), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.metadata, keys[i]);
                     message.metadata[keys[i]] = String(object.metadata[keys[i]]);
+                }
             }
             if (object.validationResults) {
                 if (!Array.isArray(object.validationResults))
@@ -6868,7 +7101,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.validationResults.length; ++i) {
                     if (typeof object.validationResults[i] !== "object")
                         throw TypeError(".documentation.DocumentationFile.validationResults: object expected");
-                    message.validationResults[i] = $root.documentation.ValidationFeedback.fromObject(object.validationResults[i]);
+                    message.validationResults[i] = $root.documentation.ValidationFeedback.fromObject(object.validationResults[i], long + 1);
                 }
             }
             if (object.warnings) {
@@ -6920,8 +7153,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.metadata && (keys2 = Object.keys(message.metadata)).length) {
                 object.metadata = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.metadata, keys2[j]);
                     object.metadata[keys2[j]] = message.metadata[keys2[j]];
+                }
             }
             if (message.validationResults && message.validationResults.length) {
                 object.validationResults = [];
@@ -6992,7 +7228,7 @@ $root.documentation = (function() {
             this.tokenUsage = {};
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -7109,9 +7345,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        GenerationStats.decode = function decode(reader, length, error) {
+        GenerationStats.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.GenerationStats(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -7156,15 +7396,17 @@ $root.documentation = (function() {
                                 value = reader.int32();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.tokenUsage, key);
                         message.tokenUsage[key] = value;
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -7195,9 +7437,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        GenerationStats.verify = function verify(message) {
+        GenerationStats.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.totalFiles != null && message.hasOwnProperty("totalFiles"))
                 if (!$util.isInteger(message.totalFiles))
                     return "totalFiles: integer expected";
@@ -7236,9 +7482,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.GenerationStats} GenerationStats
          */
-        GenerationStats.fromObject = function fromObject(object) {
+        GenerationStats.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.GenerationStats)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.GenerationStats();
             if (object.totalFiles != null)
                 message.totalFiles = object.totalFiles | 0;
@@ -7259,8 +7509,11 @@ $root.documentation = (function() {
                 if (typeof object.tokenUsage !== "object")
                     throw TypeError(".documentation.GenerationStats.tokenUsage: object expected");
                 message.tokenUsage = {};
-                for (var keys = Object.keys(object.tokenUsage), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.tokenUsage), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.tokenUsage, keys[i]);
                     message.tokenUsage[keys[i]] = object.tokenUsage[keys[i]] | 0;
+                }
             }
             return message;
         };
@@ -7304,8 +7557,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.tokenUsage && (keys2 = Object.keys(message.tokenUsage)).length) {
                 object.tokenUsage = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.tokenUsage, keys2[j]);
                     object.tokenUsage[keys2[j]] = message.tokenUsage[keys2[j]];
+                }
             }
             return object;
         };
@@ -7364,7 +7620,7 @@ $root.documentation = (function() {
             this.context = {};
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -7485,9 +7741,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        ErrorDetail.decode = function decode(reader, length, error) {
+        ErrorDetail.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.ErrorDetail(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -7522,19 +7782,21 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.context, key);
                         message.context[key] = value;
                         break;
                     }
                 case 5: {
-                        message.occurredAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.occurredAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -7565,9 +7827,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        ErrorDetail.verify = function verify(message) {
+        ErrorDetail.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.code != null && message.hasOwnProperty("code"))
                 if (!$util.isString(message.code))
@@ -7591,7 +7857,7 @@ $root.documentation = (function() {
             if (message.occurredAt != null && message.hasOwnProperty("occurredAt")) {
                 properties._occurredAt = 1;
                 {
-                    var error = $root.google.protobuf.Timestamp.verify(message.occurredAt);
+                    var error = $root.google.protobuf.Timestamp.verify(message.occurredAt, long + 1);
                     if (error)
                         return "occurredAt." + error;
                 }
@@ -7607,9 +7873,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.ErrorDetail} ErrorDetail
          */
-        ErrorDetail.fromObject = function fromObject(object) {
+        ErrorDetail.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.ErrorDetail)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.ErrorDetail();
             if (object.code != null)
                 message.code = String(object.code);
@@ -7621,13 +7891,16 @@ $root.documentation = (function() {
                 if (typeof object.context !== "object")
                     throw TypeError(".documentation.ErrorDetail.context: object expected");
                 message.context = {};
-                for (var keys = Object.keys(object.context), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.context), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.context, keys[i]);
                     message.context[keys[i]] = String(object.context[keys[i]]);
+                }
             }
             if (object.occurredAt != null) {
                 if (typeof object.occurredAt !== "object")
                     throw TypeError(".documentation.ErrorDetail.occurredAt: object expected");
-                message.occurredAt = $root.google.protobuf.Timestamp.fromObject(object.occurredAt);
+                message.occurredAt = $root.google.protobuf.Timestamp.fromObject(object.occurredAt, long + 1);
             }
             return message;
         };
@@ -7663,8 +7936,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.context && (keys2 = Object.keys(message.context)).length) {
                 object.context = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.context, keys2[j]);
                     object.context[keys2[j]] = message.context[keys2[j]];
+                }
             }
             if (message.occurredAt != null && message.hasOwnProperty("occurredAt")) {
                 object.occurredAt = $root.google.protobuf.Timestamp.toObject(message.occurredAt, options);
@@ -7751,7 +8027,7 @@ $root.documentation = (function() {
         function SemanticSummary(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -7857,9 +8133,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        SemanticSummary.decode = function decode(reader, length, error) {
+        SemanticSummary.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.SemanticSummary();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -7879,7 +8159,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -7910,9 +8190,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        SemanticSummary.verify = function verify(message) {
+        SemanticSummary.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.purpose != null && message.hasOwnProperty("purpose")) {
                 properties._purpose = 1;
@@ -7940,9 +8224,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.SemanticSummary} SemanticSummary
          */
-        SemanticSummary.fromObject = function fromObject(object) {
+        SemanticSummary.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.SemanticSummary)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.SemanticSummary();
             if (object.purpose != null)
                 message.purpose = String(object.purpose);
@@ -8041,7 +8329,7 @@ $root.documentation = (function() {
         function Node(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -8207,9 +8495,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        Node.decode = function decode(reader, length, error) {
+        Node.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.Node();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -8249,11 +8541,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 9: {
-                        message.semanticSummary = $root.documentation.SemanticSummary.decode(reader, reader.uint32());
+                        message.semanticSummary = $root.documentation.SemanticSummary.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -8284,9 +8576,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        Node.verify = function verify(message) {
+        Node.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.uri != null && message.hasOwnProperty("uri"))
                 if (!$util.isString(message.uri))
@@ -8330,7 +8626,7 @@ $root.documentation = (function() {
             if (message.semanticSummary != null && message.hasOwnProperty("semanticSummary")) {
                 properties._semanticSummary = 1;
                 {
-                    var error = $root.documentation.SemanticSummary.verify(message.semanticSummary);
+                    var error = $root.documentation.SemanticSummary.verify(message.semanticSummary, long + 1);
                     if (error)
                         return "semanticSummary." + error;
                 }
@@ -8346,9 +8642,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.Node} Node
          */
-        Node.fromObject = function fromObject(object) {
+        Node.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.Node)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.Node();
             if (object.uri != null)
                 message.uri = String(object.uri);
@@ -8407,7 +8707,7 @@ $root.documentation = (function() {
             if (object.semanticSummary != null) {
                 if (typeof object.semanticSummary !== "object")
                     throw TypeError(".documentation.Node.semanticSummary: object expected");
-                message.semanticSummary = $root.documentation.SemanticSummary.fromObject(object.semanticSummary);
+                message.semanticSummary = $root.documentation.SemanticSummary.fromObject(object.semanticSummary, long + 1);
             }
             return message;
         };
@@ -8515,7 +8815,7 @@ $root.documentation = (function() {
         function CodeFile(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -8610,9 +8910,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        CodeFile.decode = function decode(reader, length, error) {
+        CodeFile.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CodeFile();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -8636,7 +8940,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -8667,9 +8971,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        CodeFile.verify = function verify(message) {
+        CodeFile.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
                     return "path: string expected";
@@ -8700,9 +9008,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.CodeFile} CodeFile
          */
-        CodeFile.fromObject = function fromObject(object) {
+        CodeFile.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.CodeFile)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.CodeFile();
             if (object.path != null)
                 message.path = String(object.path);
@@ -8838,7 +9150,7 @@ $root.documentation = (function() {
             this.files = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -9069,9 +9381,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        MultiAgentTask.decode = function decode(reader, length, error) {
+        MultiAgentTask.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.MultiAgentTask();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -9099,13 +9415,13 @@ $root.documentation = (function() {
                 case 5: {
                         if (!(message.modified && message.modified.length))
                             message.modified = [];
-                        message.modified.push($root.documentation.Node.decode(reader, reader.uint32()));
+                        message.modified.push($root.documentation.Node.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 6: {
                         if (!(message.deleted && message.deleted.length))
                             message.deleted = [];
-                        message.deleted.push($root.documentation.Node.decode(reader, reader.uint32()));
+                        message.deleted.push($root.documentation.Node.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 7: {
@@ -9129,21 +9445,21 @@ $root.documentation = (function() {
                         break;
                     }
                 case 11: {
-                        message.startedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.startedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 12: {
-                        message.completedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.completedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 13: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 14: {
                         if (!(message.errors && message.errors.length))
                             message.errors = [];
-                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32()));
+                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 15: {
@@ -9153,11 +9469,11 @@ $root.documentation = (function() {
                 case 16: {
                         if (!(message.files && message.files.length))
                             message.files = [];
-                        message.files.push($root.documentation.CodeFile.decode(reader, reader.uint32()));
+                        message.files.push($root.documentation.CodeFile.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -9188,9 +9504,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        MultiAgentTask.verify = function verify(message) {
+        MultiAgentTask.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
@@ -9221,7 +9541,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.modified))
                     return "modified: array expected";
                 for (var i = 0; i < message.modified.length; ++i) {
-                    var error = $root.documentation.Node.verify(message.modified[i]);
+                    var error = $root.documentation.Node.verify(message.modified[i], long + 1);
                     if (error)
                         return "modified." + error;
                 }
@@ -9230,7 +9550,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.deleted))
                     return "deleted: array expected";
                 for (var i = 0; i < message.deleted.length; ++i) {
-                    var error = $root.documentation.Node.verify(message.deleted[i]);
+                    var error = $root.documentation.Node.verify(message.deleted[i], long + 1);
                     if (error)
                         return "deleted." + error;
                 }
@@ -9266,17 +9586,17 @@ $root.documentation = (function() {
                     return "pullRequestUrl: string expected";
             }
             if (message.startedAt != null && message.hasOwnProperty("startedAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.startedAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.startedAt, long + 1);
                 if (error)
                     return "startedAt." + error;
             }
             if (message.completedAt != null && message.hasOwnProperty("completedAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.completedAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.completedAt, long + 1);
                 if (error)
                     return "completedAt." + error;
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
@@ -9284,7 +9604,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.errors))
                     return "errors: array expected";
                 for (var i = 0; i < message.errors.length; ++i) {
-                    var error = $root.documentation.ErrorDetail.verify(message.errors[i]);
+                    var error = $root.documentation.ErrorDetail.verify(message.errors[i], long + 1);
                     if (error)
                         return "errors." + error;
                 }
@@ -9296,7 +9616,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.files))
                     return "files: array expected";
                 for (var i = 0; i < message.files.length; ++i) {
-                    var error = $root.documentation.CodeFile.verify(message.files[i]);
+                    var error = $root.documentation.CodeFile.verify(message.files[i], long + 1);
                     if (error)
                         return "files." + error;
                 }
@@ -9312,9 +9632,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.MultiAgentTask} MultiAgentTask
          */
-        MultiAgentTask.fromObject = function fromObject(object) {
+        MultiAgentTask.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.MultiAgentTask)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.MultiAgentTask();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -9366,7 +9690,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.modified.length; ++i) {
                     if (typeof object.modified[i] !== "object")
                         throw TypeError(".documentation.MultiAgentTask.modified: object expected");
-                    message.modified[i] = $root.documentation.Node.fromObject(object.modified[i]);
+                    message.modified[i] = $root.documentation.Node.fromObject(object.modified[i], long + 1);
                 }
             }
             if (object.deleted) {
@@ -9376,7 +9700,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.deleted.length; ++i) {
                     if (typeof object.deleted[i] !== "object")
                         throw TypeError(".documentation.MultiAgentTask.deleted: object expected");
-                    message.deleted[i] = $root.documentation.Node.fromObject(object.deleted[i]);
+                    message.deleted[i] = $root.documentation.Node.fromObject(object.deleted[i], long + 1);
                 }
             }
             switch (object.status) {
@@ -9426,17 +9750,17 @@ $root.documentation = (function() {
             if (object.startedAt != null) {
                 if (typeof object.startedAt !== "object")
                     throw TypeError(".documentation.MultiAgentTask.startedAt: object expected");
-                message.startedAt = $root.google.protobuf.Timestamp.fromObject(object.startedAt);
+                message.startedAt = $root.google.protobuf.Timestamp.fromObject(object.startedAt, long + 1);
             }
             if (object.completedAt != null) {
                 if (typeof object.completedAt !== "object")
                     throw TypeError(".documentation.MultiAgentTask.completedAt: object expected");
-                message.completedAt = $root.google.protobuf.Timestamp.fromObject(object.completedAt);
+                message.completedAt = $root.google.protobuf.Timestamp.fromObject(object.completedAt, long + 1);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.MultiAgentTask.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.errors) {
                 if (!Array.isArray(object.errors))
@@ -9445,7 +9769,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.errors.length; ++i) {
                     if (typeof object.errors[i] !== "object")
                         throw TypeError(".documentation.MultiAgentTask.errors: object expected");
-                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i]);
+                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i], long + 1);
                 }
             }
             if (object.installationId != null)
@@ -9457,7 +9781,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.files.length; ++i) {
                     if (typeof object.files[i] !== "object")
                         throw TypeError(".documentation.MultiAgentTask.files: object expected");
-                    message.files[i] = $root.documentation.CodeFile.fromObject(object.files[i]);
+                    message.files[i] = $root.documentation.CodeFile.fromObject(object.files[i], long + 1);
                 }
             }
             return message;
@@ -9642,7 +9966,7 @@ $root.documentation = (function() {
             this.warnings = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -9885,9 +10209,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskResult.decode = function decode(reader, length, error) {
+        TaskResult.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskResult();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -9909,11 +10237,11 @@ $root.documentation = (function() {
                 case 4: {
                         if (!(message.generatedFiles && message.generatedFiles.length))
                             message.generatedFiles = [];
-                        message.generatedFiles.push($root.documentation.DocumentationFile.decode(reader, reader.uint32()));
+                        message.generatedFiles.push($root.documentation.DocumentationFile.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 5: {
-                        message.stats = $root.documentation.GenerationStats.decode(reader, reader.uint32());
+                        message.stats = $root.documentation.GenerationStats.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
@@ -9931,7 +10259,7 @@ $root.documentation = (function() {
                 case 9: {
                         if (!(message.errors && message.errors.length))
                             message.errors = [];
-                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32()));
+                        message.errors.push($root.documentation.ErrorDetail.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 10: {
@@ -9941,15 +10269,15 @@ $root.documentation = (function() {
                         break;
                     }
                 case 11: {
-                        message.startedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.startedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 12: {
-                        message.completedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.completedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 13: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 14: {
@@ -9957,7 +10285,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 15: {
-                        message.originalTask = $root.documentation.TaskWrapper.decode(reader, reader.uint32());
+                        message.originalTask = $root.documentation.TaskWrapper.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 16: {
@@ -9969,7 +10297,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -10000,9 +10328,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        TaskResult.verify = function verify(message) {
+        TaskResult.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
@@ -10025,13 +10357,13 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.generatedFiles))
                     return "generatedFiles: array expected";
                 for (var i = 0; i < message.generatedFiles.length; ++i) {
-                    var error = $root.documentation.DocumentationFile.verify(message.generatedFiles[i]);
+                    var error = $root.documentation.DocumentationFile.verify(message.generatedFiles[i], long + 1);
                     if (error)
                         return "generatedFiles." + error;
                 }
             }
             if (message.stats != null && message.hasOwnProperty("stats")) {
-                var error = $root.documentation.GenerationStats.verify(message.stats);
+                var error = $root.documentation.GenerationStats.verify(message.stats, long + 1);
                 if (error)
                     return "stats." + error;
             }
@@ -10048,7 +10380,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.errors))
                     return "errors: array expected";
                 for (var i = 0; i < message.errors.length; ++i) {
-                    var error = $root.documentation.ErrorDetail.verify(message.errors[i]);
+                    var error = $root.documentation.ErrorDetail.verify(message.errors[i], long + 1);
                     if (error)
                         return "errors." + error;
                 }
@@ -10061,17 +10393,17 @@ $root.documentation = (function() {
                         return "warnings: string[] expected";
             }
             if (message.startedAt != null && message.hasOwnProperty("startedAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.startedAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.startedAt, long + 1);
                 if (error)
                     return "startedAt." + error;
             }
             if (message.completedAt != null && message.hasOwnProperty("completedAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.completedAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.completedAt, long + 1);
                 if (error)
                     return "completedAt." + error;
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
@@ -10081,7 +10413,7 @@ $root.documentation = (function() {
             if (message.originalTask != null && message.hasOwnProperty("originalTask")) {
                 properties._originalTask = 1;
                 {
-                    var error = $root.documentation.TaskWrapper.verify(message.originalTask);
+                    var error = $root.documentation.TaskWrapper.verify(message.originalTask, long + 1);
                     if (error)
                         return "originalTask." + error;
                 }
@@ -10105,9 +10437,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.TaskResult} TaskResult
          */
-        TaskResult.fromObject = function fromObject(object) {
+        TaskResult.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.TaskResult)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.TaskResult();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -10148,13 +10484,13 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.generatedFiles.length; ++i) {
                     if (typeof object.generatedFiles[i] !== "object")
                         throw TypeError(".documentation.TaskResult.generatedFiles: object expected");
-                    message.generatedFiles[i] = $root.documentation.DocumentationFile.fromObject(object.generatedFiles[i]);
+                    message.generatedFiles[i] = $root.documentation.DocumentationFile.fromObject(object.generatedFiles[i], long + 1);
                 }
             }
             if (object.stats != null) {
                 if (typeof object.stats !== "object")
                     throw TypeError(".documentation.TaskResult.stats: object expected");
-                message.stats = $root.documentation.GenerationStats.fromObject(object.stats);
+                message.stats = $root.documentation.GenerationStats.fromObject(object.stats, long + 1);
             }
             if (object.commitMessage != null)
                 message.commitMessage = String(object.commitMessage);
@@ -10169,7 +10505,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.errors.length; ++i) {
                     if (typeof object.errors[i] !== "object")
                         throw TypeError(".documentation.TaskResult.errors: object expected");
-                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i]);
+                    message.errors[i] = $root.documentation.ErrorDetail.fromObject(object.errors[i], long + 1);
                 }
             }
             if (object.warnings) {
@@ -10182,24 +10518,24 @@ $root.documentation = (function() {
             if (object.startedAt != null) {
                 if (typeof object.startedAt !== "object")
                     throw TypeError(".documentation.TaskResult.startedAt: object expected");
-                message.startedAt = $root.google.protobuf.Timestamp.fromObject(object.startedAt);
+                message.startedAt = $root.google.protobuf.Timestamp.fromObject(object.startedAt, long + 1);
             }
             if (object.completedAt != null) {
                 if (typeof object.completedAt !== "object")
                     throw TypeError(".documentation.TaskResult.completedAt: object expected");
-                message.completedAt = $root.google.protobuf.Timestamp.fromObject(object.completedAt);
+                message.completedAt = $root.google.protobuf.Timestamp.fromObject(object.completedAt, long + 1);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.TaskResult.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.installationId != null)
                 message.installationId = String(object.installationId);
             if (object.originalTask != null) {
                 if (typeof object.originalTask !== "object")
                     throw TypeError(".documentation.TaskResult.originalTask: object expected");
-                message.originalTask = $root.documentation.TaskWrapper.fromObject(object.originalTask);
+                message.originalTask = $root.documentation.TaskWrapper.fromObject(object.originalTask, long + 1);
             }
             if (object.projectId != null)
                 message.projectId = String(object.projectId);
@@ -10365,7 +10701,7 @@ $root.documentation = (function() {
             this.repositories = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -10461,9 +10797,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        PlatformSyncRequest.decode = function decode(reader, length, error) {
+        PlatformSyncRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.PlatformSyncRequest();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -10485,11 +10825,11 @@ $root.documentation = (function() {
                 case 4: {
                         if (!(message.repositories && message.repositories.length))
                             message.repositories = [];
-                        message.repositories.push($root.documentation.InitRepository.decode(reader, reader.uint32()));
+                        message.repositories.push($root.documentation.InitRepository.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -10520,9 +10860,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        PlatformSyncRequest.verify = function verify(message) {
+        PlatformSyncRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
                     return "installationId: string expected";
@@ -10536,7 +10880,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.repositories))
                     return "repositories: array expected";
                 for (var i = 0; i < message.repositories.length; ++i) {
-                    var error = $root.documentation.InitRepository.verify(message.repositories[i]);
+                    var error = $root.documentation.InitRepository.verify(message.repositories[i], long + 1);
                     if (error)
                         return "repositories." + error;
                 }
@@ -10552,9 +10896,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.PlatformSyncRequest} PlatformSyncRequest
          */
-        PlatformSyncRequest.fromObject = function fromObject(object) {
+        PlatformSyncRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.PlatformSyncRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.PlatformSyncRequest();
             if (object.installationId != null)
                 message.installationId = String(object.installationId);
@@ -10569,7 +10917,7 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.repositories.length; ++i) {
                     if (typeof object.repositories[i] !== "object")
                         throw TypeError(".documentation.PlatformSyncRequest.repositories: object expected");
-                    message.repositories[i] = $root.documentation.InitRepository.fromObject(object.repositories[i]);
+                    message.repositories[i] = $root.documentation.InitRepository.fromObject(object.repositories[i], long + 1);
                 }
             }
             return message;
@@ -10660,7 +11008,7 @@ $root.documentation = (function() {
         function InitializeRequest(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -10754,9 +11102,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        InitializeRequest.decode = function decode(reader, length, error) {
+        InitializeRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitializeRequest();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -10776,7 +11128,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -10807,9 +11159,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        InitializeRequest.verify = function verify(message) {
+        InitializeRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
@@ -10833,9 +11189,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.InitializeRequest} InitializeRequest
          */
-        InitializeRequest.fromObject = function fromObject(object) {
+        InitializeRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.InitializeRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.InitializeRequest();
             if (object.installationId != null)
                 message.installationId = String(object.installationId);
@@ -10926,7 +11286,7 @@ $root.documentation = (function() {
         function InitializeResponse(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -11011,9 +11371,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        InitializeResponse.decode = function decode(reader, length, error) {
+        InitializeResponse.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitializeResponse();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -11029,11 +11393,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 3: {
-                        message.estimatedCompletion = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.estimatedCompletion = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -11064,9 +11428,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        InitializeResponse.verify = function verify(message) {
+        InitializeResponse.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -11074,7 +11442,7 @@ $root.documentation = (function() {
                 if (!$util.isString(message.queuePosition))
                     return "queuePosition: string expected";
             if (message.estimatedCompletion != null && message.hasOwnProperty("estimatedCompletion")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.estimatedCompletion);
+                var error = $root.google.protobuf.Timestamp.verify(message.estimatedCompletion, long + 1);
                 if (error)
                     return "estimatedCompletion." + error;
             }
@@ -11089,9 +11457,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.InitializeResponse} InitializeResponse
          */
-        InitializeResponse.fromObject = function fromObject(object) {
+        InitializeResponse.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.InitializeResponse)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.InitializeResponse();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -11100,7 +11472,7 @@ $root.documentation = (function() {
             if (object.estimatedCompletion != null) {
                 if (typeof object.estimatedCompletion !== "object")
                     throw TypeError(".documentation.InitializeResponse.estimatedCompletion: object expected");
-                message.estimatedCompletion = $root.google.protobuf.Timestamp.fromObject(object.estimatedCompletion);
+                message.estimatedCompletion = $root.google.protobuf.Timestamp.fromObject(object.estimatedCompletion, long + 1);
             }
             return message;
         };
@@ -11184,7 +11556,7 @@ $root.documentation = (function() {
         function UpdateRequest(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -11288,9 +11660,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UpdateRequest.decode = function decode(reader, length, error) {
+        UpdateRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.UpdateRequest();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -11314,7 +11690,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -11345,9 +11721,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        UpdateRequest.verify = function verify(message) {
+        UpdateRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.installationId != null && message.hasOwnProperty("installationId"))
                 if (!$util.isString(message.installationId))
@@ -11374,9 +11754,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.UpdateRequest} UpdateRequest
          */
-        UpdateRequest.fromObject = function fromObject(object) {
+        UpdateRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.UpdateRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.UpdateRequest();
             if (object.installationId != null)
                 message.installationId = String(object.installationId);
@@ -11471,7 +11855,7 @@ $root.documentation = (function() {
         function UpdateResponse(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -11546,9 +11930,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UpdateResponse.decode = function decode(reader, length, error) {
+        UpdateResponse.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.UpdateResponse();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -11564,7 +11952,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -11595,9 +11983,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        UpdateResponse.verify = function verify(message) {
+        UpdateResponse.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -11615,9 +12007,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.UpdateResponse} UpdateResponse
          */
-        UpdateResponse.fromObject = function fromObject(object) {
+        UpdateResponse.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.UpdateResponse)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.UpdateResponse();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -11699,7 +12095,7 @@ $root.documentation = (function() {
         function TaskStatusRequest(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -11764,9 +12160,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskStatusRequest.decode = function decode(reader, length, error) {
+        TaskStatusRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskStatusRequest();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -11778,7 +12178,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -11809,9 +12209,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        TaskStatusRequest.verify = function verify(message) {
+        TaskStatusRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -11826,9 +12230,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.TaskStatusRequest} TaskStatusRequest
          */
-        TaskStatusRequest.fromObject = function fromObject(object) {
+        TaskStatusRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.TaskStatusRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.TaskStatusRequest();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -11910,7 +12318,7 @@ $root.documentation = (function() {
             this.currentOperations = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -12035,9 +12443,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        TaskStatusResponse.decode = function decode(reader, length, error) {
+        TaskStatusResponse.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.TaskStatusResponse();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -12057,7 +12469,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 4: {
-                        message.estimatedCompletion = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.estimatedCompletion = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 5: {
@@ -12067,11 +12479,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 6: {
-                        message.result = $root.documentation.TaskResult.decode(reader, reader.uint32());
+                        message.result = $root.documentation.TaskResult.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -12102,9 +12514,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        TaskStatusResponse.verify = function verify(message) {
+        TaskStatusResponse.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
@@ -12124,7 +12540,7 @@ $root.documentation = (function() {
                 if (typeof message.progressPercentage !== "number")
                     return "progressPercentage: number expected";
             if (message.estimatedCompletion != null && message.hasOwnProperty("estimatedCompletion")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.estimatedCompletion);
+                var error = $root.google.protobuf.Timestamp.verify(message.estimatedCompletion, long + 1);
                 if (error)
                     return "estimatedCompletion." + error;
             }
@@ -12138,7 +12554,7 @@ $root.documentation = (function() {
             if (message.result != null && message.hasOwnProperty("result")) {
                 properties._result = 1;
                 {
-                    var error = $root.documentation.TaskResult.verify(message.result);
+                    var error = $root.documentation.TaskResult.verify(message.result, long + 1);
                     if (error)
                         return "result." + error;
                 }
@@ -12154,9 +12570,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.TaskStatusResponse} TaskStatusResponse
          */
-        TaskStatusResponse.fromObject = function fromObject(object) {
+        TaskStatusResponse.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.TaskStatusResponse)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.TaskStatusResponse();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -12193,7 +12613,7 @@ $root.documentation = (function() {
             if (object.estimatedCompletion != null) {
                 if (typeof object.estimatedCompletion !== "object")
                     throw TypeError(".documentation.TaskStatusResponse.estimatedCompletion: object expected");
-                message.estimatedCompletion = $root.google.protobuf.Timestamp.fromObject(object.estimatedCompletion);
+                message.estimatedCompletion = $root.google.protobuf.Timestamp.fromObject(object.estimatedCompletion, long + 1);
             }
             if (object.currentOperations) {
                 if (!Array.isArray(object.currentOperations))
@@ -12205,7 +12625,7 @@ $root.documentation = (function() {
             if (object.result != null) {
                 if (typeof object.result !== "object")
                     throw TypeError(".documentation.TaskStatusResponse.result: object expected");
-                message.result = $root.documentation.TaskResult.fromObject(object.result);
+                message.result = $root.documentation.TaskResult.fromObject(object.result, long + 1);
             }
             return message;
         };
@@ -12301,7 +12721,7 @@ $root.documentation = (function() {
         function CancelTaskRequest(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -12366,9 +12786,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        CancelTaskRequest.decode = function decode(reader, length, error) {
+        CancelTaskRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CancelTaskRequest();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -12380,7 +12804,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -12411,9 +12835,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        CancelTaskRequest.verify = function verify(message) {
+        CancelTaskRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -12428,9 +12856,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.CancelTaskRequest} CancelTaskRequest
          */
-        CancelTaskRequest.fromObject = function fromObject(object) {
+        CancelTaskRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.CancelTaskRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.CancelTaskRequest();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -12507,7 +12939,7 @@ $root.documentation = (function() {
         function CancelTaskResponse(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -12582,9 +13014,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        CancelTaskResponse.decode = function decode(reader, length, error) {
+        CancelTaskResponse.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CancelTaskResponse();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -12600,7 +13036,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -12631,9 +13067,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        CancelTaskResponse.verify = function verify(message) {
+        CancelTaskResponse.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.success != null && message.hasOwnProperty("success"))
                 if (typeof message.success !== "boolean")
                     return "success: boolean expected";
@@ -12651,9 +13091,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.CancelTaskResponse} CancelTaskResponse
          */
-        CancelTaskResponse.fromObject = function fromObject(object) {
+        CancelTaskResponse.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.CancelTaskResponse)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.CancelTaskResponse();
             if (object.success != null)
                 message.success = Boolean(object.success);
@@ -12739,7 +13183,7 @@ $root.documentation = (function() {
         function WebhookEvent(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -12844,9 +13288,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        WebhookEvent.decode = function decode(reader, length, error) {
+        WebhookEvent.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.WebhookEvent();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -12870,11 +13318,11 @@ $root.documentation = (function() {
                         break;
                     }
                 case 5: {
-                        message.receivedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.receivedAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -12905,9 +13353,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        WebhookEvent.verify = function verify(message) {
+        WebhookEvent.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.eventType != null && message.hasOwnProperty("eventType"))
                 if (!$util.isString(message.eventType))
                     return "eventType: string expected";
@@ -12921,7 +13373,7 @@ $root.documentation = (function() {
                 if (!(message.rawPayload && typeof message.rawPayload.length === "number" || $util.isString(message.rawPayload)))
                     return "rawPayload: buffer expected";
             if (message.receivedAt != null && message.hasOwnProperty("receivedAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.receivedAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.receivedAt, long + 1);
                 if (error)
                     return "receivedAt." + error;
             }
@@ -12936,9 +13388,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.WebhookEvent} WebhookEvent
          */
-        WebhookEvent.fromObject = function fromObject(object) {
+        WebhookEvent.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.WebhookEvent)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.WebhookEvent();
             if (object.eventType != null)
                 message.eventType = String(object.eventType);
@@ -12954,7 +13410,7 @@ $root.documentation = (function() {
             if (object.receivedAt != null) {
                 if (typeof object.receivedAt !== "object")
                     throw TypeError(".documentation.WebhookEvent.receivedAt: object expected");
-                message.receivedAt = $root.google.protobuf.Timestamp.fromObject(object.receivedAt);
+                message.receivedAt = $root.google.protobuf.Timestamp.fromObject(object.receivedAt, long + 1);
             }
             return message;
         };
@@ -13054,7 +13510,7 @@ $root.documentation = (function() {
             this.commits = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -13180,9 +13636,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        PushEvent.decode = function decode(reader, length, error) {
+        PushEvent.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.PushEvent();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -13204,23 +13664,23 @@ $root.documentation = (function() {
                 case 4: {
                         if (!(message.commits && message.commits.length))
                             message.commits = [];
-                        message.commits.push($root.documentation.Commit.decode(reader, reader.uint32()));
+                        message.commits.push($root.documentation.Commit.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 5: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
-                        message.sender = $root.documentation.User.decode(reader, reader.uint32());
+                        message.sender = $root.documentation.User.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 7: {
-                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -13251,9 +13711,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        PushEvent.verify = function verify(message) {
+        PushEvent.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.ref != null && message.hasOwnProperty("ref"))
                 if (!$util.isString(message.ref))
                     return "ref: string expected";
@@ -13267,23 +13731,23 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.commits))
                     return "commits: array expected";
                 for (var i = 0; i < message.commits.length; ++i) {
-                    var error = $root.documentation.Commit.verify(message.commits[i]);
+                    var error = $root.documentation.Commit.verify(message.commits[i], long + 1);
                     if (error)
                         return "commits." + error;
                 }
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
             if (message.sender != null && message.hasOwnProperty("sender")) {
-                var error = $root.documentation.User.verify(message.sender);
+                var error = $root.documentation.User.verify(message.sender, long + 1);
                 if (error)
                     return "sender." + error;
             }
             if (message.installation != null && message.hasOwnProperty("installation")) {
-                var error = $root.documentation.Installation.verify(message.installation);
+                var error = $root.documentation.Installation.verify(message.installation, long + 1);
                 if (error)
                     return "installation." + error;
             }
@@ -13298,9 +13762,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.PushEvent} PushEvent
          */
-        PushEvent.fromObject = function fromObject(object) {
+        PushEvent.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.PushEvent)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.PushEvent();
             if (object.ref != null)
                 message.ref = String(object.ref);
@@ -13315,23 +13783,23 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.commits.length; ++i) {
                     if (typeof object.commits[i] !== "object")
                         throw TypeError(".documentation.PushEvent.commits: object expected");
-                    message.commits[i] = $root.documentation.Commit.fromObject(object.commits[i]);
+                    message.commits[i] = $root.documentation.Commit.fromObject(object.commits[i], long + 1);
                 }
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.PushEvent.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.sender != null) {
                 if (typeof object.sender !== "object")
                     throw TypeError(".documentation.PushEvent.sender: object expected");
-                message.sender = $root.documentation.User.fromObject(object.sender);
+                message.sender = $root.documentation.User.fromObject(object.sender, long + 1);
             }
             if (object.installation != null) {
                 if (typeof object.installation !== "object")
                     throw TypeError(".documentation.PushEvent.installation: object expected");
-                message.installation = $root.documentation.Installation.fromObject(object.installation);
+                message.installation = $root.documentation.Installation.fromObject(object.installation, long + 1);
             }
             return message;
         };
@@ -13432,7 +13900,7 @@ $root.documentation = (function() {
             this.repositories = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -13528,9 +13996,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        InstallationEvent.decode = function decode(reader, length, error) {
+        InstallationEvent.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InstallationEvent();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -13544,19 +14016,19 @@ $root.documentation = (function() {
                 case 2: {
                         if (!(message.repositories && message.repositories.length))
                             message.repositories = [];
-                        message.repositories.push($root.documentation.Repository.decode(reader, reader.uint32()));
+                        message.repositories.push($root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 3: {
-                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
-                        message.sender = $root.documentation.User.decode(reader, reader.uint32());
+                        message.sender = $root.documentation.User.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -13587,9 +14059,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        InstallationEvent.verify = function verify(message) {
+        InstallationEvent.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.action != null && message.hasOwnProperty("action"))
                 switch (message.action) {
                 default:
@@ -13602,18 +14078,18 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.repositories))
                     return "repositories: array expected";
                 for (var i = 0; i < message.repositories.length; ++i) {
-                    var error = $root.documentation.Repository.verify(message.repositories[i]);
+                    var error = $root.documentation.Repository.verify(message.repositories[i], long + 1);
                     if (error)
                         return "repositories." + error;
                 }
             }
             if (message.installation != null && message.hasOwnProperty("installation")) {
-                var error = $root.documentation.Installation.verify(message.installation);
+                var error = $root.documentation.Installation.verify(message.installation, long + 1);
                 if (error)
                     return "installation." + error;
             }
             if (message.sender != null && message.hasOwnProperty("sender")) {
-                var error = $root.documentation.User.verify(message.sender);
+                var error = $root.documentation.User.verify(message.sender, long + 1);
                 if (error)
                     return "sender." + error;
             }
@@ -13628,9 +14104,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.InstallationEvent} InstallationEvent
          */
-        InstallationEvent.fromObject = function fromObject(object) {
+        InstallationEvent.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.InstallationEvent)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.InstallationEvent();
             switch (object.action) {
             default:
@@ -13655,18 +14135,18 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.repositories.length; ++i) {
                     if (typeof object.repositories[i] !== "object")
                         throw TypeError(".documentation.InstallationEvent.repositories: object expected");
-                    message.repositories[i] = $root.documentation.Repository.fromObject(object.repositories[i]);
+                    message.repositories[i] = $root.documentation.Repository.fromObject(object.repositories[i], long + 1);
                 }
             }
             if (object.installation != null) {
                 if (typeof object.installation !== "object")
                     throw TypeError(".documentation.InstallationEvent.installation: object expected");
-                message.installation = $root.documentation.Installation.fromObject(object.installation);
+                message.installation = $root.documentation.Installation.fromObject(object.installation, long + 1);
             }
             if (object.sender != null) {
                 if (typeof object.sender !== "object")
                     throw TypeError(".documentation.InstallationEvent.sender: object expected");
-                message.sender = $root.documentation.User.fromObject(object.sender);
+                message.sender = $root.documentation.User.fromObject(object.sender, long + 1);
             }
             return message;
         };
@@ -13772,7 +14252,7 @@ $root.documentation = (function() {
         function FileToCommit(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -13886,9 +14366,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        FileToCommit.decode = function decode(reader, length, error) {
+        FileToCommit.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.FileToCommit();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -13916,7 +14400,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -13947,9 +14431,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        FileToCommit.verify = function verify(message) {
+        FileToCommit.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.path != null && message.hasOwnProperty("path"))
                 if (!$util.isString(message.path))
@@ -13979,9 +14467,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.FileToCommit} FileToCommit
          */
-        FileToCommit.fromObject = function fromObject(object) {
+        FileToCommit.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.FileToCommit)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.FileToCommit();
             if (object.path != null)
                 message.path = String(object.path);
@@ -14086,7 +14578,7 @@ $root.documentation = (function() {
             this.prLabels = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -14229,9 +14721,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        CommitStrategy.decode = function decode(reader, length, error) {
+        CommitStrategy.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CommitStrategy();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -14265,7 +14761,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -14296,9 +14792,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        CommitStrategy.verify = function verify(message) {
+        CommitStrategy.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.mode != null && message.hasOwnProperty("mode"))
                 switch (message.mode) {
@@ -14346,9 +14846,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.CommitStrategy} CommitStrategy
          */
-        CommitStrategy.fromObject = function fromObject(object) {
+        CommitStrategy.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.CommitStrategy)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.CommitStrategy();
             switch (object.mode) {
             default:
@@ -14504,7 +15008,7 @@ $root.documentation = (function() {
             this.labels = {};
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -14651,9 +15155,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        DocumentationCommitRequest.decode = function decode(reader, length, error) {
+        DocumentationCommitRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.DocumentationCommitRequest(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -14669,15 +15177,15 @@ $root.documentation = (function() {
                         break;
                     }
                 case 3: {
-                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 5: {
-                        message.strategy = $root.documentation.CommitStrategy.decode(reader, reader.uint32());
+                        message.strategy = $root.documentation.CommitStrategy.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
@@ -14691,7 +15199,7 @@ $root.documentation = (function() {
                 case 8: {
                         if (!(message.files && message.files.length))
                             message.files = [];
-                        message.files.push($root.documentation.FileToCommit.decode(reader, reader.uint32()));
+                        message.files.push($root.documentation.FileToCommit.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 9: {
@@ -14710,15 +15218,17 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.labels, key);
                         message.labels[key] = value;
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -14749,9 +15259,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        DocumentationCommitRequest.verify = function verify(message) {
+        DocumentationCommitRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -14759,17 +15273,17 @@ $root.documentation = (function() {
                 if (!$util.isString(message.correlationId))
                     return "correlationId: string expected";
             if (message.installation != null && message.hasOwnProperty("installation")) {
-                var error = $root.documentation.Installation.verify(message.installation);
+                var error = $root.documentation.Installation.verify(message.installation, long + 1);
                 if (error)
                     return "installation." + error;
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
             if (message.strategy != null && message.hasOwnProperty("strategy")) {
-                var error = $root.documentation.CommitStrategy.verify(message.strategy);
+                var error = $root.documentation.CommitStrategy.verify(message.strategy, long + 1);
                 if (error)
                     return "strategy." + error;
             }
@@ -14783,7 +15297,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.files))
                     return "files: array expected";
                 for (var i = 0; i < message.files.length; ++i) {
-                    var error = $root.documentation.FileToCommit.verify(message.files[i]);
+                    var error = $root.documentation.FileToCommit.verify(message.files[i], long + 1);
                     if (error)
                         return "files." + error;
                 }
@@ -14807,9 +15321,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.DocumentationCommitRequest} DocumentationCommitRequest
          */
-        DocumentationCommitRequest.fromObject = function fromObject(object) {
+        DocumentationCommitRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.DocumentationCommitRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.DocumentationCommitRequest();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -14818,17 +15336,17 @@ $root.documentation = (function() {
             if (object.installation != null) {
                 if (typeof object.installation !== "object")
                     throw TypeError(".documentation.DocumentationCommitRequest.installation: object expected");
-                message.installation = $root.documentation.Installation.fromObject(object.installation);
+                message.installation = $root.documentation.Installation.fromObject(object.installation, long + 1);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.DocumentationCommitRequest.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.strategy != null) {
                 if (typeof object.strategy !== "object")
                     throw TypeError(".documentation.DocumentationCommitRequest.strategy: object expected");
-                message.strategy = $root.documentation.CommitStrategy.fromObject(object.strategy);
+                message.strategy = $root.documentation.CommitStrategy.fromObject(object.strategy, long + 1);
             }
             if (object.commitMessage != null)
                 message.commitMessage = String(object.commitMessage);
@@ -14841,15 +15359,18 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.files.length; ++i) {
                     if (typeof object.files[i] !== "object")
                         throw TypeError(".documentation.DocumentationCommitRequest.files: object expected");
-                    message.files[i] = $root.documentation.FileToCommit.fromObject(object.files[i]);
+                    message.files[i] = $root.documentation.FileToCommit.fromObject(object.files[i], long + 1);
                 }
             }
             if (object.labels) {
                 if (typeof object.labels !== "object")
                     throw TypeError(".documentation.DocumentationCommitRequest.labels: object expected");
                 message.labels = {};
-                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.labels, keys[i]);
                     message.labels[keys[i]] = String(object.labels[keys[i]]);
+                }
             }
             return message;
         };
@@ -14902,8 +15423,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.labels && (keys2 = Object.keys(message.labels)).length) {
                 object.labels = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.labels, keys2[j]);
                     object.labels[keys2[j]] = message.labels[keys2[j]];
+                }
             }
             return object;
         };
@@ -14969,7 +15493,7 @@ $root.documentation = (function() {
             this.modifiedNodeUris = [];
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -15127,9 +15651,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        CodeCommitRequest.decode = function decode(reader, length, error) {
+        CodeCommitRequest.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CodeCommitRequest(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -15145,15 +15673,15 @@ $root.documentation = (function() {
                         break;
                     }
                 case 3: {
-                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32());
+                        message.installation = $root.documentation.Installation.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
-                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32());
+                        message.repository = $root.documentation.Repository.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 5: {
-                        message.strategy = $root.documentation.CommitStrategy.decode(reader, reader.uint32());
+                        message.strategy = $root.documentation.CommitStrategy.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 6: {
@@ -15167,7 +15695,7 @@ $root.documentation = (function() {
                 case 8: {
                         if (!(message.files && message.files.length))
                             message.files = [];
-                        message.files.push($root.documentation.FileToCommit.decode(reader, reader.uint32()));
+                        message.files.push($root.documentation.FileToCommit.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 9: {
@@ -15186,10 +15714,12 @@ $root.documentation = (function() {
                                 value = reader.string();
                                 break;
                             default:
-                                reader.skipType(tag2 & 7);
+                                reader.skipType(tag2 & 7, long);
                                 break;
                             }
                         }
+                        if (key === "__proto__")
+                            $util.makeProp(message.labels, key);
                         message.labels[key] = value;
                         break;
                     }
@@ -15200,7 +15730,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -15231,9 +15761,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        CodeCommitRequest.verify = function verify(message) {
+        CodeCommitRequest.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             if (message.taskId != null && message.hasOwnProperty("taskId"))
                 if (!$util.isString(message.taskId))
                     return "taskId: string expected";
@@ -15241,17 +15775,17 @@ $root.documentation = (function() {
                 if (!$util.isString(message.correlationId))
                     return "correlationId: string expected";
             if (message.installation != null && message.hasOwnProperty("installation")) {
-                var error = $root.documentation.Installation.verify(message.installation);
+                var error = $root.documentation.Installation.verify(message.installation, long + 1);
                 if (error)
                     return "installation." + error;
             }
             if (message.repository != null && message.hasOwnProperty("repository")) {
-                var error = $root.documentation.Repository.verify(message.repository);
+                var error = $root.documentation.Repository.verify(message.repository, long + 1);
                 if (error)
                     return "repository." + error;
             }
             if (message.strategy != null && message.hasOwnProperty("strategy")) {
-                var error = $root.documentation.CommitStrategy.verify(message.strategy);
+                var error = $root.documentation.CommitStrategy.verify(message.strategy, long + 1);
                 if (error)
                     return "strategy." + error;
             }
@@ -15265,7 +15799,7 @@ $root.documentation = (function() {
                 if (!Array.isArray(message.files))
                     return "files: array expected";
                 for (var i = 0; i < message.files.length; ++i) {
-                    var error = $root.documentation.FileToCommit.verify(message.files[i]);
+                    var error = $root.documentation.FileToCommit.verify(message.files[i], long + 1);
                     if (error)
                         return "files." + error;
                 }
@@ -15296,9 +15830,13 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.CodeCommitRequest} CodeCommitRequest
          */
-        CodeCommitRequest.fromObject = function fromObject(object) {
+        CodeCommitRequest.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.CodeCommitRequest)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.CodeCommitRequest();
             if (object.taskId != null)
                 message.taskId = String(object.taskId);
@@ -15307,17 +15845,17 @@ $root.documentation = (function() {
             if (object.installation != null) {
                 if (typeof object.installation !== "object")
                     throw TypeError(".documentation.CodeCommitRequest.installation: object expected");
-                message.installation = $root.documentation.Installation.fromObject(object.installation);
+                message.installation = $root.documentation.Installation.fromObject(object.installation, long + 1);
             }
             if (object.repository != null) {
                 if (typeof object.repository !== "object")
                     throw TypeError(".documentation.CodeCommitRequest.repository: object expected");
-                message.repository = $root.documentation.Repository.fromObject(object.repository);
+                message.repository = $root.documentation.Repository.fromObject(object.repository, long + 1);
             }
             if (object.strategy != null) {
                 if (typeof object.strategy !== "object")
                     throw TypeError(".documentation.CodeCommitRequest.strategy: object expected");
-                message.strategy = $root.documentation.CommitStrategy.fromObject(object.strategy);
+                message.strategy = $root.documentation.CommitStrategy.fromObject(object.strategy, long + 1);
             }
             if (object.commitMessage != null)
                 message.commitMessage = String(object.commitMessage);
@@ -15330,15 +15868,18 @@ $root.documentation = (function() {
                 for (var i = 0; i < object.files.length; ++i) {
                     if (typeof object.files[i] !== "object")
                         throw TypeError(".documentation.CodeCommitRequest.files: object expected");
-                    message.files[i] = $root.documentation.FileToCommit.fromObject(object.files[i]);
+                    message.files[i] = $root.documentation.FileToCommit.fromObject(object.files[i], long + 1);
                 }
             }
             if (object.labels) {
                 if (typeof object.labels !== "object")
                     throw TypeError(".documentation.CodeCommitRequest.labels: object expected");
                 message.labels = {};
-                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i)
+                for (var keys = Object.keys(object.labels), i = 0; i < keys.length; ++i) {
+                    if (keys[i] === "__proto__")
+                        $util.makeProp(message.labels, keys[i]);
                     message.labels[keys[i]] = String(object.labels[keys[i]]);
+                }
             }
             if (object.modifiedNodeUris) {
                 if (!Array.isArray(object.modifiedNodeUris))
@@ -15400,8 +15941,11 @@ $root.documentation = (function() {
             var keys2;
             if (message.labels && (keys2 = Object.keys(message.labels)).length) {
                 object.labels = {};
-                for (var j = 0; j < keys2.length; ++j)
+                for (var j = 0; j < keys2.length; ++j) {
+                    if (keys2[j] === "__proto__")
+                        $util.makeProp(object.labels, keys2[j]);
                     object.labels[keys2[j]] = message.labels[keys2[j]];
+                }
             }
             if (message.modifiedNodeUris && message.modifiedNodeUris.length) {
                 object.modifiedNodeUris = [];
@@ -15464,7 +16008,7 @@ $root.documentation = (function() {
         function CommitWrapper(properties) {
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
 
@@ -15583,9 +16127,13 @@ $root.documentation = (function() {
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        CommitWrapper.decode = function decode(reader, length, error) {
+        CommitWrapper.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.CommitWrapper();
             while (reader.pos < end) {
                 var tag = reader.uint32();
@@ -15593,11 +16141,11 @@ $root.documentation = (function() {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.documentationCommit = $root.documentation.DocumentationCommitRequest.decode(reader, reader.uint32());
+                        message.documentationCommit = $root.documentation.DocumentationCommitRequest.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
-                        message.codeCommit = $root.documentation.CodeCommitRequest.decode(reader, reader.uint32());
+                        message.codeCommit = $root.documentation.CodeCommitRequest.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 3: {
@@ -15605,7 +16153,7 @@ $root.documentation = (function() {
                         break;
                     }
                 case 4: {
-                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32());
+                        message.firstAttemptAt = $root.google.protobuf.Timestamp.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 5: {
@@ -15613,7 +16161,7 @@ $root.documentation = (function() {
                         break;
                     }
                 default:
-                    reader.skipType(tag & 7);
+                    reader.skipType(tag & 7, long);
                     break;
                 }
             }
@@ -15644,14 +16192,18 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        CommitWrapper.verify = function verify(message) {
+        CommitWrapper.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
             var properties = {};
             if (message.documentationCommit != null && message.hasOwnProperty("documentationCommit")) {
                 properties.commit = 1;
                 {
-                    var error = $root.documentation.DocumentationCommitRequest.verify(message.documentationCommit);
+                    var error = $root.documentation.DocumentationCommitRequest.verify(message.documentationCommit, long + 1);
                     if (error)
                         return "documentationCommit." + error;
                 }
@@ -15661,7 +16213,7 @@ $root.documentation = (function() {
                     return "commit: multiple values";
                 properties.commit = 1;
                 {
-                    var error = $root.documentation.CodeCommitRequest.verify(message.codeCommit);
+                    var error = $root.documentation.CodeCommitRequest.verify(message.codeCommit, long + 1);
                     if (error)
                         return "codeCommit." + error;
                 }
@@ -15670,7 +16222,7 @@ $root.documentation = (function() {
                 if (!$util.isInteger(message.retryCount))
                     return "retryCount: integer expected";
             if (message.firstAttemptAt != null && message.hasOwnProperty("firstAttemptAt")) {
-                var error = $root.google.protobuf.Timestamp.verify(message.firstAttemptAt);
+                var error = $root.google.protobuf.Timestamp.verify(message.firstAttemptAt, long + 1);
                 if (error)
                     return "firstAttemptAt." + error;
             }
@@ -15688,26 +16240,30 @@ $root.documentation = (function() {
          * @param {Object.<string,*>} object Plain object
          * @returns {documentation.CommitWrapper} CommitWrapper
          */
-        CommitWrapper.fromObject = function fromObject(object) {
+        CommitWrapper.fromObject = function fromObject(object, long) {
             if (object instanceof $root.documentation.CommitWrapper)
                 return object;
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
             var message = new $root.documentation.CommitWrapper();
             if (object.documentationCommit != null) {
                 if (typeof object.documentationCommit !== "object")
                     throw TypeError(".documentation.CommitWrapper.documentationCommit: object expected");
-                message.documentationCommit = $root.documentation.DocumentationCommitRequest.fromObject(object.documentationCommit);
+                message.documentationCommit = $root.documentation.DocumentationCommitRequest.fromObject(object.documentationCommit, long + 1);
             }
             if (object.codeCommit != null) {
                 if (typeof object.codeCommit !== "object")
                     throw TypeError(".documentation.CommitWrapper.codeCommit: object expected");
-                message.codeCommit = $root.documentation.CodeCommitRequest.fromObject(object.codeCommit);
+                message.codeCommit = $root.documentation.CodeCommitRequest.fromObject(object.codeCommit, long + 1);
             }
             if (object.retryCount != null)
                 message.retryCount = object.retryCount | 0;
             if (object.firstAttemptAt != null) {
                 if (typeof object.firstAttemptAt !== "object")
                     throw TypeError(".documentation.CommitWrapper.firstAttemptAt: object expected");
-                message.firstAttemptAt = $root.google.protobuf.Timestamp.fromObject(object.firstAttemptAt);
+                message.firstAttemptAt = $root.google.protobuf.Timestamp.fromObject(object.firstAttemptAt, long + 1);
             }
             if (object.deadLetterReason != null)
                 message.deadLetterReason = String(object.deadLetterReason);
@@ -15822,7 +16378,7 @@ $root.google = (function() {
             function Timestamp(properties) {
                 if (properties)
                     for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                        if (properties[keys[i]] != null)
+                        if (properties[keys[i]] != null && keys[i] !== "__proto__")
                             this[keys[i]] = properties[keys[i]];
             }
 
@@ -15897,9 +16453,13 @@ $root.google = (function() {
              * @throws {Error} If the payload is not a reader or valid buffer
              * @throws {$protobuf.util.ProtocolError} If required fields are missing
              */
-            Timestamp.decode = function decode(reader, length, error) {
+            Timestamp.decode = function decode(reader, length, error, long) {
                 if (!(reader instanceof $Reader))
                     reader = $Reader.create(reader);
+                if (long === undefined)
+                    long = 0;
+                if (long > $Reader.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
                 var end = length === undefined ? reader.len : reader.pos + length, message = new $root.google.protobuf.Timestamp();
                 while (reader.pos < end) {
                     var tag = reader.uint32();
@@ -15915,7 +16475,7 @@ $root.google = (function() {
                             break;
                         }
                     default:
-                        reader.skipType(tag & 7);
+                        reader.skipType(tag & 7, long);
                         break;
                     }
                 }
@@ -15946,9 +16506,13 @@ $root.google = (function() {
              * @param {Object.<string,*>} message Plain object to verify
              * @returns {string|null} `null` if valid, otherwise the reason why it is not
              */
-            Timestamp.verify = function verify(message) {
+            Timestamp.verify = function verify(message, long) {
                 if (typeof message !== "object" || message === null)
                     return "object expected";
+                if (long === undefined)
+                    long = 0;
+                if (long > $util.recursionLimit)
+                    return "maximum nesting depth exceeded";
                 if (message.seconds != null && message.hasOwnProperty("seconds"))
                     if (!$util.isInteger(message.seconds) && !(message.seconds && $util.isInteger(message.seconds.low) && $util.isInteger(message.seconds.high)))
                         return "seconds: integer|Long expected";
@@ -15966,9 +16530,13 @@ $root.google = (function() {
              * @param {Object.<string,*>} object Plain object
              * @returns {google.protobuf.Timestamp} Timestamp
              */
-            Timestamp.fromObject = function fromObject(object) {
+            Timestamp.fromObject = function fromObject(object, long) {
                 if (object instanceof $root.google.protobuf.Timestamp)
                     return object;
+                if (long === undefined)
+                    long = 0;
+                if (long > $util.recursionLimit)
+                    throw Error("maximum nesting depth exceeded");
                 var message = new $root.google.protobuf.Timestamp();
                 if (object.seconds != null)
                     if ($util.Long)

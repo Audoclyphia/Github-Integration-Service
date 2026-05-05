@@ -7,6 +7,9 @@ export const config = {
   aiApiUrl: process.env.AI_API_URL || 'http://localhost:8000',
   aiApiKey: process.env.AI_API_KEY,
   nodeEnv: process.env.NODE_ENV || 'development',
+
+  supabaseUrl: process.env.SUPABASE_URL,
+  supabaseKey: process.env.SUPABASE_SERVICE_ROLE_KEY,
   
   rabbitMQUrl: process.env.CLOUDAMQP_URL || 'amqp://localhost',
   queues: {
