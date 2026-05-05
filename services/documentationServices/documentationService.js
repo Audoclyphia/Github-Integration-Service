@@ -259,6 +259,53 @@ class DocumentationService {
   }
 
   // ----------------------------------------------------------
+  // PRODUCER: Reparse Repository After PR Merge
+  // ----------------------------------------------------------
+
+  /**
+   * Queues a reparse task that includes code files only.
+   * @param {Object} octokit - Authenticated Octokit instance
+   * @param {Object} payload - GitHub PR event payload
+   * @returns {Promise<{ taskId: string, correlationId: string } | false>}
+   */
+  async reparseDocumentationAfterMerge(octokit, payload) {
+    const repoFullName = payload.repository.full_name;
+
+    Logger.processing(`Preparing reparse data for ${repoFullName}`);
+
+    try {
+      const codeFiles = await this.githubService.getPullRequestCodeFiles(
+        octokit,
+        payload
+      );
+
+      if (!codeFiles || Object.keys(codeFiles).length === 0) {
+        Logger.warning(`No code files found for ${repoFullName}; skipping reparse`);
+        return false;
+      }
+
+      const { task, taskId, correlationId } = this.taskMapper.buildReparseTask({
+        repository: payload.repository,
+        installationId: payload.installation.id,
+        fileContents: codeFiles
+      });
+
+      const wrapper = this.taskMapper.wrapTask(task, 'update');
+
+      await this.taskPublisher.publishReparseTask(wrapper, {
+        correlationId,
+        repoFullName,
+        taskId
+      });
+
+      return { taskId, correlationId };
+    } catch (error) {
+      Logger.error(`Failed to queue reparse for ${repoFullName}:`, error);
+      throw error;
+    }
+  }
+
+  // ----------------------------------------------------------
   // CONSUMER: Handle Results from AI Worker
   // ----------------------------------------------------------
 

@@ -3650,6 +3650,7 @@ $root.documentation = (function() {
      * @property {number} UPDATE=2 UPDATE value
      * @property {number} REGENERATE=3 REGENERATE value
      * @property {number} VALIDATE=4 VALIDATE value
+     * @property {number} REPARSE=5 REPARSE value
      */
     documentation.TaskType = (function() {
         var valuesById = {}, values = Object.create(valuesById);
@@ -3658,6 +3659,7 @@ $root.documentation = (function() {
         values[valuesById[2] = "UPDATE"] = 2;
         values[valuesById[3] = "REGENERATE"] = 3;
         values[valuesById[4] = "VALIDATE"] = 4;
+        values[valuesById[5] = "REPARSE"] = 5;
         return values;
     })();
 
@@ -3935,6 +3937,7 @@ $root.documentation = (function() {
                 case 2:
                 case 3:
                 case 4:
+                case 5:
                     break;
                 }
             if (message.sourceService != null && message.hasOwnProperty("sourceService"))
@@ -4006,6 +4009,10 @@ $root.documentation = (function() {
             case "VALIDATE":
             case 4:
                 message.taskType = 4;
+                break;
+            case "REPARSE":
+            case 5:
+                message.taskType = 5;
                 break;
             }
             if (object.sourceService != null)
@@ -9200,6 +9207,7 @@ $root.documentation = (function() {
                 case 2:
                 case 3:
                 case 4:
+                case 5:
                     break;
                 }
             if (message.added != null && message.hasOwnProperty("added")) {
@@ -9338,6 +9346,10 @@ $root.documentation = (function() {
             case "VALIDATE":
             case 4:
                 message.taskType = 4;
+                break;
+            case "REPARSE":
+            case 5:
+                message.taskType = 5;
                 break;
             }
             if (object.added) {

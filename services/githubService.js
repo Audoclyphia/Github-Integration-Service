@@ -14,6 +14,94 @@ class GitHubService {
     });
   }
 
+  async getPullRequestCodeFiles(octokit, payload, options = {}) {
+    const owner = payload.repository.owner.login;
+    const repo = payload.repository.name;
+    const prNumber = payload.pull_request.number;
+    const maxFiles = Number.isFinite(options.maxFiles) ? Number(options.maxFiles) : null;
+    const ref =
+      payload.pull_request.merge_commit_sha ||
+      payload.pull_request.base?.sha ||
+      payload.repository.default_branch;
+
+    const codeFilePatterns = [
+      /\.(js|jsx|ts|tsx|mjs|cjs)$/i,
+      /\.(py|pyw)$/i,
+      /\.(java|kt|scala)$/i,
+      /\.(c|cpp|cc|cxx|h|hpp)$/i,
+      /\.(cs|vb)$/i,
+      /\.(php|rb|go|rs|swift)$/i,
+      /\.(html|css|scss|sass|less)$/i,
+      /\.(sql|sh|bat|ps1)$/i,
+      /\.(vue|svelte)$/i,
+      /\.(proto|graphql|gql)$/i
+    ];
+
+    const fileContents = {};
+
+    try {
+      const files = [];
+      let page = 1;
+
+      while (true) {
+        const { data } = await octokit.rest.pulls.listFiles({
+          owner,
+          repo,
+          pull_number: prNumber,
+          per_page: 100,
+          page
+        });
+
+        if (!data || data.length === 0) {
+          break;
+        }
+
+        files.push(...data);
+        page += 1;
+      }
+
+      const candidates = files.filter(
+        (file) =>
+          file.status !== 'removed' &&
+          codeFilePatterns.some((pattern) => pattern.test(file.filename))
+      );
+
+      const limitedCandidates = maxFiles ? candidates.slice(0, maxFiles) : candidates;
+
+      if (maxFiles && candidates.length > maxFiles) {
+        Logger.warning(
+          `PR code file scan for ${payload.repository.full_name} capped at ${maxFiles}/${candidates.length} files`
+        );
+      }
+
+      const fetchTasks = limitedCandidates.map((file) => async () => {
+        try {
+          const { data: contentData } = await octokit.rest.repos.getContent({
+            owner,
+            repo,
+            path: file.filename,
+            ref
+          });
+
+          fileContents[file.filename] = Buffer.from(contentData.content, 'base64').toString('utf8');
+        } catch (error) {
+          Logger.warning(`Could not read PR code file ${file.filename}`);
+        }
+      });
+
+      const concurrencyLimit = 10;
+      for (let i = 0; i < fetchTasks.length; i += concurrencyLimit) {
+        const batch = fetchTasks.slice(i, i + concurrencyLimit);
+        await Promise.all(batch.map((task) => task()));
+      }
+
+      return fileContents;
+    } catch (error) {
+      Logger.error('Error getting PR code files:', error);
+      return {};
+    }
+  }
+
   async getOctokit(installationId) {
     const { token } = await this.auth({
       type: 'installation',
