@@ -3,62 +3,51 @@
 ARG NODE_VERSION=18.20.0
 
 # ---------------------------------------------------------
-# Builder Stage
+# Dependencies Stage
 # ---------------------------------------------------------
-FROM node:${NODE_VERSION}-alpine AS builder
+FROM node:${NODE_VERSION}-alpine AS deps
+WORKDIR /app
 
-# Set working directory
-WORKDIR /build
+COPY package.json package-lock.json ./
 
-# Copy dependency files
-COPY package.json package-lock.json* ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci
 
-# Install all dependencies (including devDependencies for protobuf compilation if needed)
-RUN npm ci || npm install
+# ---------------------------------------------------------
+# Build Stage
+# ---------------------------------------------------------
+FROM node:${NODE_VERSION}-alpine AS build
+WORKDIR /app
 
-# Copy application files
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Generate protobuf files (if required before runtime)
 RUN npm run proto:compile
 
 # ---------------------------------------------------------
 # Runtime Stage
 # ---------------------------------------------------------
 FROM node:${NODE_VERSION}-alpine AS runtime
-
-# Set Node environment to production
-ENV NODE_ENV=production
-
 WORKDIR /app
 
-# Switch to the non-root 'node' user that comes with the alpine image
+ENV NODE_ENV=production
+ENV PORT=5000
+
+COPY package.json package-lock.json ./
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/generated ./generated
+COPY --from=build --chown=node:node /app/index.js ./index.js
+COPY --from=build --chown=node:node /app/handlers ./handlers
+COPY --from=build --chown=node:node /app/middlewares ./middlewares
+COPY --from=build --chown=node:node /app/services ./services
+COPY --from=build --chown=node:node /app/utils ./utils
+COPY --from=build --chown=node:node /app/protos ./protos
+
 USER node
 
-# Copy dependencies and pre-compiled/generated files from the builder
-COPY --from=builder --chown=node:node /build/package.json /build/package-lock.json* ./
-COPY --from=builder --chown=node:node /build/node_modules ./node_modules
-COPY --from=builder --chown=node:node /build/generated ./generated
+EXPOSE 5000
 
-# In production, we can safely prune devDependencies to keep the image lean
-RUN npm prune --production
-
-# Copy application code
-COPY --from=builder --chown=node:node /build/index.js ./
-COPY --from=builder --chown=node:node /build/handlers ./handlers
-COPY --from=builder --chown=node:node /build/middlewares ./middlewares
-COPY --from=builder --chown=node:node /build/services ./services
-COPY --from=builder --chown=node:node /build/utils ./utils
-# If you have protos needed at runtime:
-COPY --from=builder --chown=node:node /build/protos ./protos
-
-# Expose the API port (Defaulting to 3000 but config dictates actual binding)
-EXPOSE 3000
-EXPOSE 8080
-
-# Healthcheck hitting the health endpoint we saw in index.js
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
+  CMD node -e "fetch('http://127.0.0.1:5000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-# Start the application
 CMD ["npm", "start"]

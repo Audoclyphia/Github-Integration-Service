@@ -9,6 +9,11 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   
   rabbitMQUrl: process.env.CLOUDAMQP_URL || 'amqp://localhost',
+
+  platformBackendUrl: (process.env.PLATFORM_BACKEND_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  internalServiceToken: process.env.INTERNAL_SERVICE_TOKEN || '',
+  languageSupportHelpUrl: process.env.LANGUAGE_SUPPORT_HELP_URL || '',
+
   queues: {
     // Outbound queues (this service publishes)
     platformSync: 'audoc_platform_sync', // -> Platform Backend sync tasks to save the initialized repo (node.js)
@@ -22,9 +27,6 @@ export const config = {
     // Dead letter queue for permanent failures
     deadLetter: 'audoc_dead_letter'
   },
-  // platformBackendUrl: process.env.PLATFORM_BACKEND_URL || 'http://localhost:3000',
-  // platformSyncPath: process.env.PLATFORM_SYNC_PATH || '/api/repository/internal/sync',
-  // internalToken: process.env.INTERNAL_SERVICE_TOKEN,
 };
 
 export const validateConfig = () => {

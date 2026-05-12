@@ -1,11 +1,8 @@
 import githubService from '../services/githubService.js';
-import { documentationService } from '../services/documentationServices/index.js';
 import platformSyncService from '../services/platformSyncService.js';
+import { getLanguageValidator } from '../services/languageValidator.js';
+import { sendLanguageValidationNotification } from '../services/notificationService.js';
 import Logger from '../utils/logger.js';
-
-// Set to true to use platform sync (waits for project assignment),
-// false to directly queue an InitializeTask to RabbitMQ.
-const USE_PLATFORM_SYNC = false;
 
 export async function handleInstallationEvent(payload, { deliveryId } = {}) {
   Logger.info('Processing installation event');
@@ -22,23 +19,35 @@ export async function handleInstallationEvent(payload, { deliveryId } = {}) {
       return;
     }
 
-    if (USE_PLATFORM_SYNC) {
+    const octokit = await githubService.getOctokit(payload.installation.id);
+    const validator = getLanguageValidator();
+    const summary = await validator.validateRepositories(octokit, repositories);
+
+    const validationByRepoId = new Map(
+      summary.results.map((r) => [r.repositoryId, r])
+    );
+
+    const supportedRepos = repositories.filter((repo) => {
+      const row = validationByRepoId.get(String(repo.id));
+      return row?.isSupported;
+    });
+
+    if (supportedRepos.length > 0) {
       await platformSyncService.syncRepositories({
         installationId: payload.installation.id,
-        repositories,
+        repositories: supportedRepos,
         deliveryId: deliveryId || payload.delivery_id,
-        userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id
+        userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id,
+        validationByRepoId,
       });
-      Logger.success(`Installation repositories synced successfully (${repositories.length} repos). Waiting for project assignment tasks.`);
-    } else {
-      const octokit = await githubService.getOctokit(payload.installation.id);
-      await Promise.all(
-        repositories.map((repo) =>
-          documentationService.initializeProject(octokit, repo, payload.installation.id)
-        )
+      Logger.success(
+        `Synced ${supportedRepos.length} supported repo(s) to platform (${summary.unsupported} skipped by language check).`
       );
-      Logger.success(`Queued InitializeTask for ${repositories.length} repo(s).`);
+    } else {
+      Logger.warning('No repositories passed language validation; nothing sent to platform sync queue.');
     }
+
+    await sendLanguageValidationNotification(String(payload.installation.id), summary, { validator });
   } catch (error) {
     Logger.error('Error in installation handler:', error);
     throw error;

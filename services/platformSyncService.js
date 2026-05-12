@@ -11,14 +11,32 @@ const { documentation } = protobuf;
 const { PlatformSyncRequest } = documentation;
 
 class PlatformSyncService {
-  toSyncRepository(repo, installationId, userId) {
-    return {
+  toSyncRepository(repo, installationId, validation = null) {
+    const base = {
       repositoryId: repo.node_id ? String(repo.node_id) : String(repo.id || ''),
       installationId: String(installationId),
       githubRepoId: String(repo.id || ''),
       fullName: repo.full_name,
       defaultBranch: repo.default_branch || 'main',
-      userId: userId ? String(userId) : ''
+    };
+
+    if (!validation) {
+      return base;
+    }
+
+    const languagePercentages = {};
+    for (const dl of validation.detectedLanguages || []) {
+      if (dl && dl.language) {
+        languagePercentages[dl.language] = Number(dl.percentage) || 0;
+      }
+    }
+
+    return {
+      ...base,
+      languageValidated: Boolean(validation.isSupported),
+      validatedLanguages: [...(validation.supportedLanguages || [])],
+      unsupportedLanguages: [...(validation.unsupportedLanguages || [])],
+      languagePercentages,
     };
   }
 
@@ -36,9 +54,20 @@ class PlatformSyncService {
     return `installation:${installationId}:${digest}`;
   }
 
-  async syncRepositories({ installationId, repositories, deliveryId, userId }) {
+  async syncRepositories({ installationId, repositories, deliveryId, userId, validationByRepoId }) {
+    const validationMap =
+      validationByRepoId instanceof Map
+        ? validationByRepoId
+        : validationByRepoId && typeof validationByRepoId === 'object'
+          ? new Map(Object.entries(validationByRepoId))
+          : null;
+
     const normalizedRepositories = (repositories || [])
-      .map((repo) => this.toSyncRepository(repo, installationId, userId))
+      .map((repo) => {
+        const vid = repo.id != null ? String(repo.id) : '';
+        const validation = validationMap?.get(vid) || null;
+        return this.toSyncRepository(repo, installationId, validation);
+      })
       .filter((repo) => repo.fullName && repo.githubRepoId);
 
     if (normalizedRepositories.length === 0) {
@@ -61,7 +90,7 @@ class PlatformSyncService {
 
     const encoded = PlatformSyncRequest.encode(payload).finish();
 
-    await mqService.publishTask(config.queues.platformSync, encoded, {
+    await mqService.publishTaskWithRetry(config.queues.platformSync, encoded, {
       contentType: 'application/x-protobuf',
       headers: {
         'x-idempotency-key': idempotencyKey,

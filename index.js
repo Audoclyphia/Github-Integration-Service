@@ -12,11 +12,17 @@ import {
   handleIssueCommentEvent
 } from './handlers/webhookHandlers.js';
 import middlewares from './middlewares/middleware.js';
+import { getLanguageValidator } from './services/languageValidator.js';
 
 // Validate configuration
 try {
   validateConfig();
   Logger.success(`GitHub App initialized with ID: ${config.githubAppId}`);
+  const langValidator = getLanguageValidator();
+  Logger.info(
+    { supportedLanguages: langValidator.getSupportedLanguages() },
+    'Supported languages configuration loaded'
+  );
 } catch (error) {
   Logger.error('Configuration validation failed:', error.message);
   process.exit(1);

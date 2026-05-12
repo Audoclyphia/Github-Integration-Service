@@ -202,6 +202,54 @@ class RabbitMQService {
   }
 
   /**
+   * Publish with retries; on exhaustion send metadata to dead letter queue and rethrow.
+   * @param {string} queue
+   * @param {Buffer|Uint8Array} data
+   * @param {object} options
+   * @param {{ maxAttempts?: number, initialDelayMs?: number }} [retryMeta]
+   */
+  async publishTaskWithRetry(queue, data, options = {}, retryMeta = {}) {
+    const maxAttempts = retryMeta.maxAttempts ?? 3;
+    let delay = retryMeta.initialDelayMs ?? 1000;
+    let lastErr;
+
+    for (let i = 0; i < maxAttempts; i++) {
+      try {
+        return await this.publishTask(queue, data, options);
+      } catch (err) {
+        lastErr = err;
+        Logger.error(`[MQ Producer] publishTask retry ${i + 1}/${maxAttempts} failed`, err);
+        if (i < maxAttempts - 1) {
+          await new Promise((r) => setTimeout(r, delay));
+          delay = Math.min(delay * 2, 10000);
+        }
+      }
+    }
+
+    try {
+      await this.publishToDeadLetter(
+        {
+          reason: 'publish_exhausted',
+          queue,
+          error: String(lastErr?.message || lastErr),
+          idempotencyKey: options.headers?.['x-idempotency-key'],
+        },
+        {
+          contentType: 'application/json',
+          headers: {
+            'x-failure-source': 'github-integration-service',
+            ...(options.headers || {}),
+          },
+        }
+      );
+    } catch (dlqErr) {
+      Logger.error('[MQ Producer] Failed to publish to dead letter queue', dlqErr);
+    }
+
+    throw lastErr;
+  }
+
+  /**
    * CONSUMER: Listen for completed documentation
    * @param {Function} handler - Handler function (content, retryCount)
    */

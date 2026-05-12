@@ -13,7 +13,8 @@ jest.unstable_mockModule('../../utils/logger.js', () => ({
 
 jest.unstable_mockModule('../mqService.js', () => ({
   default: {
-    publishTask: jest.fn().mockResolvedValue()
+    publishTask: jest.fn().mockResolvedValue(),
+    publishTaskWithRetry: jest.fn().mockResolvedValue()
   }
 }));
 
@@ -39,7 +40,7 @@ describe('PlatformSyncService', () => {
       });
 
       expect(result).toEqual({ success: true, skipped: true });
-      expect(mqService.publishTask).not.toHaveBeenCalled();
+      expect(mqService.publishTaskWithRetry).not.toHaveBeenCalled();
     });
 
     it('should filter out invalid repos and skip if none valid', async () => {
@@ -50,7 +51,7 @@ describe('PlatformSyncService', () => {
       });
 
       expect(result).toEqual({ success: true, skipped: true });
-      expect(mqService.publishTask).not.toHaveBeenCalled();
+      expect(mqService.publishTaskWithRetry).not.toHaveBeenCalled();
     });
 
     it('should encode and publish a valid payload to rabbitmq', async () => {
@@ -64,9 +65,9 @@ describe('PlatformSyncService', () => {
       });
 
       expect(result).toEqual({ success: true });
-      expect(mqService.publishTask).toHaveBeenCalledTimes(1);
+      expect(mqService.publishTaskWithRetry).toHaveBeenCalledTimes(1);
       
-      const publishArgs = mqService.publishTask.mock.calls[0];
+      const publishArgs = mqService.publishTaskWithRetry.mock.calls[0];
       expect(publishArgs[0]).toBe(config.queues.platformSync);
       expect(publishArgs[1]).toBeInstanceOf(Uint8Array); // Protobuf encoded
       expect(publishArgs[2]).toMatchObject({
@@ -88,8 +89,8 @@ describe('PlatformSyncService', () => {
         ]
       });
 
-      expect(mqService.publishTask).toHaveBeenCalledTimes(1);
-      const headers = mqService.publishTask.mock.calls[0][2].headers;
+      expect(mqService.publishTaskWithRetry).toHaveBeenCalledTimes(1);
+      const headers = mqService.publishTaskWithRetry.mock.calls[0][2].headers;
       expect(headers['x-idempotency-key']).toMatch(/^installation:inst-hash:[a-f0-9]{24}$/);
     });
   });

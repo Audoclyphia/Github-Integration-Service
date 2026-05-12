@@ -5096,6 +5096,10 @@ $root.documentation = (function() {
          * @property {string|null} [githubRepoId] InitRepository githubRepoId
          * @property {string|null} [fullName] InitRepository fullName
          * @property {string|null} [defaultBranch] InitRepository defaultBranch
+         * @property {boolean|null} [languageValidated] InitRepository languageValidated
+         * @property {Array.<string>|null} [validatedLanguages] InitRepository validatedLanguages
+         * @property {Array.<string>|null} [unsupportedLanguages] InitRepository unsupportedLanguages
+         * @property {Object.<string,number>|null} [languagePercentages] InitRepository languagePercentages
          */
 
         /**
@@ -5107,6 +5111,9 @@ $root.documentation = (function() {
          * @param {documentation.IInitRepository=} [properties] Properties to set
          */
         function InitRepository(properties) {
+            this.validatedLanguages = [];
+            this.unsupportedLanguages = [];
+            this.languagePercentages = {};
             if (properties)
                 for (var keys = Object.keys(properties), i = 0; i < keys.length; ++i)
                     if (properties[keys[i]] != null)
@@ -5154,6 +5161,38 @@ $root.documentation = (function() {
         InitRepository.prototype.defaultBranch = "";
 
         /**
+         * InitRepository languageValidated.
+         * @member {boolean} languageValidated
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.languageValidated = false;
+
+        /**
+         * InitRepository validatedLanguages.
+         * @member {Array.<string>} validatedLanguages
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.validatedLanguages = $util.emptyArray;
+
+        /**
+         * InitRepository unsupportedLanguages.
+         * @member {Array.<string>} unsupportedLanguages
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.unsupportedLanguages = $util.emptyArray;
+
+        /**
+         * InitRepository languagePercentages.
+         * @member {Object.<string,number>} languagePercentages
+         * @memberof documentation.InitRepository
+         * @instance
+         */
+        InitRepository.prototype.languagePercentages = $util.emptyObject;
+
+        /**
          * Creates a new InitRepository instance using the specified properties.
          * @function create
          * @memberof documentation.InitRepository
@@ -5187,6 +5226,17 @@ $root.documentation = (function() {
                 writer.uint32(/* id 4, wireType 2 =*/34).string(message.fullName);
             if (message.defaultBranch != null && Object.hasOwnProperty.call(message, "defaultBranch"))
                 writer.uint32(/* id 5, wireType 2 =*/42).string(message.defaultBranch);
+            if (message.languageValidated != null && Object.hasOwnProperty.call(message, "languageValidated"))
+                writer.uint32(/* id 6, wireType 0 =*/48).bool(message.languageValidated);
+            if (message.validatedLanguages != null && message.validatedLanguages.length)
+                for (var i = 0; i < message.validatedLanguages.length; ++i)
+                    writer.uint32(/* id 7, wireType 2 =*/58).string(message.validatedLanguages[i]);
+            if (message.unsupportedLanguages != null && message.unsupportedLanguages.length)
+                for (var i = 0; i < message.unsupportedLanguages.length; ++i)
+                    writer.uint32(/* id 8, wireType 2 =*/66).string(message.unsupportedLanguages[i]);
+            if (message.languagePercentages != null && Object.hasOwnProperty.call(message, "languagePercentages"))
+                for (var keys = Object.keys(message.languagePercentages), i = 0; i < keys.length; ++i)
+                    writer.uint32(/* id 9, wireType 2 =*/74).fork().uint32(/* id 1, wireType 2 =*/10).string(keys[i]).uint32(/* id 2, wireType 1 =*/17).double(message.languagePercentages[keys[i]]).ldelim();
             return writer;
         };
 
@@ -5217,7 +5267,7 @@ $root.documentation = (function() {
         InitRepository.decode = function decode(reader, length, error) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
-            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitRepository();
+            var end = length === undefined ? reader.len : reader.pos + length, message = new $root.documentation.InitRepository(), key, value;
             while (reader.pos < end) {
                 var tag = reader.uint32();
                 if (tag === error)
@@ -5241,6 +5291,45 @@ $root.documentation = (function() {
                     }
                 case 5: {
                         message.defaultBranch = reader.string();
+                        break;
+                    }
+                case 6: {
+                        message.languageValidated = reader.bool();
+                        break;
+                    }
+                case 7: {
+                        if (!(message.validatedLanguages && message.validatedLanguages.length))
+                            message.validatedLanguages = [];
+                        message.validatedLanguages.push(reader.string());
+                        break;
+                    }
+                case 8: {
+                        if (!(message.unsupportedLanguages && message.unsupportedLanguages.length))
+                            message.unsupportedLanguages = [];
+                        message.unsupportedLanguages.push(reader.string());
+                        break;
+                    }
+                case 9: {
+                        if (message.languagePercentages === $util.emptyObject)
+                            message.languagePercentages = {};
+                        var end2 = reader.uint32() + reader.pos;
+                        key = "";
+                        value = 0;
+                        while (reader.pos < end2) {
+                            var tag2 = reader.uint32();
+                            switch (tag2 >>> 3) {
+                            case 1:
+                                key = reader.string();
+                                break;
+                            case 2:
+                                value = reader.double();
+                                break;
+                            default:
+                                reader.skipType(tag2 & 7);
+                                break;
+                            }
+                        }
+                        message.languagePercentages[key] = value;
                         break;
                     }
                 default:
@@ -5293,6 +5382,31 @@ $root.documentation = (function() {
             if (message.defaultBranch != null && message.hasOwnProperty("defaultBranch"))
                 if (!$util.isString(message.defaultBranch))
                     return "defaultBranch: string expected";
+            if (message.languageValidated != null && message.hasOwnProperty("languageValidated"))
+                if (typeof message.languageValidated !== "boolean")
+                    return "languageValidated: boolean expected";
+            if (message.validatedLanguages != null && message.hasOwnProperty("validatedLanguages")) {
+                if (!Array.isArray(message.validatedLanguages))
+                    return "validatedLanguages: array expected";
+                for (var i = 0; i < message.validatedLanguages.length; ++i)
+                    if (!$util.isString(message.validatedLanguages[i]))
+                        return "validatedLanguages: string[] expected";
+            }
+            if (message.unsupportedLanguages != null && message.hasOwnProperty("unsupportedLanguages")) {
+                if (!Array.isArray(message.unsupportedLanguages))
+                    return "unsupportedLanguages: array expected";
+                for (var i = 0; i < message.unsupportedLanguages.length; ++i)
+                    if (!$util.isString(message.unsupportedLanguages[i]))
+                        return "unsupportedLanguages: string[] expected";
+            }
+            if (message.languagePercentages != null && message.hasOwnProperty("languagePercentages")) {
+                if (!$util.isObject(message.languagePercentages))
+                    return "languagePercentages: object expected";
+                var key = Object.keys(message.languagePercentages);
+                for (var i = 0; i < key.length; ++i)
+                    if (typeof message.languagePercentages[key[i]] !== "number")
+                        return "languagePercentages: number{k:string} expected";
+            }
             return null;
         };
 
@@ -5318,6 +5432,29 @@ $root.documentation = (function() {
                 message.fullName = String(object.fullName);
             if (object.defaultBranch != null)
                 message.defaultBranch = String(object.defaultBranch);
+            if (object.languageValidated != null)
+                message.languageValidated = Boolean(object.languageValidated);
+            if (object.validatedLanguages) {
+                if (!Array.isArray(object.validatedLanguages))
+                    throw TypeError(".documentation.InitRepository.validatedLanguages: array expected");
+                message.validatedLanguages = [];
+                for (var i = 0; i < object.validatedLanguages.length; ++i)
+                    message.validatedLanguages[i] = String(object.validatedLanguages[i]);
+            }
+            if (object.unsupportedLanguages) {
+                if (!Array.isArray(object.unsupportedLanguages))
+                    throw TypeError(".documentation.InitRepository.unsupportedLanguages: array expected");
+                message.unsupportedLanguages = [];
+                for (var i = 0; i < object.unsupportedLanguages.length; ++i)
+                    message.unsupportedLanguages[i] = String(object.unsupportedLanguages[i]);
+            }
+            if (object.languagePercentages) {
+                if (typeof object.languagePercentages !== "object")
+                    throw TypeError(".documentation.InitRepository.languagePercentages: object expected");
+                message.languagePercentages = {};
+                for (var keys = Object.keys(object.languagePercentages), i = 0; i < keys.length; ++i)
+                    message.languagePercentages[keys[i]] = Number(object.languagePercentages[keys[i]]);
+            }
             return message;
         };
 
@@ -5334,12 +5471,19 @@ $root.documentation = (function() {
             if (!options)
                 options = {};
             var object = {};
+            if (options.arrays || options.defaults) {
+                object.validatedLanguages = [];
+                object.unsupportedLanguages = [];
+            }
+            if (options.objects || options.defaults)
+                object.languagePercentages = {};
             if (options.defaults) {
                 object.repositoryId = "";
                 object.installationId = "";
                 object.githubRepoId = "";
                 object.fullName = "";
                 object.defaultBranch = "";
+                object.languageValidated = false;
             }
             if (message.repositoryId != null && message.hasOwnProperty("repositoryId"))
                 object.repositoryId = message.repositoryId;
@@ -5351,6 +5495,24 @@ $root.documentation = (function() {
                 object.fullName = message.fullName;
             if (message.defaultBranch != null && message.hasOwnProperty("defaultBranch"))
                 object.defaultBranch = message.defaultBranch;
+            if (message.languageValidated != null && message.hasOwnProperty("languageValidated"))
+                object.languageValidated = message.languageValidated;
+            if (message.validatedLanguages && message.validatedLanguages.length) {
+                object.validatedLanguages = [];
+                for (var j = 0; j < message.validatedLanguages.length; ++j)
+                    object.validatedLanguages[j] = message.validatedLanguages[j];
+            }
+            if (message.unsupportedLanguages && message.unsupportedLanguages.length) {
+                object.unsupportedLanguages = [];
+                for (var j = 0; j < message.unsupportedLanguages.length; ++j)
+                    object.unsupportedLanguages[j] = message.unsupportedLanguages[j];
+            }
+            var keys2;
+            if (message.languagePercentages && (keys2 = Object.keys(message.languagePercentages)).length) {
+                object.languagePercentages = {};
+                for (var j = 0; j < keys2.length; ++j)
+                    object.languagePercentages[keys2[j]] = options.json && !isFinite(message.languagePercentages[keys2[j]]) ? String(message.languagePercentages[keys2[j]]) : message.languagePercentages[keys2[j]];
+            }
             return object;
         };
 
