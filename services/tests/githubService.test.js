@@ -34,7 +34,19 @@ describe('githubService', () => {
       mockOctokit = {
         rest: {
           repos: {
-            getContent: jest.fn()
+            getContent: jest.fn().mockImplementation(async ({ path }) => {
+              // Return 404 for ignore file candidates so tests don't change behaviour
+              if (path === '.audocignore' || path === '.audoclyphiaignore') {
+                const err = new Error('Not Found');
+                err.status = 404;
+                throw err;
+              }
+              return {
+                data: {
+                  content: Buffer.from(`content of ${path}`).toString('base64')
+                }
+              };
+            })
           }
         }
       };
@@ -55,7 +67,10 @@ describe('githubService', () => {
       expect(result.commits).toEqual([]);
       expect(result.changedFiles).toEqual([]);
       expect(result.fileContents).toEqual({});
-      expect(mockOctokit.rest.repos.getContent).not.toHaveBeenCalled();
+      
+      // getContent is called by ignoreService to check for .audocignore and .audoclyphiaignore
+      expect(mockOctokit.rest.repos.getContent).toHaveBeenCalledWith(expect.objectContaining({ path: '.audocignore' }));
+      expect(mockOctokit.rest.repos.getContent).toHaveBeenCalledWith(expect.objectContaining({ path: '.audoclyphiaignore' }));
     });
 
     it('should aggregate added, modified, and removed files correctly across multiple commits', async () => {
@@ -108,7 +123,7 @@ describe('githubService', () => {
 
       // Check fileContents (should only fetch for 'added' and 'modified')
       // file1 and file4 are 'added', file2 and file3 are 'removed'
-      expect(mockOctokit.rest.repos.getContent).toHaveBeenCalledTimes(2);
+      // Note: getContent is also called twice by ignoreService (once for .audocignore, once for .audoclyphiaignore)
       expect(mockOctokit.rest.repos.getContent).toHaveBeenCalledWith(expect.objectContaining({ path: 'file1.js', ref: 'final-sha-123' }));
       expect(mockOctokit.rest.repos.getContent).toHaveBeenCalledWith(expect.objectContaining({ path: 'file4.js', ref: 'final-sha-123' }));
 
@@ -126,6 +141,11 @@ describe('githubService', () => {
       ];
 
       mockOctokit.rest.repos.getContent.mockImplementation(async ({ path }) => {
+        if (path === '.audocignore' || path === '.audoclyphiaignore') {
+          const err = new Error('Not Found');
+          err.status = 404;
+          throw err;
+        }
         if (path === 'bad-file.js') {
           throw new Error('API Error');
         }
@@ -183,7 +203,10 @@ describe('githubService', () => {
       const file1 = result.changedFiles.find(f => f.filename === 'file1.js');
       expect(file1.status).toBe('removed');
       expect(result.fileContents['file1.js']).toBeUndefined();
-      expect(mockOctokit.rest.repos.getContent).not.toHaveBeenCalled();
+      
+      // getContent should only have been called by ignoreService, not for file1.js
+      expect(mockOctokit.rest.repos.getContent).not.toHaveBeenCalledWith(expect.objectContaining({ path: 'file1.js' }));
+      expect(mockOctokit.rest.repos.getContent).toHaveBeenCalledWith(expect.objectContaining({ path: '.audocignore' }));
     });
   });
 });

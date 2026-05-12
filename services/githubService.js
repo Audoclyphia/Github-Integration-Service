@@ -4,6 +4,7 @@ import fs from 'fs';
 import { config } from '../utils/config.js';
 import Logger from '../utils/logger.js';
 import { url } from 'inspector';
+import { createIgnoreMatcher } from './ignoreService.js';
 
 class GitHubService {
   constructor() {
@@ -60,11 +61,24 @@ class GitHubService {
         page += 1;
       }
 
-      const candidates = files.filter(
+      const codeFileCandidates = files.filter(
         (file) =>
           file.status !== 'removed' &&
           codeFilePatterns.some((pattern) => pattern.test(file.filename))
       );
+
+      // Ignore filter
+      // Fetch .audocignore at the merge commit ref so the post-merge state applies.
+      const isIgnored = await createIgnoreMatcher(octokit, owner, repo, ref);
+      const candidates = codeFileCandidates.filter(
+        (file) => !isIgnored(file.filename)
+      );
+
+      if (codeFileCandidates.length !== candidates.length) {
+        Logger.info(
+          `[ignoreService] PR #${prNumber}: excluded ${codeFileCandidates.length - candidates.length} file(s) via ignore rules`
+        );
+      }
 
       const limitedCandidates = maxFiles ? candidates.slice(0, maxFiles) : candidates;
 
@@ -141,12 +155,30 @@ class GitHubService {
         tree_sha: repo.default_branch,
         recursive: true
       });
+
+      // Fetch and compile .audocignore (+ defaults) once per repository.
+      // Use default_branch as the ref so we always read the current ignore file.
+      const isIgnored = await createIgnoreMatcher(
+        octokit, owner, repoName, repo.default_branch
+      );
+
+      // Apply ignore filter to the full tree before classification.
+      // structure is what gets sent to the multi-agent as FileStructure[].
+      const filteredTree = tree.tree.filter((item) => !isIgnored(item.path));
       
-      const structure = tree.tree.map(item => ({
+      const structure = filteredTree.map(item => ({
         path: item.path,
         type: item.type,
         size: item.size
       }));
+
+      // Logging the excluded ignored files
+      const excludedCount = tree.tree.length - filteredTree.length;
+      if (excludedCount > 0) {
+        Logger.info(
+          `[ignoreService] ${owner}/${repoName}: excluded ${excludedCount}/${tree.tree.length} paths via ignore rules`
+        );
+      }
       
       // Separate key files (configs, manifests) from sample code files
       const keyFilePatterns = [
@@ -184,7 +216,7 @@ class GitHubService {
       
       const fetchTasks = [];
       
-      for (const item of tree.tree) {
+      for (const item of filteredTree) {
         if (item.type !== 'blob' || item.size >= 100000) continue; // Skip non-blobs and files > 100KB
         
         const isKeyFile = keyFilePatterns.some(pattern => pattern.test(item.path));
@@ -319,6 +351,23 @@ class GitHubService {
           additions: 0,
           deletions: 0
         });
+      }
+    }
+
+    // Ignore filter
+    // Fetch .audocignore at the final commit SHA (afterSha) so that
+    // if the ignore file itself was changed in this push, the new rules apply.
+    const isIgnored = await createIgnoreMatcher(
+      octokit, owner, repo, afterSha
+    );
+
+    // Remove ignored paths from changedFilesMap entirely.
+    // They will still appear in changedFiles[] as FileChange messages
+    // (so the agent knows these files changed) but their content won't be fetched.
+    for (const filename of changedFilesMap.keys()) {
+      if (isIgnored(filename)) {
+        changedFilesMap.delete(filename);
+        Logger.info(`[ignoreService] Skipping ignored changed file: ${filename}`);
       }
     }
     

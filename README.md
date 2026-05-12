@@ -94,6 +94,41 @@ npm test
 - The object is serialized into binary using Protobuf.
 - The binary payload is published to the `audoc_indexing` RabbitMQ queue for the AI workers to consume.
 
+## Configuration & Filters
+
+### Repository Ignore File (`.audocignore`)
+
+Audoclyphia allows you to exclude specific files or directories from being indexed and documented by placing an `.audocignore` (or `.audoclyphiaignore`) file in your repository's root. The format is identical to `.gitignore`:
+
+```text
+# Audoclyphia Ignore File
+# Lines starting with # are comments. Blank lines are ignored.
+# Uses gitignore-style glob patterns.
+ 
+# Ignore generated code directories
+generated/
+proto_output/
+ 
+# Ignore large data files
+data/raw/
+*.csv
+*.parquet
+datasets/
+ 
+# Ignore test fixtures (keeps test source but skips fixture data)
+tests/fixtures/
+ 
+# Ignore vendor dependencies (already handled by defaults, but explicit is fine)
+vendor/
+ 
+# Ignore a specific huge file
+docs/architecture-diagram-v1-old.pdf
+ 
+# Negation: un-ignore a file that would otherwise be excluded
+# (useful if you excluded a whole directory but want one file back)
+!generated/important_manual_override.py
+```
+
 ## Dependencies
 
 - **express**: Web server framework
