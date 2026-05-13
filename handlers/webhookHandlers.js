@@ -1,7 +1,6 @@
 import githubService from '../services/githubService.js';
 import platformSyncService from '../services/platformSyncService.js';
 import { getLanguageValidator } from '../services/languageValidator.js';
-import { sendLanguageValidationNotification } from '../services/notificationService.js';
 import Logger from '../utils/logger.js';
 
 export async function handleInstallationEvent(payload, { deliveryId } = {}) {
@@ -27,29 +26,72 @@ export async function handleInstallationEvent(payload, { deliveryId } = {}) {
       summary.results.map((r) => [r.repositoryId, r])
     );
 
-    const supportedRepos = repositories.filter((repo) => {
-      const row = validationByRepoId.get(String(repo.id));
-      return row?.isSupported;
-    });
-
-    if (supportedRepos.length > 0) {
+    if (repositories.length > 0) {
       await platformSyncService.syncRepositories({
         installationId: payload.installation.id,
-        repositories: supportedRepos,
+        repositories: repositories,
         deliveryId: deliveryId || payload.delivery_id,
         userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id,
-        validationByRepoId,
+        validationByRepoId
       });
       Logger.success(
-        `Synced ${supportedRepos.length} supported repo(s) to platform (${summary.unsupported} skipped by language check).`
+        `Synced ${repositories.length} repo(s) to platform.`
       );
     } else {
-      Logger.warning('No repositories passed language validation; nothing sent to platform sync queue.');
+      Logger.warning('No repositories to sync; nothing sent to platform sync queue.');
     }
 
-    await sendLanguageValidationNotification(String(payload.installation.id), summary, { validator });
+    // await sendLanguageValidationNotification(String(payload.installation.id), summary, { validator });
   } catch (error) {
     Logger.error('Error in installation handler:', error);
+    throw error;
+  }
+}
+
+export async function handleInstallationRepositoriesEvent(payload, { deliveryId } = {}) {
+  Logger.info('Processing installation_repositories event');
+  
+  try {
+    const repositoriesAdded = payload.repositories_added || [];
+    const repositoriesRemoved = payload.repositories_removed || [];
+
+    if (repositoriesAdded.length === 0 && repositoriesRemoved.length === 0) {
+      Logger.info('No repositories added or removed in installation_repositories payload; skipping sync');
+      return;
+    }
+
+    let validationByRepoId = new Map();
+    if (repositoriesAdded.length > 0) {
+      Logger.success(`App added to ${repositoriesAdded.length} new repositories by: ${payload.sender?.login}`);
+
+      const octokit = await githubService.getOctokit(payload.installation.id);
+      const validator = getLanguageValidator();
+      const summary = await validator.validateRepositories(octokit, repositoriesAdded);
+
+      validationByRepoId = new Map(
+        summary.results.map((r) => [r.repositoryId, r])
+      );
+    }
+
+    if (repositoriesRemoved.length > 0) {
+      Logger.info(`App removed from ${repositoriesRemoved.length} repositories.`);
+    }
+
+    const removedRepositoryIds = repositoriesRemoved.map(r => String(r.id || ''));
+
+    await platformSyncService.syncRepositories({
+      installationId: payload.installation.id,
+      repositories: repositoriesAdded,
+      removedRepositoryIds: removedRepositoryIds,
+      deliveryId: deliveryId || payload.delivery_id,
+      userId: payload.installation?.account?.id || payload.sender?.id || payload.installation?.target_id,
+      validationByRepoId
+    });
+    Logger.success(
+      `Synced ${repositoriesAdded.length} added and ${repositoriesRemoved.length} removed repo(s) to platform.`
+    );
+  } catch (error) {
+    Logger.error('Error in installation_repositories handler:', error);
     throw error;
   }
 }

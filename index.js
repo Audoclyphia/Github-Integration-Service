@@ -7,6 +7,7 @@ import { initializeConsumers } from './handlers/queueHandlers.js';
 import { 
   handlePushEvent, 
   handleInstallationEvent,
+  handleInstallationRepositoriesEvent,
   handlePullRequestEvent,
   handlePullRequestReviewEvent,
   handleIssueCommentEvent
@@ -60,6 +61,9 @@ app.post('/webhook', middlewares, async (req, res) => {
         break;
       case 'installation':
         await handleInstallationEvent(req.body, { deliveryId });
+        break;
+      case 'installation_repositories':
+        await handleInstallationRepositoriesEvent(req.body, { deliveryId });
         break;
       case 'pull_request':
         await handlePullRequestEvent(req.body);

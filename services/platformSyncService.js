@@ -12,30 +12,21 @@ const { PlatformSyncRequest } = documentation;
 
 class PlatformSyncService {
   toSyncRepository(repo, installationId, validation = null) {
-    const base = {
+    const languagePercentages = {};
+    if (validation && validation.detectedLanguages) {
+      for (const dl of validation.detectedLanguages) {
+        if (dl && dl.language) {
+          languagePercentages[dl.language] = Number(dl.percentage) || 0;
+        }
+      }
+    }
+
+    return {
       repositoryId: repo.node_id ? String(repo.node_id) : String(repo.id || ''),
       installationId: String(installationId),
       githubRepoId: String(repo.id || ''),
       fullName: repo.full_name,
       defaultBranch: repo.default_branch || 'main',
-    };
-
-    if (!validation) {
-      return base;
-    }
-
-    const languagePercentages = {};
-    for (const dl of validation.detectedLanguages || []) {
-      if (dl && dl.language) {
-        languagePercentages[dl.language] = Number(dl.percentage) || 0;
-      }
-    }
-
-    return {
-      ...base,
-      languageValidated: Boolean(validation.isSupported),
-      validatedLanguages: [...(validation.supportedLanguages || [])],
-      unsupportedLanguages: [...(validation.unsupportedLanguages || [])],
       languagePercentages,
     };
   }
@@ -54,7 +45,7 @@ class PlatformSyncService {
     return `installation:${installationId}:${digest}`;
   }
 
-  async syncRepositories({ installationId, repositories, deliveryId, userId, validationByRepoId }) {
+  async syncRepositories({ installationId, repositories, deliveryId, userId, validationByRepoId, removedRepositoryIds = [] }) {
     const validationMap =
       validationByRepoId instanceof Map
         ? validationByRepoId
@@ -70,7 +61,7 @@ class PlatformSyncService {
       })
       .filter((repo) => repo.fullName && repo.githubRepoId);
 
-    if (normalizedRepositories.length === 0) {
+    if (normalizedRepositories.length === 0 && removedRepositoryIds.length === 0) {
       Logger.warning('No valid repositories to sync; skipping platform sync call');
       return { success: true, skipped: true };
     }
@@ -85,8 +76,11 @@ class PlatformSyncService {
       installationId: String(installationId),
       deliveryId: deliveryId || '',
       userId: userId ? String(userId) : '',
-      repositories: normalizedRepositories
+      repositories: normalizedRepositories,
+      removedRepositoryIds: removedRepositoryIds
     });
+
+    Logger.info(`[PlatformSync] Sending payload for installation ${installationId} with ${normalizedRepositories.length} added and ${removedRepositoryIds.length} removed repos.`);
 
     const encoded = PlatformSyncRequest.encode(payload).finish();
 
@@ -98,7 +92,7 @@ class PlatformSyncService {
       }
     });
 
-    Logger.success(`Published ${normalizedRepositories.length} repositories to platform sync queue`);
+    Logger.success(`Published ${normalizedRepositories.length} added and ${removedRepositoryIds.length} removed repositories to platform sync queue`);
     return { success: true };
   }
 }
