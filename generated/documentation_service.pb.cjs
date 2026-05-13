@@ -8190,6 +8190,7 @@ $root.documentation = (function() {
          * @property {string|null} [language] Node language
          * @property {string|null} [codeSnippet] Node codeSnippet
          * @property {documentation.ISemanticSummary|null} [semanticSummary] Node semanticSummary
+         * @property {string|null} [metadata] Node metadata
          */
 
         /**
@@ -8279,6 +8280,14 @@ $root.documentation = (function() {
          */
         Node.prototype.semanticSummary = null;
 
+        /**
+         * Node metadata.
+         * @member {string|null|undefined} metadata
+         * @memberof documentation.Node
+         * @instance
+         */
+        Node.prototype.metadata = null;
+
         // OneOf field names bound to virtual getters and setters
         var $oneOfFields;
 
@@ -8297,6 +8306,12 @@ $root.documentation = (function() {
         // Virtual OneOf for proto3 optional field
         Object.defineProperty(Node.prototype, "_semanticSummary", {
             get: $util.oneOfGetter($oneOfFields = ["semanticSummary"]),
+            set: $util.oneOfSetter($oneOfFields)
+        });
+
+        // Virtual OneOf for proto3 optional field
+        Object.defineProperty(Node.prototype, "_metadata", {
+            get: $util.oneOfGetter($oneOfFields = ["metadata"]),
             set: $util.oneOfSetter($oneOfFields)
         });
 
@@ -8342,6 +8357,8 @@ $root.documentation = (function() {
                 writer.uint32(/* id 8, wireType 2 =*/66).string(message.codeSnippet);
             if (message.semanticSummary != null && Object.hasOwnProperty.call(message, "semanticSummary"))
                 $root.documentation.SemanticSummary.encode(message.semanticSummary, writer.uint32(/* id 9, wireType 2 =*/74).fork()).ldelim();
+            if (message.metadata != null && Object.hasOwnProperty.call(message, "metadata"))
+                writer.uint32(/* id 10, wireType 2 =*/82).string(message.metadata);
             return writer;
         };
 
@@ -8412,6 +8429,10 @@ $root.documentation = (function() {
                     }
                 case 9: {
                         message.semanticSummary = $root.documentation.SemanticSummary.decode(reader, reader.uint32());
+                        break;
+                    }
+                case 10: {
+                        message.metadata = reader.string();
                         break;
                     }
                 default:
@@ -8497,6 +8518,11 @@ $root.documentation = (function() {
                         return "semanticSummary." + error;
                 }
             }
+            if (message.metadata != null && message.hasOwnProperty("metadata")) {
+                properties._metadata = 1;
+                if (!$util.isString(message.metadata))
+                    return "metadata: string expected";
+            }
             return null;
         };
 
@@ -8571,6 +8597,8 @@ $root.documentation = (function() {
                     throw TypeError(".documentation.Node.semanticSummary: object expected");
                 message.semanticSummary = $root.documentation.SemanticSummary.fromObject(object.semanticSummary);
             }
+            if (object.metadata != null)
+                message.metadata = String(object.metadata);
             return message;
         };
 
@@ -8621,6 +8649,11 @@ $root.documentation = (function() {
                 object.semanticSummary = $root.documentation.SemanticSummary.toObject(message.semanticSummary, options);
                 if (options.oneofs)
                     object._semanticSummary = "semanticSummary";
+            }
+            if (message.metadata != null && message.hasOwnProperty("metadata")) {
+                object.metadata = message.metadata;
+                if (options.oneofs)
+                    object._metadata = "metadata";
             }
             return object;
         };
