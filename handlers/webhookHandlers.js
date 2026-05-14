@@ -1,6 +1,7 @@
 import githubService from '../services/githubService.js';
 import platformSyncService from '../services/platformSyncService.js';
 import { getLanguageValidator } from '../services/languageValidator.js';
+import { documentationService } from '../services/documentationServices/index.js';
 import Logger from '../utils/logger.js';
 
 export async function handleInstallationEvent(payload, { deliveryId } = {}) {
