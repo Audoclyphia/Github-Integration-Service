@@ -116,6 +116,81 @@ class GitHubService {
     }
   }
 
+  async getPullRequestDocumentationFiles(octokit, payload) {
+    const owner = payload.repository.owner.login;
+    const repo = payload.repository.name;
+    const prNumber = payload.pull_request.number;
+    const ref =
+      payload.pull_request.merge_commit_sha ||
+      payload.pull_request.base?.sha ||
+      payload.repository.default_branch;
+
+    const docFilePatterns = [
+      /^README\.(md|txt|rst)$/i,
+      /^CHANGELOG\.(md|txt|rst)$/i,
+      /\.md$/i,
+      /\.rst$/i,
+      /\.txt$/i,
+      /\.mdx$/i
+    ];
+
+    const fileContents = {};
+
+    try {
+      const files = [];
+      let page = 1;
+
+      while (true) {
+        const { data } = await octokit.rest.pulls.listFiles({
+          owner,
+          repo,
+          pull_number: prNumber,
+          per_page: 100,
+          page
+        });
+
+        if (!data || data.length === 0) {
+          break;
+        }
+
+        files.push(...data);
+        page += 1;
+      }
+
+      const docFileCandidates = files.filter(
+        (file) =>
+          file.status !== 'removed' &&
+          docFilePatterns.some((pattern) => pattern.test(file.filename))
+      );
+
+      const fetchTasks = docFileCandidates.map((file) => async () => {
+        try {
+          const { data: contentData } = await octokit.rest.repos.getContent({
+            owner,
+            repo,
+            path: file.filename,
+            ref
+          });
+
+          fileContents[file.filename] = Buffer.from(contentData.content, 'base64').toString('utf8');
+        } catch (error) {
+          Logger.warning(`Could not read PR doc file ${file.filename}`);
+        }
+      });
+
+      const concurrencyLimit = 10;
+      for (let i = 0; i < fetchTasks.length; i += concurrencyLimit) {
+        const batch = fetchTasks.slice(i, i + concurrencyLimit);
+        await Promise.all(batch.map((task) => task()));
+      }
+
+      return fileContents;
+    } catch (error) {
+      Logger.error('Error getting PR doc files:', error);
+      return {};
+    }
+  }
+
   async getOctokit(installationId) {
     const { token } = await this.auth({
       type: 'installation',

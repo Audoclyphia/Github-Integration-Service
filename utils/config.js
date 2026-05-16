@@ -10,6 +10,9 @@ export const config = {
   
   rabbitMQUrl: process.env.CLOUDAMQP_URL || 'amqp://localhost',
 
+  supabaseUrl: process.env.SUPABASE_URL,
+  supabaseKey: process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_KEY,
+
   platformBackendUrl: (process.env.PLATFORM_BACKEND_URL || 'http://localhost:3000').replace(/\/$/, ''),
   internalServiceToken: process.env.INTERNAL_SERVICE_TOKEN || '',
   languageSupportHelpUrl: process.env.LANGUAGE_SUPPORT_HELP_URL || '',

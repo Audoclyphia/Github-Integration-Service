@@ -80,6 +80,8 @@ class SupabaseService {
           return null;
         }
 
+        Logger.info("Inserting Document: ", doc.path)
+
         return {
           repository_id: repositoryId,
           doc_type: doc.docType,
@@ -99,6 +101,7 @@ class SupabaseService {
     if (rows.length === 0) {
       return;
     }
+    
 
     const { error } = await client.from('generated_documents').upsert(rows, {
       onConflict: 'repository_id, doc_type, output_format, file_path'

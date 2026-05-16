@@ -10,6 +10,7 @@
 
 import githubService from '../githubService.js';
 import mqService from '../mqService.js';
+import supabaseService from '../supabaseService.js';
 import Logger from '../../utils/logger.js';
 
 // Import sub-services
@@ -274,6 +275,35 @@ class DocumentationService {
     Logger.processing(`Preparing reparse data for ${repoFullName}`);
 
     try {
+      // 1. Fetch doc files to save to DB
+      const docFiles = await this.githubService.getPullRequestDocumentationFiles(
+        octokit,
+        payload
+      );
+
+      if (docFiles && Object.keys(docFiles).length > 0) {
+        const documentsToInsert = Object.entries(docFiles).map(([filename, content]) => {
+          let docType = 'OTHER';
+          const lowerName = filename.toLowerCase();
+          if (lowerName.includes('readme')) docType = 'README';
+          else if (lowerName.includes('changelog')) docType = 'CHANGELOG';
+          else if (lowerName.includes('api')) docType = 'API';
+
+          return {
+            repositoryFullName: repoFullName,
+            docType: docType,
+            outputFormat: filename.split('.').pop().toLowerCase(),
+            path: filename,
+            commitSha: payload.pull_request.merge_commit_sha || payload.pull_request.head.sha,
+            content: content
+          };
+        });
+
+        await supabaseService.insertDocumentationFiles(documentsToInsert);
+        Logger.success(`Inserted ${documentsToInsert.length} documentation files for ${repoFullName}`);
+      }
+
+      // 2. Fetch code files for reparsing
       const codeFiles = await this.githubService.getPullRequestCodeFiles(
         octokit,
         payload
