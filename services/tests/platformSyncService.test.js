@@ -77,7 +77,7 @@ describe('PlatformSyncService', () => {
           'x-internal-service': 'audoc-github-service'
         })
       });
-      expect(Logger.success).toHaveBeenCalledWith(expect.stringContaining('Published 1 repositories'));
+      expect(Logger.success).toHaveBeenCalledWith(expect.stringContaining('Published 1 added and 0 removed repositories'));
     });
 
     it('should generate idempotency key based on hash when deliveryId is missing', async () => {

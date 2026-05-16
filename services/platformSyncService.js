@@ -95,6 +95,43 @@ class PlatformSyncService {
     Logger.success(`Published ${normalizedRepositories.length} added and ${removedRepositoryIds.length} removed repositories to platform sync queue`);
     return { success: true };
   }
+
+  /**
+   * Notify the platform backend that a GitHub App installation was fully deleted.
+   * The backend will delete all repositories and the installation record from the DB.
+   *
+   * @param {{ installationId: string|number, deliveryId?: string, userId?: string|number }} params
+   */
+  async deleteInstallation({ installationId, deliveryId, userId }) {
+    const idempotencyKey = deliveryId
+      ? `github-delivery:${deliveryId}`
+      : `installation-deleted:${installationId}:${Date.now()}`;
+
+    const payload = PlatformSyncRequest.create({
+      installationId: String(installationId),
+      deliveryId: deliveryId || '',
+      userId: userId ? String(userId) : '',
+      repositories: [],
+      removedRepositoryIds: [],
+      installationDeleted: true,
+    });
+
+    Logger.info(`[PlatformSync] Sending installation_deleted for installation ${installationId}.`);
+
+    const encoded = PlatformSyncRequest.encode(payload).finish();
+
+    await mqService.publishTaskWithRetry(config.queues.platformSync, encoded, {
+      contentType: 'application/x-protobuf',
+      headers: {
+        'x-idempotency-key': idempotencyKey,
+        'x-internal-service': 'audoc-github-service',
+        'x-event-action': 'installation.deleted',
+      }
+    });
+
+    Logger.success(`Published installation_deleted event for installation ${installationId}`);
+    return { success: true };
+  }
 }
 
 const platformSyncService = new PlatformSyncService();
