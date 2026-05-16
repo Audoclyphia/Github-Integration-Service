@@ -7,6 +7,22 @@ import Logger from '../utils/logger.js';
 export async function handleInstallationEvent(payload, { deliveryId } = {}) {
   Logger.info('Processing installation event');
   
+  if (payload.action === 'deleted') {
+    Logger.info(`App uninstalled from: ${payload.installation.account.login} (installation ${payload.installation.id})`);
+    try {
+      await platformSyncService.deleteInstallation({
+        installationId: payload.installation.id,
+        deliveryId: deliveryId || payload.delivery_id,
+        userId: payload.installation?.account?.id || payload.sender?.id,
+      });
+      Logger.success(`Queued installation cleanup for installation ${payload.installation.id}`);
+    } catch (error) {
+      Logger.error('Error queuing installation deletion:', error);
+      throw error;
+    }
+    return;
+  }
+
   if (payload.action !== 'created') return;
   
   Logger.success(`App installed by: ${payload.installation.account.login}`);
