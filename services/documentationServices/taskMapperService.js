@@ -140,7 +140,7 @@ class TaskMapperService {
    */
   createInstallation(installationId) {
     return Installation.create({
-      id: String(installationId)
+      id: installationId ? String(installationId) : ''
     });
   }
 
@@ -371,16 +371,21 @@ class TaskMapperService {
   buildUpdateTask({ payload, commitData, currentReadmeFiles }) {
     // Metadata (higher priority for updates)
     const { metadata, taskId, correlationId } = this.createTaskMetadata(
-      'update', 
-      payload.repository.id, 
+      'update',
+      payload.repository?.id || '',
       7
     );
+
+    // Track the base commit this task is responding to
+    metadata.labels = {
+      base_sha: payload.after || payload.commits?.[0]?.sha || ''
+    };
 
     // Build task data object
     const taskData = {
       metadata,
-      repository: this.createRepository(payload.repository),
-      installation: this.createInstallation(payload.installation.id)
+      repository: this.createRepository(payload.repository || {}),
+      installation: this.createInstallation(payload.installation?.id || '')
     };
 
     // Commits

@@ -245,6 +245,11 @@ class DocumentationService {
 
       // 9. Record cooldown timestamp
       this.#regenCooldowns.set(cooldownKey, Date.now());
+      
+      // Prune entry after cooldown period to prevent memory leak
+      setTimeout(() => {
+        this.#regenCooldowns.delete(cooldownKey);
+      }, DocumentationService.REGEN_COOLDOWN_MS);
 
       // 10. Return tracking info
       return {
@@ -288,6 +293,7 @@ class DocumentationService {
           if (lowerName.includes('readme')) docType = 'README';
           else if (lowerName.includes('changelog')) docType = 'CHANGELOG';
           else if (lowerName.includes('api')) docType = 'API';
+          else if (lowerName.endsWith('.mmd') || lowerName.endsWith('.svg') || lowerName.includes('diagram')) docType = 'DIAGRAM';
 
           return {
             repositoryFullName: repoFullName,

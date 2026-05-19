@@ -103,12 +103,41 @@ class SupabaseService {
     }
     
 
-    const { error } = await client.from('generated_documents').upsert(rows, {
-      onConflict: 'repository_id, doc_type, output_format, file_path'
-    });
+    for (const row of rows) {
+      let query = client.from('generated_documents').select('id')
+        .eq('repository_id', row.repository_id)
+        .eq('doc_type', row.doc_type)
+        .eq('output_format', row.output_format);
+        
+      if (row.file_path) {
+        query = query.eq('file_path', row.file_path);
+      } else {
+        query = query.is('file_path', null);
+      }
+      
+      const { data: existing, error: selectError } = await query.maybeSingle();
 
-    if (error) {
-      Logger.error('Failed to insert generated documents:', error);
+      if (selectError && selectError.code !== 'PGRST116') {
+        Logger.error(`Failed to check existing document ${row.file_path}:`, selectError);
+        continue;
+      }
+
+      if (existing) {
+        const { error: updateError } = await client.from('generated_documents')
+          .update(row)
+          .eq('id', existing.id);
+          
+        if (updateError) {
+          Logger.error(`Failed to update generated document ${row.file_path}:`, updateError);
+        }
+      } else {
+        const { error: insertError } = await client.from('generated_documents')
+          .insert(row);
+          
+        if (insertError) {
+          Logger.error(`Failed to insert generated document ${row.file_path}:`, insertError);
+        }
+      }
     }
   }
 }

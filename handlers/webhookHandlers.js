@@ -131,6 +131,21 @@ export async function handlePushEvent(payload) {
     return;
   }
   
+  // Prevent infinite loops by skipping pushes where ALL commits are from our app
+  const commits = payload.commits || [];
+  if (commits.length > 0) {
+    const isAppGeneratedPush = commits.every(commit => 
+      (commit.author && (commit.author.name === 'audoclyphia[bot]' || commit.author.username === 'audoclyphia[bot]')) ||
+      (commit.committer && (commit.committer.name === 'audoclyphia[bot]' || commit.committer.username === 'audoclyphia[bot]')) ||
+      commit.message.includes('docs: auto-generate')
+    );
+    
+    if (isAppGeneratedPush) {
+      Logger.info('Skipping push containing only app-generated commits (prevents infinite loop)');
+      return;
+    }
+  }
+  
   try {
     const octokit = await githubService.getOctokit(payload.installation.id);
     await documentationService.updateDocumentation(octokit, payload);

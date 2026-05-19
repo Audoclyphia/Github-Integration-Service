@@ -382,66 +382,114 @@ class ResultHandlerService {
       return;
     }
 
-    try {
-      Logger.info(`Task Result: ${taskResult}`);
-      // Get authenticated Octokit instance
-      Logger.info("Before octokit!");
-      const octokit = await this.githubService.getOctokit(installationId);
-      Logger.info("After octokit!");
+    let attempts = 0;
+    const maxCommitsRetries = 3;
 
-      // Convert protobuf files to GitHub format
-      Logger.info("Before githubfiles");
-      const githubFiles = this.convertFilesToGitHubFormat(files);
-      Logger.info("After githubfiles");
-      // Get commit message
-      const commitMessage = taskResult.commitMessage || DEFAULT_COMMIT_MESSAGE;
+    while (attempts < maxCommitsRetries) {
+      try {
+        Logger.info(`Task Result: ${taskResult}`);
+        // Get authenticated Octokit instance
+        Logger.info("Before octokit!");
+        const octokit = await this.githubService.getOctokit(installationId);
+        Logger.info("After octokit!");
 
-      // Determine default branch - fetch from GitHub if not in TaskResult
-      let defaultBranch = repository.defaultBranch;
-      if (!defaultBranch) {
-        Logger.info(`Fetching default branch from GitHub for ${repoFullName}`);
+        // Convert protobuf files to GitHub format
+        Logger.info("Before githubfiles");
+        const githubFiles = this.convertFilesToGitHubFormat(files);
+        Logger.info("After githubfiles");
+        // Get commit message
+        const commitMessage = taskResult.commitMessage || DEFAULT_COMMIT_MESSAGE;
+
+        // Determine default branch - fetch from GitHub if not in TaskResult
+        let defaultBranch = repository.defaultBranch;
+        if (!defaultBranch) {
+          Logger.info(`Fetching default branch from GitHub for ${repoFullName}`);
+          try {
+            const { data: repoData } = await octokit.rest.repos.get({
+              owner: repository.owner,
+              repo: repository.name
+            });
+            defaultBranch = repoData.default_branch;
+            Logger.info(`Fetched default branch: ${defaultBranch}`);
+          } catch (fetchError) {
+            Logger.error(`Failed to fetch default branch for ${repoFullName}:`, fetchError.message);
+            throw new Error(`Cannot determine default branch for ${repoFullName}`);
+          }
+        }
+        Logger.info("Line 414");
+        // Stale update prevention
+        // If an existing PR exists, check if it's already based on a newer commit
+        // We fetch it here before potentially overwriting.
+        let isStale = false;
         try {
-          const { data: repoData } = await octokit.rest.repos.get({
+          const { data: existingPRs } = await octokit.rest.pulls.list({
             owner: repository.owner,
-            repo: repository.name
+            repo: repository.name,
+            head: `${repository.owner}:audoclyphia/docs`,
+            state: 'open'
           });
-          defaultBranch = repoData.default_branch;
-          Logger.info(`Fetched default branch: ${defaultBranch}`);
-        } catch (fetchError) {
-          Logger.error(`Failed to fetch default branch for ${repoFullName}:`, fetchError.message);
-          throw new Error(`Cannot determine default branch for ${repoFullName}`);
+
+          if (existingPRs.length > 0) {
+            const existingPR = existingPRs[0];
+            const prBody = existingPR.body || '';
+            const baseShaMatch = prBody.match(/\*\*Base Commit:\*\* `([0-9a-f]+)`/i);
+            const existingBaseSha = baseShaMatch ? baseShaMatch[1] : null;
+            
+            const currentBaseSha = taskResult.originalTask?.updateTask?.metadata?.labels?.base_sha;
+            
+            // If the PR already has a base SHA, and it's different from our current one,
+            // it means another push has already updated this PR.
+            if (existingBaseSha && currentBaseSha && existingBaseSha !== currentBaseSha) {
+              Logger.warning(`Task ${taskResult.taskId} is stale (Base: ${currentBaseSha}) vs PR #${existingPR.number} (Base: ${existingBaseSha}). Skipping update.`);
+              isStale = true;
+            }
+          }
+        } catch (prError) {
+          Logger.warning('Failed to check for existing PRs, proceeding anyway:', prError.message);
         }
+
+        if (isStale) return { status: 'skipped', reason: 'stale_task' };
+
+        // Build PR description with file list and task info
+        const prBody = this.buildPullRequestBody(taskResult, githubFiles);
+        Logger.info("Line 417");
+        // Commit to docs branch and create PR
+        const result = await this.githubService.commitDocumentationFiles(
+          octokit,
+          {
+            owner: repository.owner,
+            name: repository.name,
+            full_name: repoFullName,
+            default_branch: defaultBranch
+          },
+          githubFiles,
+          commitMessage,
+          {
+            targetBranch: 'audoclyphia/docs',
+            pullRequestTitle: `📚 Audoclyphia: Documentation Update for ${repository.name}`,
+            pullRequestBody: prBody
+          }
+        );
+
+        Logger.success(`Successfully committed ${githubFiles.length} files to branch '${result.branchName}'`);
+        Logger.success(`Pull Request #${result.pullRequestNumber}: ${result.pullRequestUrl}`);
+
+        return result;
+
+      } catch (error) {
+        attempts++;
+        const isConflict = error.status === 422 || (error.message && error.message.includes('422'));
+        
+        if (isConflict && attempts < maxCommitsRetries) {
+          const backoff = Math.pow(2, attempts) * 1000;
+          Logger.warning(`Race condition detected for ${repoFullName} (attempt ${attempts}). Retrying in ${backoff}ms...`);
+          await new Promise(resolve => setTimeout(resolve, backoff));
+          continue;
+        }
+
+        Logger.error(`Failed to finalize documentation for ${repoFullName} after ${attempts} attempts:`, error);
+        throw error;
       }
-      Logger.info("Line 414");
-      // Build PR description with file list and task info
-      const prBody = this.buildPullRequestBody(taskResult, githubFiles);
-      Logger.info("Line 417");
-      // Commit to docs branch and create PR
-      const result = await this.githubService.commitDocumentationFiles(
-        octokit,
-        {
-          owner: repository.owner,
-          name: repository.name,
-          full_name: repoFullName,
-          default_branch: defaultBranch
-        },
-        githubFiles,
-        commitMessage,
-        {
-          targetBranch: 'audoclyphia/docs',
-          pullRequestTitle: `📚 Audoclyphia: Documentation Update for ${repository.name}`,
-          pullRequestBody: prBody
-        }
-      );
-
-      Logger.success(`Successfully committed ${githubFiles.length} files to branch '${result.branchName}'`);
-      Logger.success(`Pull Request #${result.pullRequestNumber}: ${result.pullRequestUrl}`);
-
-      return result;
-
-    } catch (error) {
-      Logger.error(`Failed to finalize documentation for ${repoFullName}:`, error);
-      throw error;
     }
   }
 
@@ -486,6 +534,13 @@ class ResultHandlerService {
     
     // Footer
     body += '---\n\n';
+    
+    // Include base commit for stale check
+    const baseSha = taskResult.originalTask?.updateTask?.metadata?.labels?.base_sha;
+    if (baseSha) {
+      body += `**Base Commit:** \`${baseSha}\`\n`;
+    }
+    
     body += `**Task ID:** \`${taskId}\`\n\n`;
     body += '_Generated by [Autodoclyphia](https://github.com/apps/autodoclyphia) 🤖_\n\n';
     body += '> 💡 **Tip:** Review the changes and merge when ready. ';
