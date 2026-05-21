@@ -11,6 +11,13 @@ export const HARDCODED_DEFAULT_LANGUAGES = Object.freeze([
   'python',
 ]);
 
+/** @type {readonly string[]} */
+export const NON_BLOCKING_LANGUAGES = Object.freeze([
+  'css', 'html', 'scss', 'sass', 'less', 
+  'xml', 'json', 'yaml', 'yml', 'dockerfile', 
+  'makefile', 'shell', 'markdown', 'text'
+]);
+
 const GITHUB_NAME_ALIASES = {
   'c++': 'cpp',
   cpp: 'cpp',
@@ -83,15 +90,22 @@ export function validateLanguageStats(repositoryId, fullName, detectedLanguages,
 
   const supportedLanguages = [];
   const unsupportedLanguages = [];
+  const nonBlockingLanguages = [];
+
   for (const { language, percentage } of withWeight) {
     if (isSupportedFn(language)) {
       supportedLanguages.push(language);
     } else {
-      unsupportedLanguages.push(language);
+      const slug = githubNameToSlug(language);
+      if (NON_BLOCKING_LANGUAGES.includes(slug)) {
+        nonBlockingLanguages.push(language);
+      } else {
+        unsupportedLanguages.push(language);
+      }
     }
   }
 
-  const isSupported = unsupportedLanguages.length === 0;
+  const isSupported = unsupportedLanguages.length === 0 && supportedLanguages.length > 0;
 
   return {
     repositoryId,
@@ -100,6 +114,7 @@ export function validateLanguageStats(repositoryId, fullName, detectedLanguages,
     detectedLanguages: [...(detectedLanguages || [])],
     unsupportedLanguages,
     supportedLanguages,
+    nonBlockingLanguages,
   };
 }
 
@@ -230,6 +245,7 @@ export class LanguageValidator {
       detectedLanguages: [],
       unsupportedLanguages: [],
       supportedLanguages: [],
+      nonBlockingLanguages: [],
       error: lastError ? String(lastError.message || lastError) : 'GitHub API error',
     };
   }
@@ -276,6 +292,7 @@ export class LanguageValidator {
       detectedLanguages: (result.detectedLanguages || []).map((l) => l.language),
       validationResult: result.isSupported ? 'supported' : 'unsupported',
       unsupportedLanguages: result.unsupportedLanguages,
+      nonBlockingLanguages: result.nonBlockingLanguages,
       timestamp: new Date().toISOString(),
     });
   }

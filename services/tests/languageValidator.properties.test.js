@@ -1,6 +1,11 @@
 import { jest } from '@jest/globals';
 import fc from 'fast-check';
-import { LanguageValidator, validateLanguageStats } from '../languageValidator.js';
+import { 
+  LanguageValidator, 
+  validateLanguageStats, 
+  NON_BLOCKING_LANGUAGES, 
+  githubNameToSlug 
+} from '../languageValidator.js';
 import { buildLanguageValidationNotification } from '../notificationService.js';
 
 jest.unstable_mockModule('../../utils/config.js', () => ({
@@ -50,8 +55,13 @@ describe('language-support-check properties', () => {
             if (weighted.length === 0) {
               expect(res.isSupported).toBe(false);
             } else {
-              const anyUnsup = weighted.some((l) => !validator.isLanguageSupported(l.language));
-              expect(res.isSupported).toBe(!anyUnsup);
+              const hasSupported = weighted.some((l) => validator.isLanguageSupported(l.language));
+              const anyStrictlyUnsup = weighted.some((l) => {
+                if (validator.isLanguageSupported(l.language)) return false;
+                if (NON_BLOCKING_LANGUAGES.includes(githubNameToSlug(l.language))) return false;
+                return true;
+              });
+              expect(res.isSupported).toBe(!anyStrictlyUnsup && hasSupported);
             }
           }
           expect(supported + unsupported).toBe(repos.length);
