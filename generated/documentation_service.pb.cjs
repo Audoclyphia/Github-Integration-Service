@@ -3724,6 +3724,10 @@ $root.documentation = (function() {
      * @property {number} RESTRUCTURED_TEXT=2 RESTRUCTURED_TEXT value
      * @property {number} HTML=3 HTML value
      * @property {number} PDF=4 PDF value
+     * @property {number} MERMAID=5 MERMAID value
+     * @property {number} PLANTUML=6 PLANTUML value
+     * @property {number} YAML=7 YAML value
+     * @property {number} CODE=8 CODE value
      */
     documentation.OutputFormat = (function() {
         var valuesById = {}, values = Object.create(valuesById);
@@ -3732,6 +3736,10 @@ $root.documentation = (function() {
         values[valuesById[2] = "RESTRUCTURED_TEXT"] = 2;
         values[valuesById[3] = "HTML"] = 3;
         values[valuesById[4] = "PDF"] = 4;
+        values[valuesById[5] = "MERMAID"] = 5;
+        values[valuesById[6] = "PLANTUML"] = 6;
+        values[valuesById[7] = "YAML"] = 7;
+        values[valuesById[8] = "CODE"] = 8;
         return values;
     })();
 
@@ -3741,27 +3749,17 @@ $root.documentation = (function() {
      * @enum {number}
      * @property {number} README=0 README value
      * @property {number} API_REFERENCE=1 API_REFERENCE value
-     * @property {number} ARCHITECTURE=2 ARCHITECTURE value
-     * @property {number} GETTING_STARTED=3 GETTING_STARTED value
-     * @property {number} CONTRIBUTING_GUIDE=4 CONTRIBUTING_GUIDE value
-     * @property {number} CODE_OF_CONDUCT=5 CODE_OF_CONDUCT value
-     * @property {number} CHANGELOG=6 CHANGELOG value
-     * @property {number} DEPLOYMENT_GUIDE=7 DEPLOYMENT_GUIDE value
-     * @property {number} TROUBLESHOOTING=8 TROUBLESHOOTING value
-     * @property {number} FAQ=9 FAQ value
+     * @property {number} DIAGRAM=2 DIAGRAM value
+     * @property {number} CHANGELOG=3 CHANGELOG value
+     * @property {number} CODE_FILE=4 CODE_FILE value
      */
     documentation.DocumentationType = (function() {
         var valuesById = {}, values = Object.create(valuesById);
         values[valuesById[0] = "README"] = 0;
         values[valuesById[1] = "API_REFERENCE"] = 1;
-        values[valuesById[2] = "ARCHITECTURE"] = 2;
-        values[valuesById[3] = "GETTING_STARTED"] = 3;
-        values[valuesById[4] = "CONTRIBUTING_GUIDE"] = 4;
-        values[valuesById[5] = "CODE_OF_CONDUCT"] = 5;
-        values[valuesById[6] = "CHANGELOG"] = 6;
-        values[valuesById[7] = "DEPLOYMENT_GUIDE"] = 7;
-        values[valuesById[8] = "TROUBLESHOOTING"] = 8;
-        values[valuesById[9] = "FAQ"] = 9;
+        values[valuesById[2] = "DIAGRAM"] = 2;
+        values[valuesById[3] = "CHANGELOG"] = 3;
+        values[valuesById[4] = "CODE_FILE"] = 4;
         return values;
     })();
 
@@ -7012,6 +7010,10 @@ $root.documentation = (function() {
                 case 2:
                 case 3:
                 case 4:
+                case 5:
+                case 6:
+                case 7:
+                case 8:
                     break;
                 }
             if (message.docType != null && message.hasOwnProperty("docType"))
@@ -7023,11 +7025,6 @@ $root.documentation = (function() {
                 case 2:
                 case 3:
                 case 4:
-                case 5:
-                case 6:
-                case 7:
-                case 8:
-                case 9:
                     break;
                 }
             if (message.isMainReadme != null && message.hasOwnProperty("isMainReadme"))
@@ -7107,6 +7104,22 @@ $root.documentation = (function() {
             case 4:
                 message.format = 4;
                 break;
+            case "MERMAID":
+            case 5:
+                message.format = 5;
+                break;
+            case "PLANTUML":
+            case 6:
+                message.format = 6;
+                break;
+            case "YAML":
+            case 7:
+                message.format = 7;
+                break;
+            case "CODE":
+            case 8:
+                message.format = 8;
+                break;
             }
             switch (object.docType) {
             default:
@@ -7123,37 +7136,17 @@ $root.documentation = (function() {
             case 1:
                 message.docType = 1;
                 break;
-            case "ARCHITECTURE":
+            case "DIAGRAM":
             case 2:
                 message.docType = 2;
                 break;
-            case "GETTING_STARTED":
+            case "CHANGELOG":
             case 3:
                 message.docType = 3;
                 break;
-            case "CONTRIBUTING_GUIDE":
+            case "CODE_FILE":
             case 4:
                 message.docType = 4;
-                break;
-            case "CODE_OF_CONDUCT":
-            case 5:
-                message.docType = 5;
-                break;
-            case "CHANGELOG":
-            case 6:
-                message.docType = 6;
-                break;
-            case "DEPLOYMENT_GUIDE":
-            case 7:
-                message.docType = 7;
-                break;
-            case "TROUBLESHOOTING":
-            case 8:
-                message.docType = 8;
-                break;
-            case "FAQ":
-            case 9:
-                message.docType = 9;
                 break;
             }
             if (object.isMainReadme != null)
