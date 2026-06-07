@@ -132,7 +132,8 @@ class GitHubService {
       /\.rst$/i,
       /\.txt$/i,
       /\.mdx$/i,
-      /\.mmd$/i
+      /\.mmd$/i,
+      /\.yaml$/i
     ];
 
     const fileContents = {};

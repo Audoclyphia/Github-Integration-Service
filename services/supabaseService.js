@@ -28,6 +28,31 @@ class SupabaseService {
     return this.client;
   }
 
+  /**
+   * Look up a repository row by its GitHub-level numeric ID.
+   * @param {number|string} githubRepoId - The `repository.id` from a webhook payload.
+   * @returns {Promise<{ id: string, project_id: string|null, full_name: string } | null>}
+   */
+  async getRepositoryByGithubId(githubRepoId) {
+    const client = this.getClient();
+    if (!client) {
+      return null;
+    }
+
+    const { data, error } = await client
+      .from('repositories')
+      .select('id, project_id, full_name')
+      .eq('github_repo_id', githubRepoId)
+      .maybeSingle();
+
+    if (error) {
+      Logger.error(`Failed to look up repository by github_repo_id ${githubRepoId}:`, error);
+      return null;
+    }
+
+    return data || null;
+  }
+
   async insertDocumentationFiles(documents) {
     const client = this.getClient();
     if (!client) {

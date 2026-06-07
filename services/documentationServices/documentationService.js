@@ -292,7 +292,7 @@ class DocumentationService {
           const lowerName = filename.toLowerCase();
           if (lowerName.includes('readme')) docType = 'README';
           else if (lowerName.includes('changelog')) docType = 'CHANGELOG';
-          else if (lowerName.includes('api')) docType = 'API';
+          else if (lowerName.includes('api') && (lowerName.endsWith(".yaml") || lowerName.endsWith(".json"))) docType = 'API';
           else if (lowerName.endsWith('.mmd') || lowerName.endsWith('.svg') || lowerName.includes('diagram')) docType = 'DIAGRAM';
 
           return {

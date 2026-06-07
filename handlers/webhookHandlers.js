@@ -2,6 +2,7 @@ import githubService from '../services/githubService.js';
 import platformSyncService from '../services/platformSyncService.js';
 import { getLanguageValidator } from '../services/languageValidator.js';
 import { documentationService } from '../services/documentationServices/index.js';
+import supabaseService from '../services/supabaseService.js';
 import Logger from '../utils/logger.js';
 
 export async function handleInstallationEvent(payload, { deliveryId } = {}) {
@@ -145,6 +146,13 @@ export async function handlePushEvent(payload) {
       return;
     }
   }
+
+  // Skip repos that are not linked to a project
+  const repoRecord = await supabaseService.getRepositoryByGithubId(payload.repository.id);
+  if (!repoRecord || !repoRecord.project_id) {
+    Logger.info(`Skipping push event for ${payload.repository.full_name}: repository has no associated project`);
+    return;
+  }
   
   try {
     const octokit = await githubService.getOctokit(payload.installation.id);
@@ -166,6 +174,13 @@ export async function handlePullRequestEvent(payload) {
   
   // Only handle our audoclyphia PRs
   if (!headBranch.startsWith('audoclyphia/')) {
+    return;
+  }
+
+  // Skip repos that are not linked to a project
+  const repoRecord = await supabaseService.getRepositoryByGithubId(payload.repository.id);
+  if (!repoRecord || !repoRecord.project_id) {
+    Logger.info(`Skipping PR event for ${repoFullName}: repository has no associated project`);
     return;
   }
   
@@ -235,6 +250,13 @@ export async function handlePullRequestReviewEvent(payload) {
   
   // Only handle our audoclyphia PRs
   if (!headBranch.startsWith('audoclyphia/')) {
+    return;
+  }
+
+  // Skip repos that are not linked to a project
+  const repoRecord = await supabaseService.getRepositoryByGithubId(payload.repository.id);
+  if (!repoRecord || !repoRecord.project_id) {
+    Logger.info(`Skipping PR review event for ${payload.repository.full_name}: repository has no associated project`);
     return;
   }
   
