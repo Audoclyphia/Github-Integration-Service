@@ -56,10 +56,14 @@ function verifySignature(payload, signature) {
       .update(payload)
       .digest('hex');
   
-  return crypto.timingSafeEqual(
-    Buffer.from(signature), 
-    Buffer.from(expectedSignature)
-  );
+  const signatureBuffer = Buffer.from(signature);
+  const expectedSignatureBuffer = Buffer.from(expectedSignature);
+  
+  if (signatureBuffer.length !== expectedSignatureBuffer.length) {
+    return false;
+  }
+  
+  return crypto.timingSafeEqual(signatureBuffer, expectedSignatureBuffer);
 }
 
 export var verifyRequest = (req, res, next) => {

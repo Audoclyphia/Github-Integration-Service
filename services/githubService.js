@@ -287,7 +287,7 @@ class GitHubService {
       const keyFiles = {};
       const sampleFiles = {};
       const packageInfo = {};
-      const MAX_SAMPLE_FILES = 200; // Limit total sample files to prevent memory issues
+      const MAX_SAMPLE_FILES = Math.max(200, filteredTree.length*0.8); // Limit total sample files to prevent memory issues
       let sampleFileCount = 0;
       
       const fetchTasks = [];

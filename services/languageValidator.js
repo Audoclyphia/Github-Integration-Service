@@ -45,12 +45,18 @@ export function githubNameToSlug(name) {
  */
 export function githubLanguagesToStats(data) {
   const entries = Object.entries(data || {});
-  const total = entries.reduce((sum, [, bytes]) => sum + Number(bytes || 0), 0);
+  const total = entries.reduce((sum, [, bytes]) => {
+    const num = Number(bytes || 0);
+    return sum + (isNaN(num) ? 0 : num);
+  }, 0);
   if (total <= 0) return [];
-  return entries.map(([language, bytes]) => ({
-    language,
-    percentage: (Number(bytes || 0) / total) * 100,
-  }));
+  return entries.map(([language, bytes]) => {
+    const num = Number(bytes || 0);
+    return {
+      language,
+      percentage: ((isNaN(num) ? 0 : num) / total) * 100,
+    };
+  });
 }
 
 function sleep(ms) {
@@ -197,6 +203,19 @@ export class LanguageValidator {
     const fullName = repo.full_name || '';
     const owner = fullName.includes('/') ? fullName.split('/')[0] : '';
     const name = fullName.includes('/') ? fullName.split('/')[1] : fullName;
+
+    if (!owner || !name) {
+      return {
+        repositoryId,
+        fullName,
+        isSupported: false,
+        detectedLanguages: [],
+        unsupportedLanguages: [],
+        supportedLanguages: [],
+        nonBlockingLanguages: [],
+        error: 'Invalid repository name',
+      };
+    }
 
     let lastError;
     let delay = this.retryConfig.initialDelayMs;

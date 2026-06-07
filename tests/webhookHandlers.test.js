@@ -17,6 +17,14 @@ jest.unstable_mockModule('../services/languageValidator.js', () => ({
 	getLanguageValidator: jest.fn(),
 }));
 
+jest.unstable_mockModule('../services/documentationServices/index.js', () => ({
+	documentationService: {
+		updateDocumentation: jest.fn(),
+		reparseDocumentationAfterMerge: jest.fn(),
+		retryGenerationFromPR: jest.fn(),
+	}
+}));
+
 jest.unstable_mockModule('../utils/logger.js', () => ({
 	default: {
 		info: jest.fn(),
@@ -34,7 +42,15 @@ jest.unstable_mockModule('../utils/config.js', () => ({
 	}
 }));
 
-const { handleInstallationEvent } = await import('../handlers/webhookHandlers.js');
+const {
+	handleInstallationEvent,
+	handleInstallationRepositoriesEvent,
+	handlePushEvent,
+	handlePullRequestEvent,
+	handlePullRequestReviewEvent,
+	handleIssueCommentEvent
+} = await import('../handlers/webhookHandlers.js');
+
 const platformSyncService = (await import('../services/platformSyncService.js')).default;
 const githubService = (await import('../services/githubService.js')).default;
 const { getLanguageValidator } = await import('../services/languageValidator.js');

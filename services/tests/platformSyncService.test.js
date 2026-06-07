@@ -1,4 +1,9 @@
 import { jest } from '@jest/globals';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const protobuf = require('../../generated/documentation_service.pb.cjs');
+const { PlatformSyncRequest } = protobuf.documentation;
 
 // Mocks must be defined before dynamic imports in ESM tests
 jest.unstable_mockModule('../../utils/logger.js', () => ({
@@ -92,6 +97,39 @@ describe('PlatformSyncService', () => {
       expect(mqService.publishTaskWithRetry).toHaveBeenCalledTimes(1);
       const headers = mqService.publishTaskWithRetry.mock.calls[0][2].headers;
       expect(headers['x-idempotency-key']).toMatch(/^installation:inst-hash:[a-f0-9]{24}$/);
+    });
+  });
+
+  describe('deleteInstallation', () => {
+    it('should create a PlatformSyncRequest with installationDeleted: true and empty repos', async () => {
+      mqService.publishTaskWithRetry.mockResolvedValueOnce(true);
+
+      const installationId = 12345;
+      const deliveryId = 'del-123';
+      const userId = 67890;
+
+      await platformSyncService.deleteInstallation({ installationId, deliveryId, userId });
+
+      expect(mqService.publishTaskWithRetry).toHaveBeenCalledTimes(1);
+      const [queue, payload] = mqService.publishTaskWithRetry.mock.calls[0];
+      
+      expect(queue).toBe(config.queues.platformSync);
+      
+      const decoded = PlatformSyncRequest.decode(payload);
+      expect(decoded.installationId).toBe('12345');
+      expect(decoded.installationDeleted).toBe(true);
+      expect(decoded.repositories).toHaveLength(0);
+      expect(decoded.userId).toBe('67890');
+    });
+
+    it('should handle errors when publishing to MQ fails', async () => {
+      mqService.publishTaskWithRetry.mockRejectedValueOnce(new Error('MQ Error'));
+
+      await expect(platformSyncService.deleteInstallation({
+        installationId: 123,
+        deliveryId: 'd',
+        userId: 456
+      })).rejects.toThrow('MQ Error');
     });
   });
 });

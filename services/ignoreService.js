@@ -1,4 +1,5 @@
 import ignore from 'ignore';
+import path from 'path';
 import Logger from '../utils/logger.js';
 
 /**
@@ -97,6 +98,35 @@ function parseIgnoreContent(rawContent) {
 }
 
 /**
+ * Normalizes a file path to POSIX format, removing leading slash
+ * and trailing slash (for consistency).
+ *
+ * @param {string} filePath
+ * @returns {string}
+ */
+function normalizePathForIgnore(filePath) {
+  if (!filePath) return '';
+
+  // Convert Windows backslashes to POSIX forward slashes
+  let normalized = filePath.replace(/\\/g, '/');
+
+  // Collapse redundant segments (//, ./, ../) using POSIX rules
+  normalized = path.posix.normalize(normalized);
+
+  // Strip leading slash to make path relative for `ignore`
+  if (normalized.startsWith('/')) {
+    normalized = normalized.slice(1);
+  }
+
+  // Remove trailing slash for consistency (but keep single dot/empty)
+  if (normalized.endsWith('/') && normalized.length > 1) {
+    normalized = normalized.slice(0, -1);
+  }
+
+  return normalized;
+}
+
+/**
  * High-level helper used by githubService.
  * Fetches the ignore file (if any), compiles it with defaults,
  * and returns a function that accepts a file path string and
@@ -117,12 +147,12 @@ export async function createIgnoreMatcher(octokit, owner, repo, ref) {
 
   /**
    * Returns true if the path is ignored (should be excluded).
-   * The `ignore` package requires paths to be relative (no leading slash).
+   * Checks both the normalized path and the path with a trailing slash to match directories.
    */
   return function isIgnored(filePath) {
-    // Normalise: strip any leading slash
-    const normalised = filePath.startsWith('/') ? filePath.slice(1) : filePath;
-    return ig.ignores(normalised);
+    const normalised = normalizePathForIgnore(filePath);
+    if (!normalised) return false;
+    return ig.ignores(normalised) || ig.ignores(normalised + '/');
   };
 }
 
@@ -136,8 +166,10 @@ export async function createIgnoreMatcher(octokit, owner, repo, ref) {
  */
 export function createIgnoreMatcherSync(rawContent) {
   const ig = parseIgnoreContent(rawContent);
-  return (filePath) => {
-    const normalised = filePath.startsWith('/') ? filePath.slice(1) : filePath;
-    return ig.ignores(normalised);
+
+  return function isIgnored(filePath) {
+    const normalised = normalizePathForIgnore(filePath);
+    if (!normalised) return false;
+    return ig.ignores(normalised) || ig.ignores(normalised + '/');
   };
 }
