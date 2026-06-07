@@ -14,6 +14,7 @@ describe('DocumentationService', () => {
   let mockGithubService;
   let mockTaskMapper;
   let mockTaskPublisher;
+  let mockSupabaseService;
 
   beforeEach(() => {
     // 1. Create mock versions of the dependencies
@@ -34,6 +35,10 @@ describe('DocumentationService', () => {
     };
 
     const mockResultHandler = { setGithubService: jest.fn(), setMqService: jest.fn() };
+    mockSupabaseService = {
+      acquireCooldown: jest.fn().mockResolvedValue(true),
+      insertDocumentationFiles: jest.fn().mockResolvedValue()
+    };
 
     // 2. Inject mocks into the service
     documentationService = new DocumentationService({
@@ -41,6 +46,7 @@ describe('DocumentationService', () => {
       taskMapper: mockTaskMapper,
       taskPublisher: mockTaskPublisher,
       resultHandler: mockResultHandler,
+      supabaseService: mockSupabaseService,
       mqService: {} // Dummy MQ service
     });
   });
@@ -326,15 +332,60 @@ describe('DocumentationService', () => {
       mockTaskMapper.wrapTask.mockReturnValue({ wrapped: true });
       mockTaskPublisher.publishFeedbackTask.mockResolvedValue();
 
+      mockSupabaseService.acquireCooldown
+        .mockResolvedValueOnce(true)
+        .mockResolvedValueOnce(false);
+
       // First call — should publish
       const result1 = await documentationService.retryGenerationFromPR(mockOctokit, mockPayload);
       expect(result1).toEqual({ taskId: 'task-dd', correlationId: 'corr-dd' });
       expect(mockTaskPublisher.publishFeedbackTask).toHaveBeenCalledTimes(1);
+      expect(mockSupabaseService.acquireCooldown).toHaveBeenNthCalledWith(1, 'owner/repo#7', 30000);
 
       // Second call within cooldown — should be skipped
       const result2 = await documentationService.retryGenerationFromPR(mockOctokit, mockPayload);
       expect(result2).toBeUndefined();
       expect(mockTaskPublisher.publishFeedbackTask).toHaveBeenCalledTimes(1); // still 1
+      expect(mockSupabaseService.acquireCooldown).toHaveBeenNthCalledWith(2, 'owner/repo#7', 30000);
+    });
+
+    describe('cooldown behavior', () => {
+      it('should allow regeneration when no cooldown exists', async () => {
+        mockSupabaseService.acquireCooldown.mockResolvedValue(true);
+        mockTaskMapper.buildFeedbackTask.mockReturnValue({ task: {}, taskId: 'task-1', correlationId: 'corr-1' });
+        mockTaskMapper.wrapTask.mockReturnValue({ wrapped: true });
+        mockTaskPublisher.publishFeedbackTask.mockResolvedValue();
+
+        const result = await documentationService.retryGenerationFromPR(mockOctokit, mockPayload);
+        expect(result).toEqual({ taskId: 'task-1', correlationId: 'corr-1' });
+        expect(mockTaskPublisher.publishFeedbackTask).toHaveBeenCalledTimes(1);
+      });
+
+      it('should skip regeneration when cooldown is active', async () => {
+        mockSupabaseService.acquireCooldown.mockResolvedValue(false);
+
+        const result = await documentationService.retryGenerationFromPR(mockOctokit, mockPayload);
+        expect(result).toBeUndefined();
+        expect(mockTaskPublisher.publishFeedbackTask).not.toHaveBeenCalled();
+      });
+
+      it('should allow regeneration again after cooldown expiration', async () => {
+        mockTaskMapper.buildFeedbackTask.mockReturnValue({ task: {}, taskId: 'task-2', correlationId: 'corr-2' });
+        mockTaskMapper.wrapTask.mockReturnValue({ wrapped: true });
+        mockTaskPublisher.publishFeedbackTask.mockResolvedValue();
+
+        // First call fails to acquire cooldown (simulating active cooldown)
+        mockSupabaseService.acquireCooldown.mockResolvedValueOnce(false);
+        const result1 = await documentationService.retryGenerationFromPR(mockOctokit, mockPayload);
+        expect(result1).toBeUndefined();
+        expect(mockTaskPublisher.publishFeedbackTask).not.toHaveBeenCalled();
+
+        // Second call succeeds (simulating cooldown expired and successfully acquired)
+        mockSupabaseService.acquireCooldown.mockResolvedValueOnce(true);
+        const result2 = await documentationService.retryGenerationFromPR(mockOctokit, mockPayload);
+        expect(result2).toEqual({ taskId: 'task-2', correlationId: 'corr-2' });
+        expect(mockTaskPublisher.publishFeedbackTask).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

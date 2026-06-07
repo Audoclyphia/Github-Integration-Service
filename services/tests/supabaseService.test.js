@@ -8,6 +8,8 @@ const mockQueryBuilder = {
   maybeSingle: jest.fn().mockResolvedValue({ data: null, error: null }),
   update: jest.fn().mockReturnThis(),
   insert: jest.fn().mockResolvedValue({ error: null }),
+  delete: jest.fn().mockReturnThis(),
+  lt: jest.fn().mockReturnThis(),
   error: null,
   data: null
 };
@@ -57,6 +59,8 @@ describe('SupabaseService', () => {
     mockQueryBuilder.maybeSingle.mockResolvedValue({ data: null, error: null });
     mockQueryBuilder.update.mockReturnThis();
     mockQueryBuilder.insert.mockResolvedValue({ error: null });
+    mockQueryBuilder.delete.mockReturnThis();
+    mockQueryBuilder.lt.mockReturnThis();
   });
 
   describe('getClient', () => {
@@ -170,6 +174,63 @@ describe('SupabaseService', () => {
 
       expect(mockQueryBuilder.is).toHaveBeenCalledWith('file_path', null);
       expect(mockQueryBuilder.insert).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('acquireCooldown', () => {
+    const prKey = 'owner/repo#42';
+    const cooldownMs = 30000;
+
+    it('should return true if Supabase client is not available', async () => {
+      config.supabaseUrl = null;
+      const result = await supabaseService.acquireCooldown(prKey, cooldownMs);
+      expect(result).toBe(true);
+      expect(Logger.warning).toHaveBeenCalledWith(
+        expect.stringContaining('Supabase client not available')
+      );
+    });
+
+    it('should delete expired cooldown and insert new cooldown, returning true', async () => {
+      mockQueryBuilder.insert.mockResolvedValueOnce({ error: null });
+
+      const result = await supabaseService.acquireCooldown(prKey, cooldownMs);
+
+      expect(result).toBe(true);
+      expect(mockClient.from).toHaveBeenCalledWith('pr_regeneration_cooldowns');
+      expect(mockQueryBuilder.delete).toHaveBeenCalledTimes(1);
+      expect(mockQueryBuilder.eq).toHaveBeenCalledWith('pr_key', prKey);
+      expect(mockQueryBuilder.lt).toHaveBeenCalledWith('expires_at', expect.any(String));
+      expect(mockQueryBuilder.insert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          pr_key: prKey,
+          expires_at: expect.any(String)
+        })
+      );
+    });
+
+    it('should return false if insert fails with unique violation error code 23505', async () => {
+      mockQueryBuilder.insert.mockResolvedValueOnce({
+        error: { code: '23505', message: 'duplicate key value violates unique constraint' }
+      });
+
+      const result = await supabaseService.acquireCooldown(prKey, cooldownMs);
+
+      expect(result).toBe(false);
+      expect(mockQueryBuilder.insert).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return false and log error if delete or insert fails with other errors', async () => {
+      mockQueryBuilder.insert.mockResolvedValueOnce({
+        error: { code: 'OTHER_ERR', message: 'something went wrong' }
+      });
+
+      const result = await supabaseService.acquireCooldown(prKey, cooldownMs);
+
+      expect(result).toBe(false);
+      expect(Logger.error).toHaveBeenCalledWith(
+        expect.stringContaining('Failed to insert cooldown'),
+        expect.any(Object)
+      );
     });
   });
 });
