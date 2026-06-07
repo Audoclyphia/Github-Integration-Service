@@ -184,6 +184,22 @@ export async function handlePullRequestEvent(payload) {
       if (payload.pull_request.merged) {
         Logger.success(`Audoclyphia PR #${prNumber} was merged! 🎉`);
         await documentationService.reparseDocumentationAfterMerge(octokit, payload);
+
+        // Delete the docs branch after merge so the user's repo stays clean.
+        // We always use the exact head branch from the PR payload rather than
+        // a hardcoded name, which future-proofs against branch renames.
+        try {
+          await octokit.rest.git.deleteRef({
+            owner: payload.repository.owner.login,
+            repo: payload.repository.name,
+            ref: `heads/${headBranch}`
+          });
+          Logger.success(`Deleted merged docs branch '${headBranch}'`);
+        } catch (deleteError) {
+          // Branch already deleted by GitHub's auto-delete setting, or permissions
+          // issue. Either way it's non-critical — log and continue.
+          Logger.warning(`Could not delete branch '${headBranch}' after merge: ${deleteError.message}`);
+        }
       } else {
         // Check if the PR received any comments or reviews before being closed
         const hasFeedback = payload.pull_request.comments > 0 || payload.pull_request.review_comments > 0;

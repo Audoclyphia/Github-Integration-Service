@@ -389,14 +389,10 @@ class ResultHandlerService {
       try {
         Logger.info(`Task Result: ${taskResult}`);
         // Get authenticated Octokit instance
-        Logger.info("Before octokit!");
         const octokit = await this.githubService.getOctokit(installationId);
-        Logger.info("After octokit!");
 
         // Convert protobuf files to GitHub format
-        Logger.info("Before githubfiles");
         const githubFiles = this.convertFilesToGitHubFormat(files);
-        Logger.info("After githubfiles");
         // Get commit message
         const commitMessage = taskResult.commitMessage || DEFAULT_COMMIT_MESSAGE;
 
@@ -416,7 +412,7 @@ class ResultHandlerService {
             throw new Error(`Cannot determine default branch for ${repoFullName}`);
           }
         }
-        Logger.info("Line 414");
+
         // Stale update prevention
         // If an existing PR exists, check if it's already based on a newer commit
         // We fetch it here before potentially overwriting.
@@ -452,8 +448,16 @@ class ResultHandlerService {
 
         // Build PR description with file list and task info
         const prBody = this.buildPullRequestBody(taskResult, githubFiles);
-        Logger.info("Line 417");
-        // Commit to docs branch and create PR
+
+        // Commit to docs branch and create PR.
+        // A single shared branch (audoclyphia/docs) is intentional:
+        //  - One open PR per repo avoids branch proliferation.
+        //  - Retry safety: commitDocumentationFiles force-resets the branch
+        //    to baseSha before writing, so each retry starts from a clean state.
+        //  - Concurrent-write safety: the final updateRef (step 8 in
+        //    commitDocumentationFiles) has NO force flag, so a 422 is returned
+        //    if another task already moved the branch. The isConflict retry
+        //    loop above catches and re-attempts from the top.
         const result = await this.githubService.commitDocumentationFiles(
           octokit,
           {
