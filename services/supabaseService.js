@@ -165,6 +165,61 @@ class SupabaseService {
       }
     }
   }
+
+  /**
+   * Attempts to acquire a cooldown lock for a PR.
+   * If a cooldown is already active, returns false.
+   * If no cooldown is active, sets the cooldown and returns true.
+   * @param {string} prKey - The PR key (e.g. "owner/repo#prNumber")
+   * @param {number} cooldownMs - Cooldown duration in milliseconds
+   * @returns {Promise<boolean>} - True if acquired, false if already in cooldown
+   */
+  async acquireCooldown(prKey, cooldownMs) {
+    const client = this.getClient();
+    if (!client) {
+      Logger.warning(`Supabase client not available, skipping cooldown check for ${prKey}`);
+      return true;
+    }
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + cooldownMs);
+
+    try {
+      // 1. Delete any expired cooldown for this PR key
+      const { error: deleteError } = await client
+        .from('pr_regeneration_cooldowns')
+        .delete()
+        .eq('pr_key', prKey)
+        .lt('expires_at', now.toISOString());
+
+      if (deleteError) {
+        Logger.error(`Failed to delete expired cooldown for ${prKey}:`, deleteError);
+      }
+
+      // 2. Try to insert the new cooldown
+      const { error: insertError } = await client
+        .from('pr_regeneration_cooldowns')
+        .insert({
+          pr_key: prKey,
+          expires_at: expiresAt.toISOString()
+        });
+
+      if (insertError) {
+        // Postgrest Error Code 23505 is unique_violation, meaning an active cooldown exists
+        if (insertError.code === '23505') {
+          return false;
+        }
+        Logger.error(`Failed to insert cooldown for ${prKey}:`, insertError);
+        return false;
+      }
+
+      return true;
+    } catch (err) {
+      Logger.error(`Error managing cooldown for ${prKey}:`, err);
+      return false;
+    }
+  }
 }
 
 export default new SupabaseService();
+

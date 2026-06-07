@@ -24,9 +24,6 @@ import resultHandlerService from './resultHandlerService.js';
 
 class DocumentationService {
 
-  /** @type {Map<string, number>} PR key → timestamp of last queued regeneration */
-  #regenCooldowns = new Map();
-
   /** Cooldown window in ms — skip duplicate regenerations within this period */
   static REGEN_COOLDOWN_MS = 30_000;
 
@@ -34,6 +31,7 @@ class DocumentationService {
     // Allow dependency injection for testing
     this.githubService = dependencies.githubService || githubService;
     this.mqService = dependencies.mqService || mqService;
+    this.supabaseService = dependencies.supabaseService || supabaseService;
     this.taskMapper = dependencies.taskMapper || taskMapperService;
     this.taskPublisher = dependencies.taskPublisher || taskPublisherService;
     this.resultHandler = dependencies.resultHandler || resultHandlerService;
@@ -160,8 +158,8 @@ class DocumentationService {
     
     // --- Dedup / rate-limit ------------------------------------------------
     const cooldownKey = `${repoFullName}#${prNumber}`;
-    const lastQueued = this.#regenCooldowns.get(cooldownKey);
-    if (lastQueued && Date.now() - lastQueued < DocumentationService.REGEN_COOLDOWN_MS) {
+    const acquired = await this.supabaseService.acquireCooldown(cooldownKey, DocumentationService.REGEN_COOLDOWN_MS);
+    if (!acquired) {
       Logger.info(`Skipping duplicate regeneration for PR #${prNumber} (cooldown active)`);
       return;
     }
@@ -243,13 +241,7 @@ class DocumentationService {
         taskId
       });
 
-      // 9. Record cooldown timestamp
-      this.#regenCooldowns.set(cooldownKey, Date.now());
-      
-      // Prune entry after cooldown period to prevent memory leak
-      setTimeout(() => {
-        this.#regenCooldowns.delete(cooldownKey);
-      }, DocumentationService.REGEN_COOLDOWN_MS);
+      // Cooldown timestamp recorded in Supabase at the start of the method
 
       // 10. Return tracking info
       return {
@@ -305,7 +297,7 @@ class DocumentationService {
           };
         });
 
-        await supabaseService.insertDocumentationFiles(documentsToInsert);
+        await this.supabaseService.insertDocumentationFiles(documentsToInsert);
         Logger.success(`Inserted ${documentsToInsert.length} documentation files for ${repoFullName}`);
       }
 

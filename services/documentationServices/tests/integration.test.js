@@ -98,6 +98,7 @@ describe('Integration: Feedback/Regeneration Workflow', () => {
   let documentationService;
   let mockMqService;
   let capturedPublishes;
+  let mockSupabaseService;
 
   beforeEach(() => {
     capturedPublishes = [];
@@ -117,13 +118,18 @@ describe('Integration: Feedback/Regeneration Workflow', () => {
     taskPublisher.setMqService(mockMqService);
 
     const mockResultHandler = { setGithubService: jest.fn(), setMqService: jest.fn() };
+    mockSupabaseService = {
+      acquireCooldown: jest.fn().mockResolvedValue(true),
+      insertDocumentationFiles: jest.fn().mockResolvedValue()
+    };
 
     documentationService = new DocumentationService({
       githubService: { getRepositoryData: jest.fn(), getCommitDetails: jest.fn(), getCurrentReadmeFiles: jest.fn() },
       mqService: mockMqService,
       taskMapper,
       taskPublisher,
-      resultHandler: mockResultHandler
+      resultHandler: mockResultHandler,
+      supabaseService: mockSupabaseService
     });
   });
 
@@ -443,6 +449,10 @@ describe('Integration: Feedback/Regeneration Workflow', () => {
         ]
       });
       const payload = createPRPayload();
+
+      mockSupabaseService.acquireCooldown
+        .mockResolvedValueOnce(true)
+        .mockResolvedValueOnce(false);
 
       // First call — should publish
       const result1 = await documentationService.retryGenerationFromPR(mockOctokit, payload);
