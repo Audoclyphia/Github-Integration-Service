@@ -563,11 +563,28 @@ class ResultHandlerService {
    * @returns {Array} GitHub-formatted file objects
    */
   convertFilesToGitHubFormat(files) {
-    return files.map(file => ({
-      path: file.path,
-      content: file.content,
-      encoding: 'utf-8'
-    }));
+    return files.map(file => {
+      let cleanPath = file.path || '';
+      
+      if (cleanPath.includes('#FILE:')) {
+        cleanPath = cleanPath.split('#FILE:').pop();
+      } else if (cleanPath.startsWith('repo://')) {
+        const parts = cleanPath.replace('repo://', '').split('/');
+        if (parts.length > 2) {
+          cleanPath = parts.slice(2).join('/');
+        } else {
+          cleanPath = cleanPath.replace('repo://', '');
+        }
+      }
+      
+      cleanPath = cleanPath.replace(/^\/+/, '');
+
+      return {
+        path: cleanPath,
+        content: file.content,
+        encoding: 'utf-8'
+      };
+    });
   }
 
   /**
