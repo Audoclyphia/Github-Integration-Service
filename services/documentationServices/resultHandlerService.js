@@ -510,7 +510,7 @@ class ResultHandlerService {
     let body = '## 📚 Automated Documentation Update\n\n';
     body += 'This PR contains automatically generated/updated documentation.\n\n';
     
-    // Files changed
+    // Files changed (use the cleaned paths that are actually being committed)
     body += '### 📁 Files Changed\n\n';
     files.forEach(file => {
       body += `- \`${file.path}\`\n`;
@@ -563,11 +563,30 @@ class ResultHandlerService {
    * @returns {Array} GitHub-formatted file objects
    */
   convertFilesToGitHubFormat(files) {
-    return files.map(file => ({
-      path: file.path,
-      content: file.content,
-      encoding: 'utf-8'
-    }));
+    return files.map(file => {
+      // Sanitize the file path to remove any URI schemes or fragments
+      // Example: "repo://owner/repo/path/file.py#FILE:file.py" -> "path/file.py"
+      let cleanPath = file.path;
+      
+      // Remove URI scheme (repo://) if present
+      if (cleanPath.includes('://')) {
+        const uriMatch = cleanPath.match(/^[a-z]+:\/\/[^\/]+\/[^\/]+\/(.+)$/);
+        if (uriMatch) {
+          cleanPath = uriMatch[1];
+        }
+      }
+      
+      // Remove fragment (#FILE:...) if present
+      if (cleanPath.includes('#')) {
+        cleanPath = cleanPath.split('#')[0];
+      }
+      
+      return {
+        path: cleanPath,
+        content: file.content,
+        encoding: 'utf-8'
+      };
+    });
   }
 
   /**

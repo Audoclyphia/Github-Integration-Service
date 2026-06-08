@@ -189,6 +189,37 @@ describe('ResultHandlerService - convertFilesToGitHubFormat', () => {
     expect(result[1]).toEqual({ path: 'docs/api.md', content: '## API', encoding: 'utf-8' });
   });
 
+  it('sanitizes paths with URI scheme (repo://)', () => {
+    const files = [
+      { path: 'repo://Marcelino-10/test/test2.py#FILE:test2.py', content: 'print("hello")' },
+      { path: 'repo://owner/repo/src/main.js#FILE:main.js', content: 'console.log("hi")' },
+    ];
+    const result = handler.convertFilesToGitHubFormat(files);
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ path: 'test2.py', content: 'print("hello")', encoding: 'utf-8' });
+    expect(result[1]).toEqual({ path: 'src/main.js', content: 'console.log("hi")', encoding: 'utf-8' });
+  });
+
+  it('removes fragment identifiers from paths', () => {
+    const files = [
+      { path: 'README.md#section', content: '# Hello' },
+      { path: 'docs/api.md#fragment', content: '## API' },
+    ];
+    const result = handler.convertFilesToGitHubFormat(files);
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ path: 'README.md', content: '# Hello', encoding: 'utf-8' });
+    expect(result[1]).toEqual({ path: 'docs/api.md', content: '## API', encoding: 'utf-8' });
+  });
+
+  it('handles paths with both URI scheme and fragment', () => {
+    const files = [
+      { path: 'repo://owner/repo/CHANGELOG.md#FILE:CHANGELOG.md', content: '# Changelog' },
+    ];
+    const result = handler.convertFilesToGitHubFormat(files);
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({ path: 'CHANGELOG.md', content: '# Changelog', encoding: 'utf-8' });
+  });
+
   it('returns empty array for empty input', () => {
     expect(handler.convertFilesToGitHubFormat([])).toEqual([]);
   });
