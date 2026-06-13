@@ -26,7 +26,7 @@ class PlatformSyncService {
       installationId: String(installationId),
       githubRepoId: String(repo.id || ''),
       fullName: repo.full_name,
-      defaultBranch: repo.default_branch || 'main',
+      defaultBranch: repo.default_branch,
       languagePercentages,
     };
   }

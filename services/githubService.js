@@ -15,6 +15,43 @@ class GitHubService {
     });
   }
 
+  /**
+   * Helper method to retry operations with exponential backoff
+   * @param {Function} operation - Async operation to retry
+   * @param {Object} options - Retry options
+   * @param {number} options.maxRetries - Maximum number of retries (default: 3)
+   * @param {number} options.initialDelayMs - Initial delay in ms (default: 1000)
+   * @param {string} options.operationName - Name of operation for logging (default: "operation")
+   * @returns {Promise<any>} - Result of the operation
+   */
+  async retryWithBackoff(operation, { maxRetries = 3, initialDelayMs = 1000, operationName = 'operation' } = {}) {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        return await operation();
+      } catch (error) {
+        // Check if it's a transient network error
+        const isTransientError = 
+          error.message?.includes('timeout') ||
+          error.message?.includes('ETIMEDOUT') ||
+          error.message?.includes('ECONNRESET') ||
+          error.message?.includes('fetch failed') ||
+          error.message?.includes('Connect Timeout') ||
+          error.code === 'ETIMEDOUT' ||
+          error.code === 'ECONNRESET' ||
+          error.status >= 500;
+
+        if (!isTransientError || attempt === maxRetries) {
+          throw error; // Not retryable or max retries reached
+        }
+
+        const delayMs = initialDelayMs * Math.pow(2, attempt); // Exponential backoff
+        Logger.warning(`${operationName} failed (attempt ${attempt + 1}/${maxRetries + 1}), retrying in ${delayMs}ms...`);
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+    }
+  }
+
+
   async getPullRequestCodeFiles(octokit, payload, options = {}) {
     const owner = payload.repository.owner.login;
     const repo = payload.repository.name;
@@ -194,16 +231,24 @@ class GitHubService {
   }
 
   async getOctokit(installationId) {
-    const { token } = await this.auth({
-      type: 'installation',
-      installationId: installationId,
-    });
-    return new Octokit({ 
-      auth: token,
-      request: {
-        timeout: 30000, // Increase timeout to 30 seconds
-        retries: 3      // Add retry attempts
-      }
+    return this.retryWithBackoff(async () => {
+      const { token } = await this.auth({
+        type: 'installation',
+        installationId: installationId,
+      });
+      return new Octokit({ 
+        auth: token,
+        request: {
+          timeout: 30000, // Increase timeout to 30 seconds
+          retries: 3      // Add retry attempts
+        },
+        // Use newer API version to eliminate deprecation warnings
+        version: '2022-11-28'
+      });
+    }, {
+      maxRetries: 3,
+      initialDelayMs: 1000,
+      operationName: 'GitHub authentication'
     });
   }
 
@@ -229,7 +274,7 @@ class GitHubService {
       const { data: tree } = await octokit.rest.git.getTree({
         owner,
         repo: repoName,
-        tree_sha: repo.default_branch,
+        tree_sha: `heads/${repo.default_branch}`,
         recursive: true
       });
 
@@ -288,7 +333,14 @@ class GitHubService {
       const keyFiles = {};
       const sampleFiles = {};
       const packageInfo = {};
-      const MAX_SAMPLE_FILES = Math.max(200, filteredTree.length*0.8); // Limit total sample files to prevent memory issues
+      
+      // Size tracking to prevent exceeding RabbitMQ's 8MB message limit
+      // Use 6MB as safe limit to account for protobuf serialization overhead
+      const MAX_TOTAL_SIZE_BYTES = 6 * 1024 * 1024; 
+      let totalContentSize = 0;
+      
+      // Limit sample files to prevent excessive fetching
+      const MAX_SAMPLE_FILES = 100;
       let sampleFileCount = 0;
       
       const fetchTasks = [];
@@ -307,16 +359,24 @@ class GitHubService {
                 repo: repoName,
                 path: item.path
               });
-              keyFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
+              const content = Buffer.from(fileData.content, 'base64').toString('utf8');
+              
+              // Check size after fetching to ensure accuracy
+              if (totalContentSize + content.length < MAX_TOTAL_SIZE_BYTES) {
+                keyFiles[item.path] = content;
+                totalContentSize += content.length;
+              } else {
+                Logger.warning(`Skipping key file ${item.path} due to size limit (${totalContentSize}/${MAX_TOTAL_SIZE_BYTES} bytes)`);
+              }
             } catch (error) {
               Logger.error(`Error fetching key file ${item.path}:`, error);
             }
           });
         } else if (isSampleFile) {
+          // Stop if we've hit the count limit
           if (sampleFileCount >= MAX_SAMPLE_FILES) {
             continue;
           }
-          sampleFileCount++;
           
           fetchTasks.push(async () => {
             try {
@@ -325,7 +385,16 @@ class GitHubService {
                 repo: repoName,
                 path: item.path
               });
-              sampleFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
+              const content = Buffer.from(fileData.content, 'base64').toString('utf8');
+              
+              // Check size after fetching to ensure accuracy
+              if (totalContentSize + content.length < MAX_TOTAL_SIZE_BYTES) {
+                sampleFiles[item.path] = content;
+                totalContentSize += content.length;
+                sampleFileCount++;
+              } else {
+                Logger.info(`Stopped fetching sample files at ${sampleFileCount} due to size limit (${totalContentSize}/${MAX_TOTAL_SIZE_BYTES} bytes)`);
+              }
             } catch (error) {
               Logger.error(`Error fetching sample file ${item.path}:`, error);
             }
@@ -339,6 +408,8 @@ class GitHubService {
         const batch = fetchTasks.slice(i, i + concurrencyLimit);
         await Promise.all(batch.map(task => task()));
       }
+
+      Logger.info(`Fetched ${Object.keys(keyFiles).length} key files and ${Object.keys(sampleFiles).length} sample files (${(totalContentSize / 1024 / 1024).toFixed(2)} MB total)`);
 
       // Populate packageInfo from key files (if present)
       try {
@@ -497,7 +568,7 @@ class GitHubService {
     // Handle both formats: protobuf style (owner is string) and GitHub style (owner.login)
     const owner = typeof repo.owner === 'string' ? repo.owner : repo.owner?.login;
     const repoName = repo.name;
-    const defaultBranch = repo.default_branch || repo.defaultBranch;
+    const defaultBranch = repo.default_branch;
     
     // Branch configuration
     const docsBranchName = options.targetBranch || 'autodoc/docs';
@@ -728,7 +799,7 @@ class GitHubService {
       const { data: tree } = await octokit.rest.git.getTree({
         owner,
         repo,
-        tree_sha: repository.default_branch,
+        tree_sha: `heads/${repository.default_branch}`,
         recursive: true
       });
       

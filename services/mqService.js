@@ -193,6 +193,14 @@ class RabbitMQService {
           ? Buffer.from(data)
           : Buffer.from(JSON.stringify(data));
       
+      // Validate message size before publishing (RabbitMQ default max is 8MB)
+      const MAX_MESSAGE_SIZE = 8 * 1024 * 1024; // 8MB
+      if (buffer.length > MAX_MESSAGE_SIZE) {
+        const sizeMB = (buffer.length / 1024 / 1024).toFixed(2);
+        Logger.error(`[MQ Producer] Message size ${sizeMB}MB exceeds RabbitMQ limit of 8MB for queue ${queue}`);
+        throw new Error(`Message size ${sizeMB}MB exceeds RabbitMQ limit of 8MB`);
+      }
+      
       const publishOptions = {
         persistent: true,
         headers,
