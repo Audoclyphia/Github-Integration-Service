@@ -128,7 +128,7 @@ class DocumentationService {
       });
 
       // 3. Wrap the task
-      const wrapper = this.taskMapper.wrapTask(task, 'update');
+      const wrapper = this.taskMapper.wrapTask(task, 'update', payload.projectId);
 
       // 4. Publish to queue (delegated to TaskPublisher)
       await this.taskPublisher.publishUpdateTask(wrapper, {

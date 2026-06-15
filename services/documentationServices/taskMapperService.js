@@ -462,7 +462,7 @@ class TaskMapperService {
    */
   wrapTask(task, taskType, projectId) {
     // Prefer explicit projectId, then fall back to repository fullName/name.
-    const resolvedProjectId = projectId ? projectId : "My project" // TO EDIT!!!
+    const resolvedProjectId = projectId
 
     const wrapperData = {
       projectId: String(resolvedProjectId),

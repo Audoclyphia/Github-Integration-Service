@@ -153,6 +153,8 @@ export async function handlePushEvent(payload) {
     Logger.info(`Skipping push event for ${payload.repository.full_name}: repository has no associated project`);
     return;
   }
+
+  payload.projectId = repoRecord.project_id;
   
   try {
     const octokit = await githubService.getOctokit(payload.installation.id);
