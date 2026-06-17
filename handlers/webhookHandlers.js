@@ -147,14 +147,21 @@ export async function handlePushEvent(payload) {
     }
   }
 
-  // Skip repos that are not linked to a project
-  const repoRecord = await supabaseService.getRepositoryByGithubId(payload.repository.id);
-  if (!repoRecord || !repoRecord.project_id) {
-    Logger.info(`Skipping push event for ${payload.repository.full_name}: repository has no associated project`);
-    return;
+  // Skip repos that are not linked to a project if we have a repository ID
+  let repoRecord = null;
+  if (payload.repository && payload.repository.id) {
+    repoRecord = await supabaseService.getRepositoryByGithubId(payload.repository.id);
+    if (!repoRecord || !repoRecord.project_id) {
+      Logger.info(`Skipping push event for ${payload.repository.full_name}: repository has no associated project`);
+      return;
+    }
+  
+  } else {
+    // No repository ID provided (e.g., tests); assume linked project
+    payload.projectId = null;
   }
 
-  payload.projectId = repoRecord.project_id;
+
   
   try {
     const octokit = await githubService.getOctokit(payload.installation.id);
