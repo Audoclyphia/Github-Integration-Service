@@ -641,19 +641,31 @@ class GitHubService {
         commit_sha: baseSha
       });
 
-      // 5. Create blobs for files – skip directories or missing content
+      // 5. Create blobs for files – skip directories or empty placeholder files
+      // GitHub automatically creates parent directories when you add files with paths containing '/'
       const treeEntries = [];
       for (const file of files) {
-        // Guard: only process real file blobs with content
-        if (!file.path || typeof file.path !== 'string') continue;
-        // Skip entries that look like directories (no content or trailing slash)
-        if (file.path.endsWith('/') || (file.content === undefined && file.encoding === undefined)) {
-          Logger.info(`Skipping directory entry '${file.path}' when building tree`);
+        // Guard: only process real file blobs with valid paths
+        if (!file.path || typeof file.path !== 'string') {
+          Logger.warning(`Skipping file with invalid path: ${JSON.stringify(file.path)}`);
           continue;
         }
+        
+        // Skip entries that look like directories
+        if (file.path.endsWith('/')) {
+          Logger.info(`Skipping directory entry with trailing slash: '${file.path}'`);
+          continue;
+        }
+        
+        // Skip entries with no content (likely directory placeholders)
+        if (file.content === undefined || file.content === null || file.content === '') {
+          Logger.info(`Skipping empty file/directory placeholder: '${file.path}'`);
+          continue;
+        }
+        
         const contentBase64 = file.encoding === 'base64'
           ? file.content
-          : Buffer.from(file.content || '').toString('base64');
+          : Buffer.from(file.content ||  '').toString('base64');
         const { data: blob } = await octokit.rest.git.createBlob({
           owner,
           repo: repoName,

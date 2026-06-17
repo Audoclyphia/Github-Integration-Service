@@ -393,6 +393,14 @@ class ResultHandlerService {
 
         // Convert protobuf files to GitHub format
         const githubFiles = this.convertFilesToGitHubFormat(files);
+        
+        // Debug logging to see what files we're receiving
+        Logger.info(`Received ${files.length} files from multi-agent system:`);
+        files.forEach((f, idx) => {
+          const hasContent = f.content && f.content.length > 0;
+          Logger.info(`  [${idx}] path="${f.path}" content_length=${f.content?.length || 0} has_content=${hasContent}`);
+        });
+        
         // Get commit message
         const commitMessage = taskResult.commitMessage || DEFAULT_COMMIT_MESSAGE;
 
