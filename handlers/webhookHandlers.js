@@ -155,6 +155,7 @@ export async function handlePushEvent(payload) {
       Logger.info(`Skipping push event for ${payload.repository.full_name}: repository has no associated project`);
       return;
     }
+    payload.projectId = repoRecord.project_id;
   
   } else {
     // No repository ID provided (e.g., tests); assume linked project
