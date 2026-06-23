@@ -150,7 +150,7 @@ class DocumentationService {
     }
   }
 
-  async retryGenerationFromPR(octokit, payload){
+  async retryGenerationFromPR(octokit, payload, projectId){
     const repoFullName = payload.repository.full_name;
     const owner = payload.repository.owner.login;
     const repo = payload.repository.name;
@@ -216,7 +216,56 @@ class DocumentationService {
 
       Logger.info(`Aggregated Feedback for AI: \n${finalFeedbackString}`);
 
-      // 5. Structure payload for AI Worker
+      // 5. Fetch current docs from PR head branch (not DB, which is empty for unmerged PRs)
+      const prBranch = payload.pull_request.head.ref;
+      let currentReadmeFiles = {};
+      try {
+        currentReadmeFiles = await this.githubService.getCurrentReadmeFiles(
+          octokit,
+          payload.repository,
+          prBranch
+        );
+        Logger.info(`Fetched ${Object.keys(currentReadmeFiles).length} current doc files from PR branch '${prBranch}'`);
+      } catch (error) {
+        Logger.warning(`Failed to fetch current docs from PR branch: ${error.message}`);
+        // Continue without current docs - agent will regenerate from scratch
+      }
+
+      // 6. Extract files mentioned in feedback and fetch them for context
+      // Use the same pattern as intent_classifier for consistency
+      const filesMentioned = new Set();
+      const filePattern = /\[file:\s*([^\],]+)/gi;
+      let match;
+      while ((match = filePattern.exec(finalFeedbackString)) !== null) {
+        const filePath = match[1].trim();
+        if (filePath) {
+          filesMentioned.add(filePath);
+        }
+      }
+
+      let currentMentionedFiles = {};
+      if (filesMentioned.size > 0) {
+        try {
+          for (const filePath of filesMentioned) {
+            try {
+              const { data: fileData } = await octokit.rest.repos.getContent({
+                owner,
+                repo,
+                path: filePath,
+                ref: prBranch
+              });
+              currentMentionedFiles[filePath] = Buffer.from(fileData.content, 'base64').toString('utf8');
+            } catch (error) {
+              Logger.warning(`Could not read file ${filePath}: ${error.message}`);
+            }
+          }
+          Logger.info(`Fetched ${Object.keys(currentMentionedFiles).length} files mentioned in feedback`);
+        } catch (error) {
+          Logger.warning(`Failed to fetch files: ${error.message}`);
+        }
+      }
+
+      // 7. Structure payload for AI Worker
       const retryContext = {
         repository: payload.repository,
         installationId: payload.installation.id,
@@ -224,16 +273,19 @@ class DocumentationService {
         prNumber,
         originalCommitSha: payload.pull_request.head.sha,
         feedback: finalFeedbackString,
-        isRejection: isClosedWithoutMerge
+        isRejection: isClosedWithoutMerge,
+        projectId,
+        currentReadmeFiles,
+        currentMentionedFiles
       };
 
-      // 6. Build the protobuf task (delegated to TaskMapper)
+      // 8. Build the protobuf task (delegated to TaskMapper)
       const { task, taskId, correlationId } = this.taskMapper.buildFeedbackTask(retryContext);
 
-      // 7. Wrap the task (reuses UpdateTask oneof in the wrapper)
+      // 9. Wrap the task (reuses UpdateTask oneof in the wrapper)
       const wrapper = this.taskMapper.wrapTask(task, 'update');
 
-      // 8. Publish to queue (delegated to TaskPublisher)
+      // 10. Publish to queue (delegated to TaskPublisher)
       await this.taskPublisher.publishFeedbackTask(wrapper, {
         correlationId,
         repoFullName,
@@ -243,7 +295,7 @@ class DocumentationService {
 
       // Cooldown timestamp recorded in Supabase at the start of the method
 
-      // 10. Return tracking info
+      // 11. Return tracking info
       return {
         taskId,
         correlationId

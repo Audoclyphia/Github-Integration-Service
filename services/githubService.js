@@ -595,18 +595,24 @@ class GitHubService {
         repo: repoName,
         ref: `heads/${defaultBranch}`
       });
-      const baseSha = defaultRef.object.sha;
+      let baseSha = defaultRef.object.sha;
 
       // 2. Ensure docs branch exists (create if missing)
       let branchExists = false;
       try {
-        await octokit.rest.git.getRef({
+        const { data: branchRef } = await octokit.rest.git.getRef({
           owner,
           repo: repoName,
           ref: `heads/${docsBranchName}`
         });
         branchExists = true;
-        Logger.info(`Branch '${docsBranchName}' already exists`);
+        
+        if (options.appendCommit) {
+          baseSha = branchRef.object.sha;
+          Logger.info(`Branch '${docsBranchName}' exists. Appending to existing commit: ${baseSha}`);
+        } else {
+          Logger.info(`Branch '${docsBranchName}' already exists`);
+        }
       } catch (error) {
         if (error.status === 404) {
           Logger.info(`Creating branch '${docsBranchName}' from '${defaultBranch}'`);
@@ -622,8 +628,8 @@ class GitHubService {
         }
       }
 
-      // 3. If branch exists, fast‑forward it to the latest default branch
-      if (branchExists) {
+      // 3. If branch exists and we are not appending, fast‑forward it to the latest default branch
+      if (branchExists && !options.appendCommit) {
         Logger.info(`Updating branch '${docsBranchName}' to latest '${defaultBranch}'`);
         await octokit.rest.git.updateRef({
           owner,
@@ -805,49 +811,70 @@ class GitHubService {
     }
   }
 
-  async getCurrentReadmeFiles(octokit, repository) {
+  async getCurrentReadmeFiles(octokit, repository, branch = null) {
     const owner = repository.owner.login;
     const repo = repository.name;
-    const readmeFiles = {};
+    const docFiles = {};
     
-    const readmePatterns = [
+    // Patterns for all documentation files the agent might need for feedback
+    const docPatterns = [
+      // README files
       /^README\.(md|txt|rst)$/i,
       /^docs\/README\.(md|txt|rst)$/i,
-      /^.*\/README\.(md|txt|rst)$/i
+      /^.*\/README\.(md|txt|rst)$/i,
+      // Architecture docs
+      /^ARCHITECTURE\.md$/i,
+      /^docs\/ARCHITECTURE\.md$/i,
+      // Contributing docs
+      /^CONTRIBUTING\.md$/i,
+      /^docs\/CONTRIBUTING\.md$/i,
+      // API documentation
+      /^(?:.*\/)?api_documentation\.yaml$/i,
+      /^(?:.*\/)?openapi\.yaml$/i,
+      /^(?:.*\/)?swagger\.yaml$/i,
+      // Diagram files
+      /^.*\.mmd$/i,
+      /^.*\.puml$/i,
+      /^.*\.plantuml$/i,
+      // Other markdown docs in docs/
+      /^docs\/.*\.md$/i
     ];
     
     try {
+      const treeSha = branch ? `heads/${branch}` : `heads/${repository.default_branch}`;
       const { data: tree } = await octokit.rest.git.getTree({
         owner,
         repo,
-        tree_sha: `heads/${repository.default_branch}`,
+        tree_sha: treeSha,
         recursive: true
       });
       
       for (const item of tree.tree) {
-        if (item.type === 'blob' && readmePatterns.some(pattern => pattern.test(item.path))) {
+        if (item.type === 'blob' && docPatterns.some(pattern => pattern.test(item.path))) {
           try {
             const { data: fileData } = await octokit.rest.repos.getContent({
               owner,
               repo,
-              path: item.path
+              path: item.path,
+              ref: branch || undefined
             });
             
-            readmeFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
+            docFiles[item.path] = Buffer.from(fileData.content, 'base64').toString('utf8');
           } catch (error) {
-            Logger.warning(`Could not read README file ${item.path}`);
+            Logger.warning(`Could not read doc file ${item.path}`);
           }
         }
       }
       
-      return readmeFiles;
+      Logger.info(`Fetched ${Object.keys(docFiles).length} documentation files from branch '${branch || repository.default_branch}'`);
+      return docFiles;
     } catch (error) {
       // Handle 404 when repo is empty or has no tree
       if (error.status === 404) {
-        Logger.warning(`Repository ${repo} tree not found - may be empty`);
+        Logger.warning(`Repository ${repo} tree not found (branch: ${branch || repository.default_branch}) - may be empty`);
         return {};
       }
-      Logger.error('Error getting current README files:', error);
+      Logger.error('Error getting current documentation files:', error);
       return {};
     }
   }
