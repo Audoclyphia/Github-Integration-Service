@@ -457,6 +457,9 @@ class ResultHandlerService {
         // Build PR description with file list and task info
         const prBody = this.buildPullRequestBody(taskResult, githubFiles);
 
+        // Check if this task is a rejection/feedback response
+        const isFeedback = String(taskResult.originalTask?.updateTask?.metadata?.labels?.feedback) === 'true';
+
         // Commit to docs branch and create PR.
         // A single shared branch (audoclyphia/docs) is intentional:
         //  - One open PR per repo avoids branch proliferation.
@@ -479,7 +482,8 @@ class ResultHandlerService {
           {
             targetBranch: 'audoclyphia/docs',
             pullRequestTitle: `📚 Audoclyphia: Documentation Update for ${repository.name}`,
-            pullRequestBody: prBody
+            pullRequestBody: prBody,
+            appendCommit: isFeedback
           }
         );
 

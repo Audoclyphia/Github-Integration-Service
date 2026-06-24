@@ -522,12 +522,26 @@ class TaskMapperService {
     const taskData = {
       metadata,
       repository: this.createRepository(retryContext.repository),
-      installation: this.createInstallation(retryContext.installationId)
+      installation: this.createInstallation(retryContext.installationId),
+      prReviewBody: retryContext.feedback,
+      pr_review_body: retryContext.feedback
     };
+
+    // Include projectId if available (for project-level operations in orchestrator)
+    if (retryContext.projectId) {
+      taskData.project_id = retryContext.projectId;
+    }
 
     // Include current READMEs if available (helps AI worker diff against existing docs)
     if (retryContext.currentReadmeFiles && Object.keys(retryContext.currentReadmeFiles).length > 0) {
       taskData.currentReadmeFiles = Object.entries(retryContext.currentReadmeFiles).map(
+        ([path, content]) => this.createReadmeFile({ path, content })
+      );
+    }
+
+    // Include files mentioned in feedback (for context)
+    if (retryContext.currentMentionedFiles && Object.keys(retryContext.currentMentionedFiles).length > 0) {
+      taskData.currentMentionedFiles = Object.entries(retryContext.currentMentionedFiles).map(
         ([path, content]) => this.createReadmeFile({ path, content })
       );
     }

@@ -289,7 +289,24 @@ export async function handlePullRequestReviewEvent(payload) {
         return;
       }
 
-      await documentationService.retryGenerationFromPR(octokit, payload);
+      // Add a comment to show we're working on the feedback
+      try {
+        const owner = payload.repository.owner.login;
+        const repo = payload.repository.name;
+
+        await octokit.rest.issues.createComment({
+          owner,
+          repo,
+          issue_number: prNumber,
+          body: '👀 Working on your feedback - regenerating documentation...'
+        });
+        Logger.success(`Added comment to PR #${prNumber} indicating work in progress`);
+      } catch (commentError) {
+        Logger.warning(`Failed to add comment to PR: ${commentError.message}`);
+        // Continue with retry generation even if comment fails
+      }
+
+      await documentationService.retryGenerationFromPR(octokit, payload, repoRecord.project_id);
       break;
     }
       
