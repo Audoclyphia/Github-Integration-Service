@@ -1,0 +1,51 @@
+flowchart TB
+    %% Source: Context 1 - repository overview and entry points
+    %% Source: Context 2 - cluster summaries showing service groups
+    %% Source: Context 3 - module hierarchy
+    %% Source: Context 5 - service classes
+
+    %% === External Systems Tier ===
+    subgraph External_Systems [External Systems]
+        GitHubAPI([GitHub API])
+        RabbitMQ{{RabbitMQ}}
+        Supabase[(Supabase)]
+    end
+
+    %% === Application Entry Tier ===
+    subgraph Application_Layer [Application Layer]
+        ExpressServer[Express Server]
+        Middleware[Middleware]
+        WebhookHandlers[Webhook Handlers]
+        QueueHandlers[Queue Handlers]
+    end
+
+    %% === Service Layer Tier ===
+    subgraph Service_Layer_Group [Service Layer]
+        ServiceLayer[Service Layer]
+    end
+
+    %% === Data Flow Connections ===
+    %% Express server uses middleware for webhook endpoint
+    ExpressServer -->|Uses| Middleware
+    
+    %% Express server routes to handlers
+    ExpressServer -->|Routes| WebhookHandlers
+    ExpressServer -->|Routes| QueueHandlers
+    
+    %% Webhook handlers call service layer
+    WebhookHandlers -->|Calls| ServiceLayer
+    
+    %% Queue handlers consume from RabbitMQ and call service layer
+    QueueHandlers -->|Consumes from| RabbitMQ
+    QueueHandlers -->|Calls| ServiceLayer
+    
+    %% Service layer interacts with external systems
+    ServiceLayer -->|GitHub API calls| GitHubAPI
+    ServiceLayer -->|Publishes tasks| RabbitMQ
+    ServiceLayer -->|Database operations| Supabase
+    
+    %% Express server connects to RabbitMQ on startup
+    ExpressServer -->|Connects to| RabbitMQ
+    
+    %% Express server health check endpoint
+    ExpressServer -.->|Health check| ExpressServer

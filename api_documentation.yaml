@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: API Documentation
+  description: Auto-generated API documentation
+  version: 1.0.0
+paths:
+  /health:
+    get:
+      summary: Health check endpoint returning service status
+      description: Checks health of service, returning message, timestamp, and version.
+      operationId: getHealth
+      tags:
+      - Health
+      responses:
+        '200':
+          description: Health check successful
+  /webhook:
+    post:
+      summary: Receive and route GitHub webhook events to appropriate handlers
+      description: Receives GitHub webhook events and routes them to handlers based
+        on event type.
+      operationId: receiveGitHubWebhook
+      tags:
+      - Webhooks
+      responses:
+        '200':
+          description: Webhook received and processing queued
+        '500':
+          description: Internal server error
+      parameters:
+      - name: X-GitHub-Event
+        in: header
+        required: true
+        schema:
+          type: string
+        description: GitHub event type identifier
+      - name: X-GitHub-Delivery
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Unique delivery ID for the webhook event
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {}
+tags:
+- name: Health
+- name: Webhooks

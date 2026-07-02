@@ -1,0 +1,62 @@
+sequenceDiagram
+    autonumber
+    box "Message Queue Layer"
+        participant RabbitMQ as "RabbitMQ"
+        participant MQService as "mqService"
+        participant QueueHandlers as "queueHandlers"
+    end
+    
+    box "Documentation Services"
+        participant DocService as "DocumentationService"
+        participant ResultService as "ResultHandlerService"
+        participant GHService as "GitHubService"
+    end
+    
+    participant Logger as "Logger"
+    
+    Note over RabbitMQ, MQService: Task result messages arrive from AI workers
+    
+    RabbitMQ ->> MQService: delivers task result message
+    MQService ->> QueueHandlers: handleTaskResult(serializedResult, retryCount)
+    QueueHandlers ->> DocService: handleTaskResult(serializedResult, retryCount)
+    DocService ->> ResultService: handleTaskResult(serializedResult, retryCount)
+    
+    Note right of ResultService: Process task result status
+    
+    alt status = SUCCESS
+        ResultService ->> ResultService: handleSuccess(taskResult)
+        ResultService ->> ResultService: logStats(taskResult)
+        ResultService ->> GHService: finalizeDocumentation(taskResult)
+        GHService ->> GHService: createPullRequest(files)
+        GHService -->> ResultService: PR created
+    else status = PARTIAL_SUCCESS
+        ResultService ->> ResultService: handlePartialSuccess(taskResult)
+        ResultService ->> GHService: finalizeDocumentation(taskResult)
+        GHService -->> ResultService: PR created
+    else status = FAILURE
+        alt shouldRetry(taskResult, retryCount) returns true
+            ResultService ->> ResultService: scheduleRetry(taskResult, retryCount)
+            ResultService ->> MQService: publishToIndexing(retry wrapper)
+            MQService -->> ResultService: retry scheduled
+        else permanent failure
+            ResultService ->> ResultService: handlePermanentFailure(taskResult, retryCount)
+            ResultService ->> MQService: publishToDeadLetter(failed task)
+        end
+    else status = TIMEOUT
+        ResultService ->> ResultService: handleTimeout(taskResult, retryCount)
+        alt shouldRetry returns true
+            ResultService ->> MQService: publishToIndexing(retry wrapper)
+        else shouldRetry returns false
+            ResultService ->> MQService: publishToDeadLetter(failed task)
+        end
+    else status = CANCELLED
+        ResultService ->> ResultService: handleCancelled(taskResult)
+    end
+    
+    ResultService ->> ResultService: logStats(taskResult)
+    ResultService -->> DocService: true (handled)
+    DocService -->> QueueHandlers: true (handled)
+    QueueHandlers -->> MQService: acknowledgment
+    
+    Note over ResultService, MQService: Retry logic uses mqService to republish tasks
+    Note over ResultService, Logger: All operations logged via Logger
