@@ -1,0 +1,5 @@
+generated/documentation_service.pb.cjs
+scripts/
+tests/
+services/tests/
+services/documentationServices/tests/

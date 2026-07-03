@@ -379,7 +379,15 @@ class DocumentationService {
         fileContents: codeFiles
       });
 
-      const wrapper = this.taskMapper.wrapTask(task, 'update');
+      let projectId = null;
+      try {
+        const repoInfo = await this.supabaseService.getRepositoryByGithubId(payload.repository.id);
+        projectId = repoInfo?.project_id || null;
+      } catch (e) {
+        Logger.error('Failed to fetch project id for repo', e);
+      }
+
+      const wrapper = this.taskMapper.wrapTask(task, 'update', projectId);
 
       await this.taskPublisher.publishReparseTask(wrapper, {
         correlationId,
