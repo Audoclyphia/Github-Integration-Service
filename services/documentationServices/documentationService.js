@@ -339,10 +339,19 @@ class DocumentationService {
           else if (lowerName.includes('api') && (lowerName.endsWith(".yaml") || lowerName.endsWith(".json"))) docType = 'API';
           else if (lowerName.endsWith('.mmd') || lowerName.endsWith('.svg') || lowerName.includes('diagram')) docType = 'DIAGRAM';
 
+          let outputFormat = filename.split('.').pop().toLowerCase();
+          if (outputFormat === 'md' || outputFormat === 'markdown') {
+            outputFormat = 'MARKDOWN';
+          } else if (outputFormat === 'mmd' || outputFormat === 'mermaid') {
+            outputFormat = 'mermaid';
+          } else if (outputFormat === 'yaml' || outputFormat === 'yml') {
+            outputFormat = 'YAML';
+          }
+
           return {
             repositoryFullName: repoFullName,
             docType: docType,
-            outputFormat: filename.split('.').pop().toLowerCase(),
+            outputFormat: outputFormat,
             path: filename,
             commitSha: payload.pull_request.merge_commit_sha || payload.pull_request.head.sha,
             content: content
