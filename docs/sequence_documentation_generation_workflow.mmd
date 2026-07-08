@@ -1,0 +1,63 @@
+sequenceDiagram
+    %% Documentation Generation Workflow
+    %% Scoped to documentation services domain (Cluster_0, Cluster_8, Cluster_2, Cluster_6)
+    
+    participant DS as DocumentationService
+    participant TMS as TaskMapperService
+    participant TPS as TaskPublisherService
+    participant MQ as RabbitMQService
+    participant RHS as ResultHandlerService
+    participant GH as GitHubApiService
+    participant SS as SupabaseService
+
+    %% Phase 1: Project Initialization
+    Note over DS,SS: Phase 1: Project Initialization Flow
+    DS->>TMS: createInitTask(repo, installationId)
+    TMS-->>DS: initTaskWrapper
+    DS->>TPS: publishInitializeTask(wrapper, metadata)
+    TPS->>MQ: publishToIndexing(serializedTask)
+    MQ-->>TPS: published
+    TPS-->>DS: taskId, correlationId
+
+    %% Phase 2: Update Documentation on Push
+    Note over DS,SS: Phase 2: Update Documentation Flow
+    DS->>TMS: createUpdateTask(payload)
+    TMS-->>DS: updateTaskWrapper
+    DS->>TPS: publishUpdateTask(wrapper, metadata)
+    TPS->>MQ: publishToIndexing(serializedTask)
+    MQ-->>TPS: published
+    TPS-->>DS: taskId, correlationId
+
+    %% Phase 3: Retry from PR Feedback
+    Note over DS,SS: Phase 3: Retry from PR Feedback Flow
+    DS->>TMS: createFeedbackTask(payload)
+    TMS-->>DS: feedbackTaskWrapper
+    DS->>TPS: publishFeedbackTask(wrapper, metadata)
+    TPS->>MQ: publishToIndexing(serializedTask)
+    MQ-->>TPS: published
+    TPS-->>DS: taskId, correlationId
+
+    %% Phase 4: Reparse After Merge
+    Note over DS,SS: Phase 4: Reparse After Merge Flow
+    DS->>TMS: createReparseTask(payload)
+    TMS-->>DS: reparseTaskWrapper
+    DS->>TPS: publishReparseTask(wrapper, metadata)
+    TPS->>MQ: publishToIndexing(serializedTask)
+    MQ-->>TPS: published
+    TPS-->>DS: taskId, correlationId
+
+    %% Phase 5: Result Handling
+    Note over DS,SS: Phase 5: Result Handling Flow
+    MQ->>RHS: handleTaskResult(serializedResult)
+    RHS->>GH: finalizeDocumentation(taskResult)
+    GH-->>RHS: PR created/updated
+    RHS->>SS: updateDocumentationStatus()
+    SS-->>RHS: status updated
+    RHS-->>MQ: result processed
+
+    %% Phase 6: Retry Logic
+    Note over DS,SS: Phase 6: Retry Logic
+    RHS->>MQ: scheduleRetry(taskResult)
+    MQ-->>RHS: retry scheduled
+    RHS->>MQ: publishToDeadLetter(failedTask)
+    MQ-->>RHS: dead-lettered

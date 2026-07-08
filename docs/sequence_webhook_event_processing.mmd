@@ -1,0 +1,63 @@
+sequenceDiagram
+    %% Scope: GitHub webhook events to middleware filtering and handler dispatch
+    %% Source: Context chunks #1, #6, #7, #8
+    
+    participant GitHub as "GitHub"
+    participant App as "Express Server<br/>(index.js)"
+    participant MW as "Middleware<br/>(middlewares/middleware.js)"
+    participant WH as "Webhook Handlers<br/>(handlers/webhookHandlers.js)"
+    
+    %% Step 1: GitHub sends webhook event
+    GitHub->>App: POST /webhook (event payload)
+    activate App
+    
+    %% Step 2: Middleware processes request
+    App->>MW: process(req, res, next)
+    activate MW
+    note over MW: Filters app-generated events<br/>Verifies webhook signature
+    MW-->>App: next() or error response
+    deactivate MW
+    
+    %% Step 3: Event routing based on type
+    alt Event is "push"
+        App->>WH: handlePushEvent(req, res)
+        activate WH
+        note over WH: Handles push events<br/>Filters app-generated commits
+        WH-->>App: Response
+        deactivate WH
+    else Event is "pull_request"
+        App->>WH: handlePullRequestEvent(req, res)
+        activate WH
+        note over WH: Manages PR merges/closures
+        WH-->>App: Response
+        deactivate WH
+    else Event is "pull_request_review"
+        App->>WH: handlePullRequestReviewEvent(req, res)
+        activate WH
+        note over WH: Responds to PR feedback
+        WH-->>App: Response
+        deactivate WH
+    else Event is "issue_comment"
+        App->>WH: handleIssueCommentEvent(req, res)
+        activate WH
+        note over WH: Detects audoclyphia commands
+        WH-->>App: Response
+        deactivate WH
+    else Event is "installation"
+        App->>WH: handleInstallationEvent(req, res)
+        activate WH
+        note over WH: Handles app install/uninstall
+        WH-->>App: Response
+        deactivate WH
+    else Event is "installation_repositories"
+        App->>WH: handleInstallationRepositoriesEvent(req, res)
+        activate WH
+        note over WH: Handles repo additions/removals
+        WH-->>App: Response
+        deactivate WH
+    else Unknown event
+        App-->>GitHub: 200 OK (no action)
+    end
+    
+    App-->>GitHub: Response
+    deactivate App
